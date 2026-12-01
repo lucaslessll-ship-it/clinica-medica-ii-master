@@ -77,9 +77,13 @@ test('clicar numa marca oferece Excluir e remove a marcação',async()=>{
  await page.click('.nota-cor >> nth=0');
  await page.waitForSelector('.nota-marca');
  await page.waitForTimeout(900);
- await page.evaluate(()=>{const m=document.querySelector('.nota-marca');m.scrollIntoView({block:'center'});});
- await page.waitForTimeout(900);
- await page.click('.nota-marca');
+ const textPoint=await page.locator('.nota-marca').evaluate(mark=>{
+  mark.scrollIntoView({block:'center',behavior:'instant'});
+  const line=Array.from(mark.getClientRects()).find(rect=>rect.width>1&&rect.height>1);
+  return {x:line.left+line.width/2,y:line.top+line.height/2};
+ });
+ await page.waitForFunction(({x,y})=>document.elementFromPoint(x,y)?.closest('.nota-marca'),textPoint);
+ await page.mouse.click(textPoint.x,textPoint.y);
  await page.waitForSelector('.nota-excluir:not([hidden])');
  await page.keyboard.press('Escape');
  await page.locator('.nota-marca').focus();

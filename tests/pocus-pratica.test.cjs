@@ -50,8 +50,9 @@ test('estações e questões com SVG funcionam nos dois temas e de 320 px a desk
  for(const width of [320,390,820,1280])for(const theme of ['light','dark']){
   const t=await open(width),p=t.page;await p.evaluate(theme=>HIG.setTheme(theme),theme);
   if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();
-  await p.locator('#sidebar-nav').getByRole('button',{name:/^POCUS/}).click();assert.equal(await p.evaluate(()=>ui.route),'pocus');
-  assert.ok(await p.locator('.nav-badge').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=12);
+  const navigation=p.locator('#sidebar-nav .nav-group[data-nav-key=pocus]');
+  await navigation.getByRole('button',{name:'POCCUS',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'pocus');
+  assert.ok(await navigation.locator('.nav-badge').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=12);
   for(let index=0;index<modules.length;index++){
    await p.evaluate(index=>PocusCourse.open(index),index);
    const count=previous[index]===undefined?0:6;assert.equal(await p.locator('.pocus-module > .pocus-sec > .pocus-fig').count(),0);if(count)await p.locator('.pocus-schematic-practice > summary').click();assert.equal(await p.locator('.pocus-q-image').count(),count);assert.equal(await p.locator('.pocus-q-image svg[role=img]').count(),count);if(count){await p.waitForFunction(()=>[...document.querySelectorAll('.pocus-q-image [data-clinical-schematic]')].every(el=>!el.hidden));assert.equal(await p.locator('.pocus-q-image .pocus-fig:visible').count(),0);}
@@ -59,8 +60,12 @@ test('estações e questões com SVG funcionam nos dois temas e de 320 px a desk
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`rolagem em ${width}, ${theme}, módulo ${index}`);
    assert.equal(await p.evaluate(()=>{const ids=[...document.querySelectorAll('.pocus-module svg [id]')].map(el=>el.id);return ids.length===new Set(ids).size;}),true);
    assert.equal(await p.locator('.pocus-q-opt,.pocus-script summary').evaluateAll(items=>items.filter(el=>el.getBoundingClientRect().height<44).length),0);
-   assert.match(await p.locator('.pocus-refs').innerText(),/Conferência online de atualizações das fontes: a confirmar/);
+   assert.match(await p.locator('.pocus-refs').textContent(),/Conferência online de atualizações das fontes: a confirmar/);
   }
+  await p.evaluate(()=>PocusCourse.open(0));
+  const references=p.locator('.pocus-refs');
+  await references.locator('summary').click();
+  assert.match(await references.innerText(),/Conferência online de atualizações das fontes: a confirmar/);
   await p.locator('.pocus-script summary').click();assert.equal(await p.locator('.pocus-script').getAttribute('open'),'');await t.close();
  }
 });

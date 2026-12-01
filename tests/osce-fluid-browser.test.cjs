@@ -96,7 +96,18 @@ test('celular: definição abre como folha contextual com botão grande e sem ro
  await p.evaluate(()=>OSCEPilot.preview(61));
  await p.locator('#osce-library > summary').click();
  await p.locator('#osce-terms summary').click();
- await p.locator('#osce-terms .osce-term').first().click();
+ const term=p.locator('#osce-terms .osce-term').first();
+ await term.scrollIntoViewIfNeeded();
+ const firstFrameWidth=await term.evaluate(button=>{
+  button.click();
+  const panel=document.getElementById(button.getAttribute('aria-controls'));
+  const animation=panel.getAnimations()[0];
+  if(animation)animation.currentTime=0;
+  const width=panel.querySelector('.osce-context-close').getBoundingClientRect().width;
+  animation?.finish();
+  return width;
+ });
+ assert.ok(firstFrameWidth>=44,'o botão deve medir 44 px desde o início da animação');
  const flyout=p.locator('.osce-context-popover');
  assert.equal(await flyout.evaluate(x=>x.classList.contains('is-sheet')),true);
  const dims=await flyout.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
