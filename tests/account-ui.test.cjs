@@ -348,8 +348,9 @@ test('dashboard typography has no overlapping card text at phone, tablet and des
 });
 test('sidebar supports direct navigation, disclosure toggles and compact icons without native markers',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);assert.equal(await p.locator('#sidebar-nav summary').count(),0);await p.evaluate(()=>{if(document.body.classList.contains('side-collapsed'))HIG.toggleSidebar();});
- await p.getByRole('button',{name:'Expandir Exercícios',exact:true}).click();assert.equal(await p.getByRole('button',{name:'Recolher Exercícios',exact:true}).getAttribute('aria-expanded'),'true');await p.locator('#sidebar-nav').getByRole('button',{name:'Simulado de 20 questões',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'exam');
- await p.locator('#sidebar-nav .nav-destination').filter({hasText:'Clínica Médica'}).click();assert.equal(await p.evaluate(()=>ui.route),'topics');await p.evaluate(()=>HIG.toggleSidebar());assert.equal(await p.locator('#sidebar-nav .nav-destination>span').first().isVisible(),false);await p.evaluate(()=>HIG.toggleSidebar());await t.close();
+ const clinical=p.locator('#sidebar-nav .nav-group[data-nav-key="topics"]');
+ await clinical.getByRole('button',{name:'Expandir Clínica Médica',exact:true}).click();assert.equal(await clinical.getByRole('button',{name:'Recolher Clínica Médica',exact:true}).getAttribute('aria-expanded'),'true');await clinical.getByRole('button',{name:'Simulado · P2',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'qb-p2-exam');
+ await clinical.getByRole('button',{name:'Clínica Médica',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'topics');await p.evaluate(()=>HIG.toggleSidebar());assert.equal(await p.locator('#sidebar-nav .nav-destination>span').first().isVisible(),false);await p.evaluate(()=>HIG.toggleSidebar());await t.close();
 });
 test('account illustration is stable, changes with the account and never interpolates profile HTML',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
@@ -401,11 +402,18 @@ test('a second tab cannot double-count a running pomodoro for the same account',
  assert.equal(await second.evaluate(()=>FocusTimer.status().running),false);assert.equal(await p.evaluate(()=>FocusTimer.status().running),true);
  await p.evaluate(()=>FocusTimer.pause());await second.locator('[data-focus-toggle]').click();await second.waitForFunction(()=>FocusTimer.status().running);await t.close();
 });
-test('dashboard shows all sixteen subjects directly and every card opens its own topic',async()=>{
+test('dashboard shows each subject directly and every card opens its own topic',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
  const subjects=await p.locator('[data-subject]').evaluateAll(nodes=>nodes.map(n=>({id:n.dataset.subject,period:n.dataset.period,title:n.querySelector('strong').textContent,hiddenInDetails:!!n.closest('details')})));
- assert.equal(subjects.length,30);assert.equal(new Set(subjects.map(s=>s.id)).size,30);assert.ok(subjects.every(s=>!s.hiddenInDetails));
- for(const s of subjects){await p.locator(`[data-subject="${s.id}"]`).click();assert.equal(await p.evaluate(()=>ui.route),s.period==='P2'?'topic':s.period==='CIR'?'cirtopic':'p1topic');assert.ok((await p.locator('#main-content').innerText()).includes(s.title));await p.evaluate(()=>navigate('dashboard'));}
+ assert.deepEqual(Object.fromEntries(['P2','P1','CIR','UE'].map(period=>[period,subjects.filter(s=>s.period===period).length])),{P2:8,P1:8,CIR:14,UE:23});
+ assert.equal(new Set(subjects.map(s=>`${s.period}:${s.id}`)).size,subjects.length);assert.ok(subjects.every(s=>!s.hiddenInDetails));
+ for(const s of subjects){
+  await p.locator(`[data-period="${s.period}"][data-subject="${s.id}"]`).click();
+  const expectedRoute={P2:'topic',P1:'p1topic',CIR:'cirtopic',UE:s.id==='arritmias'?'emergency-arritmias':'emergency-lesson'}[s.period];
+  assert.equal(await p.evaluate(()=>ui.route),expectedRoute);
+  assert.ok((await p.locator('#main-content').innerText()).includes(s.title),s.title);
+  await p.evaluate(()=>navigate('dashboard'));
+ }
  await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{closeMobileNav();window.scrollTo(0,0);});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'work/subjects-mobile.png',animations:'disabled'});await t.close();
 });
 test('Decision Lab has twenty P2 and two P1 cases with stable legacy IDs, feedback and saved progress',async()=>{
@@ -435,7 +443,7 @@ test('subject discovery supports accents, evaluation filters and clear empty sta
  const t=await open({session:true,remote:[{storage_key:keys[0],payload:{...empty,completed:{neuro1_0:true}}},{storage_key:keys[1],payload:{completed:{p1arr_0:true}}}]}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
  assert.match(await p.locator('[data-subject=neuro1] .subject-meta').innerText(),/1 revisada/);assert.match(await p.locator('[data-subject=p1arr] .subject-meta').innerText(),/1 revisada/);
  await p.locator('[data-subject-filter=P1]').click();assert.equal(await p.locator('[data-subject]:visible').count(),8);await p.locator('[data-subject-filter=all]').click();await p.locator('#subjects-search').fill('lupus');assert.equal(await p.locator('[data-subject]:visible').count(),1);assert.equal(await p.locator('[data-subject=reuma2]').isVisible(),true);assert.match(await p.locator('#subject-results').innerText(),/^1 matéria/);
- await p.locator('#subjects-search').fill('nenhuma-materia-com-este-nome');assert.equal(await p.locator('#subject-empty').isVisible(),true);await p.getByRole('button',{name:'Limpar filtros'}).click();assert.equal(await p.locator('[data-subject]:visible').count(),30);assert.equal(await p.locator('#subjects-search').evaluate(el=>el===document.activeElement),true);assert.equal(await p.evaluate(()=>store.completed.neuro1_0),true);await t.close();
+ await p.locator('#subjects-search').fill('nenhuma-materia-com-este-nome');assert.equal(await p.locator('#subject-empty').isVisible(),true);await p.getByRole('button',{name:'Limpar filtros'}).click();assert.equal(await p.locator('[data-subject]:visible').count(),53);assert.equal(await p.locator('#subjects-search').evaluate(el=>el===document.activeElement),true);assert.equal(await p.evaluate(()=>store.completed.neuro1_0),true);await t.close();
 });
 test('lesson section navigation and reading position preserve P2/P1 routes and clear on leaving',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.emulateMedia({reducedMotion:'reduce'});
@@ -471,7 +479,7 @@ test('back-to-top button appears on every scrolling route and yields to the less
 test('refreshed library and lesson remain usable with 200 percent reading size on phone and tablet',async()=>{
  for(const width of [320,390,820]){
   const t=await open({session:true,viewport:{width,height:1000}}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.evaluate(()=>{HIG.setFont('xxlarge');HIG.setTheme('dark');HIG.togglePref('contrast');});
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`library overflow ${width}`);assert.equal(await p.locator('[data-subject]:visible').count(),30);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`library overflow ${width}`);assert.equal(await p.locator('[data-subject]:visible').count(),53);
   await p.locator('#subjects-search').fill('guillain');assert.equal(await p.locator('[data-subject]:visible').count(),1);await p.locator('[data-subject=neuro2]').click();await p.locator('.reading-outline summary').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`lesson overflow ${width}`);await p.screenshot({path:`work/review-reading-${width}.png`,animations:'disabled'});await t.close();
  }
 });
@@ -499,22 +507,41 @@ test('all Decision Lab cases render, answer and explain correctly on a narrow sc
 test('sidebar exposes requested panels and opens Decision Lab directly on desktop and phone',async()=>{
  for(const width of [1440,390]){
   const t=await open({session:true,viewport:{width,height:1000}}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
-  const panels=[['Clínica Médica','topics'],['Cirurgia','cir'],['Casos clínicos','cases'],['Exercícios','practice'],['Decision Lab','banca']];
-  for(const [label,route] of panels){if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();await p.locator('#sidebar-nav').getByRole('button',{name:label,exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),route);assert.equal(await p.locator('.nav-group.is-active').count(),1);}
-  for(const [group,route] of [['Clínica Médica','p1'],['Cirurgia','cirp1'],['Cirurgia','cirp2']]){
-   if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();
+  try{
+   const sidebar=p.locator('#sidebar-nav');
+   const openMenu=async()=>{
+    if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();
+   };
    if(width>=801)await p.evaluate(()=>{if(document.body.classList.contains('side-collapsed'))HIG.toggleSidebar();});
-   const box=p.locator('#sidebar-nav .nav-group').filter({has:p.locator('.nav-destination',{hasText:group})});
-   if(await box.locator('.nav-children').isHidden())await box.locator('.nav-expand').click();
-   await box.locator('.nav-child').filter({hasText:route==='cirp2'?'Matérias P2':'Matérias P1'}).click();
-   assert.equal(await p.evaluate(()=>ui.route),route);
+   const panels=[['Clínica Médica','topics'],['Cirurgia','cir'],['Casos clínicos','cases'],
+    ['Urgência e Emergência','emergency'],['Raciocínio clínico','decisionlab']];
+   for(const [label,route] of panels){
+    await openMenu();
+    await sidebar.getByRole('button',{name:label,exact:true}).click();
+    assert.equal(await p.evaluate(()=>ui.route),route);
+    assert.equal(await sidebar.locator('.nav-group.is-active').count(),1);
+   }
+   const children=[['emergency-p2','Exercícios','emergency-questions'],['topics','Matérias P1','p1'],
+    ['cirp2','Matérias P1','cirp1'],['cirp2','Matérias P2','cirp2']];
+   for(const [group,label,route] of children){
+    await openMenu();
+    const box=sidebar.locator(`.nav-group[data-nav-key="${group}"]`);
+    if(await box.locator('.nav-children').isHidden())await box.locator('.nav-expand').click();
+    await box.getByRole('button',{name:label,exact:true}).click();
+    assert.equal(await p.evaluate(()=>ui.route),route);
+   }
+   assert.match(await p.locator('#main-content h1').textContent(),/P2/);
+   assert.equal(await p.locator('#main-content .cir-topic').count(),await p.evaluate(()=>MASTER_CIR_DATA.topics.filter(t=>t.block!=='P1').length));
+   await p.evaluate(()=>navigate('banca'));
+   await openMenu();
+   await sidebar.getByRole('button',{name:'Microdecisões',exact:true}).click();
+   assert.equal(await p.evaluate(()=>ui.route),'decisionlab');
+   assert.equal(await p.locator('#decision-case option').count(),24);
+   await openMenu();
+   await p.screenshot({path:`work/side-panels-${width}.png`,animations:'disabled'});
+  }finally{
+   await t.close();
   }
-  assert.match(await p.locator('#main-content h1').textContent(),/P2/);
-  assert.equal(await p.locator('#main-content .cir-topic').count(),await p.evaluate(()=>MASTER_CIR_DATA.topics.filter(t=>t.block!=='P1').length));
-  await p.evaluate(()=>navigate('banca'));
-  if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();
-  await p.locator('#sidebar-nav').getByRole('button',{name:'Microdecisões',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'decisionlab');assert.equal(await p.locator('#decision-case option').count(),24);
-  if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();await p.screenshot({path:`work/side-panels-${width}.png`,animations:'disabled'});await t.close();
  }
 });
 test('remembered Supabase session survives reload without another password login and logout removes it',async()=>{

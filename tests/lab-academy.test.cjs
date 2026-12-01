@@ -7,7 +7,7 @@ let browser,server,base;
 before(async()=>{server=http.createServer(async(req,res)=>{try{const file=path.join(process.cwd(),decodeURIComponent(new URL(req.url,'http://local').pathname));res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(await fs.readFile(file));}catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true});});
 after(async()=>{await browser?.close();await new Promise(r=>server.close(r));});
 function mock(){
- const user={id:'lab-e',email:'lab-e@example.test',user_metadata:{full_name:'Estudante'}};
+ const user={id:'lab-e',email:'lab-e@example.test',user_metadata:{master_welcome_tour_v1:true,full_name:'Estudante'}};
  if(!localStorage.getItem('master_auth_local_owner'))localStorage.setItem('master_auth_local_owner',user.id);
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},from(table){const query={select(){return query},order(){return query},range:async()=>({data:[],error:null}),eq(){return table==='master_progress'?Promise.resolve({data:[],error:null}):query},maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),upsert:async()=>({error:null})};return query;}})};
 }

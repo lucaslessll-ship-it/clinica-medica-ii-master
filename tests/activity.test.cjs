@@ -7,7 +7,7 @@ const APP='MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa';let browser,
 before(async()=>{server=http.createServer(async(req,res)=>{try{const f=path.join(process.cwd(),'dist',new URL(req.url,'http://local').pathname);res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.json')?'application/json':f.endsWith('.svg')?'image/svg+xml':'text/html');res.end(await fs.readFile(f));}catch{res.writeHead(404).end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true});});
 after(async()=>{await browser?.close();await new Promise(r=>server.close(r));});
 function mock(){
- const f=window.activityFixture,user=f.user={id:'11111111-1111-4111-8111-111111111111',email:'aluno@example.test',user_metadata:{full_name:'Estudante',role:'admin'}};
+ const f=window.activityFixture,user=f.user={id:'11111111-1111-4111-8111-111111111111',email:'aluno@example.test',user_metadata:{full_name:'Estudante',role:'admin',master_welcome_tour_v1:true}};
  f.calls=[];f.events={};f.pending=[];localStorage.setItem('master_auth_local_owner',user.id);
  const client={auth:{getSession:async()=>({data:{session:{user:f.user,access_token:'fixture'}}}),getUser:async()=>({data:{user:f.user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
  from(table){let payload;const q={select(){return q},eq(){return q},order(){return q},contains(){return q},maybeSingle:async()=>({data:table==='master_activity_preferences'?(f.known?{enabled:f.enabled,notice_version:'2026-11-18'}:null):{policy_version:'2026-11-08'},error:null}),upsert:async value=>{if(table==='master_activity_preferences'){f.known=true;f.enabled=value.enabled;f.preference=value;}return {error:null}},then(r){r({data:[],error:null})}};return q;},
@@ -66,7 +66,11 @@ test('conta comum não ganha painel alterando metadados ou digitando a rota',asy
 test('tempo estimado exige foco, visibilidade e interação recente e não cresce em aba oculta',async t=>{
  const p=await open(t,{enabled:true,clock:true});await p.evaluate(()=>{window.activityVisibility='visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.activityVisibility});});
  await p.clock.runFor(30000);await p.evaluate(()=>MasterActivity.flush());const first=(await recorded(p)).filter(e=>e.kind==='active_time');assert.ok(first.length>=1);assert.ok(first.every(e=>e.duration_ms>0&&e.duration_ms<=30000));
- await p.evaluate(()=>{window.activityVisibility='hidden';document.dispatchEvent(new Event('visibilitychange'));});await p.clock.runFor(60000);await p.evaluate(()=>MasterActivity.flush());assert.equal((await recorded(p)).filter(e=>e.kind==='active_time').length,first.length);
+ await p.evaluate(()=>{window.activityVisibility='hidden';document.dispatchEvent(new Event('visibilitychange'));return MasterActivity.flush();});
+ // A mudança de visibilidade pode salvar o restante do tempo já acumulado enquanto a aba estava visível.
+ const atHide=(await recorded(p)).filter(e=>e.kind==='active_time');
+ assert.ok(atHide.length>=first.length&&atHide.length<=first.length+1);
+ await p.clock.runFor(60000);await p.evaluate(()=>MasterActivity.flush());assert.deepEqual((await recorded(p)).filter(e=>e.kind==='active_time'),atHide);
 });
 
 test('resposta atrasada e fila de eventos não atravessam encerramento ou troca de conta',async t=>{

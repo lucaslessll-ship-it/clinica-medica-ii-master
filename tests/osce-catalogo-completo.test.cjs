@@ -6,14 +6,15 @@ const all=[
 'osce-pilot-data.js','osce-fa-data.js','osce-extra-07.js','osce-extra-24.js',
 'osce-extra-04.js','osce-extra-20.js','osce-extra-46.js',
 'osce-catalog-builder.js','osce-high-clinical.js','osce-high-heme-endo.js','osce-endo-medium-low.js',
-'osce-reuma-medium-low.js','osce-hemo-medium-low.js','osce-other-medium-low.js','osce-curricular-additions.js','osce-pilot.js'
+'osce-reuma-medium-low.js','osce-hemo-medium-low.js','osce-other-medium-low.js','osce-curricular-additions.js',
+'osce-priority-index.js','osce-pilot.js'
 ];
 function fresh(){
  const mem=new Map(),win={addEventListener(){}};
  const localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,String(v))};
  const ctx=vm.createContext({window:win,localStorage,Date,console,encodeURIComponent});
  for(const name of all)vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx,{filename:name});
- return {P:win.OSCEPilot,S:[win.OSCE_PILOT_DATA,win.OSCE_FA_DATA,...win.OSCE_EXTRA_STATIONS],mem};
+ return {P:win.OSCEPilot,S:[win.OSCE_PILOT_DATA,win.OSCE_FA_DATA,...win.OSCE_EXTRA_STATIONS],index:win.OSCE_PRIORITY_INDEX,mem};
 }
 test('74 estações principais e doze complementares sem duplicação nem alteração das originais',()=>{
  const {S}=fresh();
@@ -53,14 +54,22 @@ test('conteúdo de terceiros não é republicado e imagens esquemáticas estão 
  }
 });
 test('catálogo pesquisável prioriza altas e possui páginas de 12',()=>{
- const {P}=fresh(),base=P.page();
- assert.match(base,/74/);
- assert.match(base,/Buscar estação/);
- assert.match(base,/Mostrar mais estações/);
- assert.match(base,/Síndrome de Guillain-Barré/);
- P.home();P.setCatalogPriority('baixa');assert.match(P.page(),/Carcinoma anaplásico de tireoide/);
- P.setCatalogPriority('complementar');assert.match(P.page(),/Pneumonia adquirida na comunidade/);
- P.filterCatalog('86');assert.match(P.page(),/Pericardite aguda/);
+ const {P,index}=fresh();
+ const catalogIds=()=>Array.from(P.page().matchAll(/<article[^>]*id="osce-station-(\d+)"/g),m=>Number(m[1]));
+ const group=key=>Array.from(index.groups.find(item=>item.key===key).numbers);
+ assert.match(P.page(),/Buscar estação/);
+ assert.match(P.page(),/Mostrar mais estações/);
+ assert.deepEqual(catalogIds(),group('alta').slice(0,12));
+ P.moreCatalog();
+ assert.deepEqual(catalogIds(),group('alta'));
+ assert.doesNotMatch(P.page(),/Mostrar mais estações/);
+ P.setCatalogPriority('baixa');
+ assert.deepEqual(catalogIds(),group('baixa'));
+ P.setCatalogPriority('todas');
+ P.filterCatalog('#86');
+ assert.deepEqual(catalogIds(),[index.sourceIdByDisplayNumber['86']]);
+ P.filterCatalog('Guillain-Barré');
+ assert.deepEqual(catalogIds(),[7]);
 });
 test('pré-estudo não altera notas; simulação revela o modelo apenas depois da tentativa',()=>{
  const {P,mem}=fresh();

@@ -12,7 +12,7 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 function mock(){
- const user={id:'pocus-test',email:'pocus@example.test',user_metadata:{full_name:'Curso'}};
+ const user={id:'pocus-test',email:'pocus@example.test',user_metadata:{full_name:'Curso',master_welcome_tour_v1:true}};
  localStorage.setItem('master_auth_local_owner',user.id);
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},from(table){const query={select(){return query},eq(){return table==='master_progress'?Promise.resolve({data:[],error:null}):query},maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),upsert:async()=>({error:null})};return query;}})};
 }

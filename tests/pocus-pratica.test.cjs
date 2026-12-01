@@ -21,7 +21,7 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 function mock(){
- const user={id:'pocus-pratica-test',email:'pocus-pratica@example.test',user_metadata:{full_name:'Prática'}};
+ const user={id:'pocus-pratica-test',email:'pocus-pratica@example.test',user_metadata:{master_welcome_tour_v1:true,full_name:'Prática'}};
  localStorage.setItem('master_auth_local_owner',user.id);
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},from(table){let key='',columns='';const query={select(c){columns=c;return query},contains(_,keys){key=keys[0];return query},then(resolve){resolve({data:table==='lesson_images'?(columns==='keys'?clinicalTestRows.map(r=>({keys:r.keys})):clinicalTestRows.filter(r=>r.keys.includes(key))):[],error:null});},order(){return query},range:async()=>({data:[],error:null}),eq(){return table==='master_progress'?Promise.resolve({data:[],error:null}):query},maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),upsert:async()=>({error:null})};return query;}})};
 }

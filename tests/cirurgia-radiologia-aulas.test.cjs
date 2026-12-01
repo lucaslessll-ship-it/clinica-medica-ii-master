@@ -17,7 +17,7 @@ async function open(width){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  // Synthetic pixel validates gallery behavior only, never diagnostic appearance.
  await context.addInitScript(({records})=>{
-  const user={id:'cirrad-fixture',email:'cirrad@example.test',user_metadata:{full_name:'Teste'}};
+  const user={id:'cirrad-fixture',email:'cirrad@example.test',user_metadata:{full_name:'Teste',master_welcome_tour_v1:true}};
   localStorage.setItem('master_auth_local_owner',user.id);
   localStorage.setItem('master_cir_lucas_v1',JSON.stringify({completed:{cirrad_0:true},notes:{cirrad_0:'Anotação preservada'}}));
   const pixel='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=';

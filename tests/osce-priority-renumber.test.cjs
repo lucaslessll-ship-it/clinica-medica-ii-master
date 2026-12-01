@@ -53,9 +53,9 @@ test('as respostas e os retestes antigos continuam intactos, mas relatórios mos
  const progress={version:2,settings:{examDate:'2026-11-24',minutes:15},items:{'61:sindrome':{draft:'',attempts:[{at:'2026-11-18T12:00:00.000Z',score:40,due:'2026-11-23T12:00:00.000Z',confidence:1,criteria:[],hintsUsed:0,answer:'não sei'}]}},runs:[],current:null,covered:{},updatedAt:null};
  const {P,stored}=build([['master_osce_pilot_v1',JSON.stringify(progress)]]);
  P.showReview();
- assert.match(P.page(),/Estação 7 —/);
+ assert.match(P.page(),/<b>ESTAÇÃO 7 — [^<]+ · 40%<\/b>/);
  P.showPrompt();
- assert.match(P.page(),/Estação 7 —/);
+ assert.match(P.page(),/ESTAÇÃO 7 — [^\n]+ \| 40% \| confiança 1\/3/);
  P.start('essencial',null,61);
  P.answer('não sei');P.conf(1);P.reveal();P.finish();
  const saved=JSON.parse(stored.get('master_osce_pilot_v1'));
