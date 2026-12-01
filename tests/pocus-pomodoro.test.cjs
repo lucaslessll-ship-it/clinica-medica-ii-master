@@ -103,8 +103,10 @@ test('topic head is single, outline lists deep sections, pretest and recall are 
  assert.match(await p.locator('.dash-today').textContent(),/1pergunta para revisar/);
  await p.locator('.dash-today').getByRole('button',{name:/^Revisar evocação:/}).click();await p.waitForFunction(()=>document.activeElement?.closest('[data-recall="p1arr_0#0"]'));
  assert.equal(await p.locator('[data-recall="p1arr_0#0"] .deep-recall-due').textContent(),'revisar hoje');
- await p.evaluate(()=>navigate('dashboard'));assert.equal(await p.locator('.subject-card[data-area]').count(),30);
- await p.evaluate(()=>HIG.openSearch());await p.locator('#global-search').fill('alternar tema');assert.match(await p.locator('#search-results').textContent(),/Alternar tema claro e escuro/);await p.keyboard.press('Escape');
+ await p.evaluate(()=>navigate('dashboard'));
+ const expectedSubjects=await p.evaluate(()=>[...TOPICS,...P1.topics,...CIR.topics,...Emergency.all].map(topic=>topic.id).sort());
+ assert.deepEqual(await p.locator('.subject-card[data-area]').evaluateAll(cards=>cards.map(card=>card.dataset.subject).sort()),expectedSubjects);
+ await p.evaluate(()=>HIG.openSearch());await p.locator('#global-search').fill('alternar tema');await p.waitForFunction(()=>document.getElementById('search-results').textContent.includes('Alternar tema claro e escuro'));await p.keyboard.press('Escape');
  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(100);assert.equal(await p.locator('#focus-float').isVisible(),false);assert.equal(await p.locator('#mobile-tabbar svg').count(),5);await t.close();
 });
 test('tablet portrait collapses the sidebar by default, hides the idle floating pomodoro and keeps touch targets and text readable',async()=>{

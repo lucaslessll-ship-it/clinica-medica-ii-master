@@ -82,9 +82,10 @@ function focusRouteHeading(){
  const hash=pendingHeadingHash;
  if(hash===null||hash!==location.hash)return;
  pendingHeadingHash=null;
+ const previousFocus=document.activeElement;
  requestAnimationFrame(()=>{
   const main=getMain(),heading=main.querySelector('h1');
-  if(location.hash!==hash||!heading||main.closest('[inert]'))return;
+  if(location.hash!==hash||document.activeElement!==previousFocus||!heading||main.closest('[inert]'))return;
   heading.tabIndex=-1;
   heading.focus({preventScroll:true});
  });
