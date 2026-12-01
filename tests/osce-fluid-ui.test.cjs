@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
+const {assetsInOrder}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const scripts=['osce-pilot-data.js','osce-fa-data.js','osce-extra-07.js','osce-extra-24.js','osce-extra-04.js','osce-extra-20.js','osce-extra-46.js','osce-catalog-builder.js','osce-high-clinical.js','osce-high-heme-endo.js','osce-endo-medium-low.js','osce-reuma-medium-low.js','osce-hemo-medium-low.js','osce-other-medium-low.js','osce-curricular-additions.js','osce-pocus.js','osce-priority-index.js','osce-visual-notes.js','osce-pilot.js'];
@@ -13,8 +14,7 @@ test('fluidez: estrutura isolada do OSCE e folha de estilo carregada após estil
  const {P}=load(),h=P.page(),doc=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  assert.match(h,/class="osce-app-shell osce-view-home"/);
  assert.match(h,/93/);
- assert.ok(doc.includes('osce-fluid.css?v=20261122-fluid-v1'));
- assert.ok(doc.indexOf('osce.css?v')<doc.indexOf('osce-fluid.css'));
+ assetsInOrder(doc,['osce.css','osce-fluid.css']);
  const css=fs.readFileSync(path.join(ROOT,'osce-fluid.css'),'utf8');
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.match(css,/body\[data-theme="dark"\]/);
@@ -54,7 +54,11 @@ test('apenas OSCE recebe a folha específica, sem renomear dados ou introduzir f
 test('imagens ampliadas dispõem de caminho de saída acessível e sem segundo modal ao tocar na cópia',()=>{
  const source=fs.readFileSync(path.join(ROOT,'osce-pilot.js'),'utf8');
  assert.match(source,/event\.key==='Escape'/);
- assert.match(source,/event\.key==='Tab'/);
+ assert.match(source,/if\(event\.key!=='Tab'\)return/);
+ assert.match(source,/document\.activeElement===first\)\{event\.preventDefault\(\);last\.focus\(\)/);
+ assert.match(source,/document\.activeElement===last\)\{event\.preventDefault\(\);first\.focus\(\)/);
+ assert.match(source,/const target=opener\?\.isConnected\?opener:previous/);
+ assert.match(source,/target\.focus\(\{preventScroll:true\}\)/);
  assert.match(source,/image\.removeAttribute\('onclick'\)/);
  assert.match(source,/document\.body\.classList\.remove\('osce-dialog-open'\)/);
 });

@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const {assetsInOrder,assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
@@ -47,7 +48,9 @@ test('atlas: all lessons have meaningful visuals in context, not full slides',()
  }
  win.EmergencyPCR.mode('30');
  win.EmergencyPCR.go('algorithm');
- assert.match(E.p1.modulePage(0),/pcr\/taquicardia-ventricular\.jpg/);
+ assert.match(E.p1.modulePage(0),/mastery\/ecg-tv\.svg/);
+ assert.match(E.p1.modulePage(0),/ODC-BY 1\.0/);
+ assert.ok(pages.every(html=>!html.includes('assets/urgencia/figures/')));
  assert.ok(pages.every(html=>!html.includes('<iframe')&&!html.includes('/preview')));
  assert.ok(pages.every(html=>!/(?:UNIFASE|FMP\/|Professora|Professor|LUIS EDUARDO FONTES)/i.test(html)));
 });
@@ -81,9 +84,6 @@ test('only Urgência uses optional sectionAddon',()=>{
 });
 test('HTML includes atlas script before emergency and cache busting',()=>{
  const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.ok(index.indexOf('emergency-visual-data.js')>0);
- assert.ok(index.indexOf('emergency-visual-data.js')<index.indexOf('emergency-pcr-pilot.js'));
- assert.ok(index.indexOf('emergency-visual-data.js')<index.indexOf('emergency.js?v='));
- assert.match(index,/course-kit\.js\?v=20261121-urgencia-visual1/);
- assert.match(index,/emergency-course\.css\?v=20261121-urgencia-visual1/);
+ assetsInOrder(index,['course-kit.js','emergency-visual-data.js','emergency-pcr-pilot.js','emergency.js']);
+ assetPosition(index,'emergency-course.css');
 });

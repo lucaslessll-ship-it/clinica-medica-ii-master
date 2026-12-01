@@ -31,6 +31,12 @@
 .sf-context-entry{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:14px 0 20px;padding:14px 18px;border:1px solid var(--border,#d4dfd8);border-radius:15px;background:color-mix(in srgb,#78b9a1 7%,var(--card,#fff))}
 .sf-context-entry strong,.sf-context-entry small{display:block}.sf-context-entry small{margin-top:4px;font-size:.8rem;color:var(--text-muted,#59695f)}
 .sf-context-entry button{flex-shrink:0;min-height:42px}
+body[data-theme="dark"] :is(.sf-page,.sf-context-entry){
+ --card:var(--white);
+ --text:var(--ink);
+ --text-muted:var(--muted);
+ --border:var(--line);
+}
 .sf-page button:focus-visible,.sf-context-entry button:focus-visible,.sf-search input:focus-visible,.sf-question textarea:focus-visible{outline:3px solid #3d9070;outline-offset:3px}
 @media(max-width:640px){.sf-stats{grid-template-columns:1fr 1fr}.sf-stats span:last-child{grid-column:1/-1}.sf-context-entry{align-items:flex-start;flex-direction:column}.sf-context-entry button{width:100%}.sf-question>.btn{width:100%}.sf-topics{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.sf-page *{scroll-behavior:auto}}

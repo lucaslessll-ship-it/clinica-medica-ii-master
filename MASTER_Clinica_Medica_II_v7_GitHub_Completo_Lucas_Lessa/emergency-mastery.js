@@ -67,9 +67,16 @@ function recordQuestion(question,correct,retestKey){
  if(!key&&correct)key=Object.keys(s.review||{}).find(k=>k.startsWith('q:')&&k.slice(2)!==question.id&&s.review[k].concept===question.chapter&&!s.review[k].done&&s.review[k].due<=Date.now());
  schedule(id,key||'q:'+question.id,correct,question.chapter,question.memory);
 }
+function recordedQuestions(data){
+ const results=store.study?.ueQuestions?.results||{},recorded=new Map();
+ for(const q of [...(data.archivedQuestions||[]),...data.questions]){
+  if(results[q.id])recorded.set(q.id.replace(/-v\d+$/,''),{question:q,result:results[q.id]});
+ }
+ return [...recorded.values()];
+}
 function stats(id){
- const d=notebooks[id],s=lesson(id),result=store.study?.ueQuestions?.results||{};
- const answered=d.questions.filter(q=>result[q.id]),correct=answered.filter(q=>result[q.id].correct);
+ const d=notebooks[id],s=lesson(id);
+ const answered=recordedQuestions(d),correct=answered.filter(({result})=>result.correct);
  const cards=d.cards.filter(c=>s.cards?.[c.id]).length;
  const stages=[!!s.read,!!s.quick,answered.length>=(s.meta||Math.min(10,d.questions.length)),cards===d.cards.length];
  return {answered:answered.length,correct:correct.length,cards,stages,percent:stages.filter(Boolean).length*25,accuracy:answered.length?Math.round(correct.length/answered.length*100):null};
@@ -77,6 +84,7 @@ function stats(id){
 function check(id,key,value){
  if(!['read','quick'].includes(key)||!notebooks[id])return;
  lesson(id)[key]=value;save();render();
+ document.getElementById('ue-path-'+key)?.focus({preventScroll:true});
 }
 function atlas(data){
  return '<div class="ue-atlas ue-master-atlas"><div class="ue-atlas-grid">'+data.atlas.map(([slug,title,note,record,start,length])=>
@@ -87,7 +95,7 @@ function atlas(data){
 }
 function topicAtlas(id,module){
  const media=window.UE_MASTERY_MEDIA?.[id]||[];
- const original=window.EmergencyFigureAtlas?.figure(id,{licensedOnly:true})||'';
+ const original=window.EmergencyFigureAtlas?.figure(id)||'';
  const steps=module.flow.map(([title,action],i)=>'<div class="ue-atlas-step"><span class="ue-atlas-stepno">'+(i+1)+'</span><strong>'+esc(title)+'</strong><span>'+esc(action)+'</span></div>').join('');
  const path=original||'<div class="ue-atlas-steps" aria-label="Mapa de decisões">'+steps+'</div>';
  const figures=media.map(([file,title,desc,credit,source,license,licenseUrl])=>
@@ -137,11 +145,12 @@ function qtChart(){
 const qtForm=()=>'<form class="ue-master-qt" novalidate onsubmit="event.preventDefault();EmergencyMastery.calculateQT(this)"><label>QT (ms)<input name="qt" type="number" min="100" max="1000" step="1" inputmode="numeric"></label><label>RR (s)<input name="rr" type="number" min="0.20" max="3" step="0.01" inputmode="decimal"></label><button class="btn primary">Calcular QTc</button><output aria-live="polite"></output></form><p><b>Bazett:</b> QT ÷ √RR. <b>Fridericia:</b> QT ÷ ∛RR. Use QT medido em milissegundos e RR em segundos. Bazett pode supercorrigir em taquicardia e subcorrigir em bradicardia. RR variável, QRS largo e artefatos exigem abordagem própria. Ferramenta de estudo.</p><p><a href="https://doi.org/10.1016/j.jacc.2008.12.014" target="_blank" rel="noopener noreferrer">AHA/ACCF/HRS · Padronização de QT no ECG</a></p>';
 function performance(data,id){
  const url=quoted(id),s=lesson(id),p=stats(id),review=s.review||{},pending=Object.entries(review).filter(([,v])=>!v.done).sort(([,a],[,b])=>a.due-b.due);
+ const recorded=recordedQuestions(data);
  const byChapter=data.chapters.map(([key,title])=>{
-  const results=data.questions.filter(q=>q.chapter===key).map(q=>store.study?.ueQuestions?.results?.[q.id]).filter(Boolean);
+  const results=recorded.filter(({question})=>question.chapter===key).map(({result})=>result);
   return [title,results.length?results.filter(r=>r.correct).length+' / '+results.length:'Sem respostas'];
  });
- const unsure=data.questions.filter(q=>{const result=store.study?.ueQuestions?.results?.[q.id];return result?.correct&&['duvida','tentativa'].includes(result.confidence);}).length;
+ const unsure=recorded.filter(({result})=>result.correct&&['duvida','tentativa'].includes(result.confidence)).length;
  return '<div class="ue-mastery-metrics"><div><strong>'+p.percent+'%</strong><span>Percurso concluído</span></div><div><strong>'+p.answered+' / '+data.questions.length+'</strong><span>Exercícios distintos respondidos</span></div><div><strong>'+(p.accuracy===null?'—':p.accuracy+'%')+'</strong><span>Acerto nas últimas respostas · meta '+(s.target||90)+'%</span></div></div>'+
  (unsure?'<p>'+unsure+' acerto(s) com dúvida ou por tentativa declarada. Use os retestes para verificar retenção.</p>':'')+
  '<div class="ue-master-settings"><label>Exercícios para concluir a etapa <input type="number" min="1" max="'+data.questions.length+'" value="'+(s.meta||Math.min(10,data.questions.length))+'" onchange="EmergencyMastery.config('+url+',\'meta\',this.value)"></label>'+
@@ -176,11 +185,11 @@ function page({module,done,courseKey}){
  (priority?'<span class="ue-tier ue-tier-'+priority.tier.toLowerCase()+'">Prioridade '+String(priority.order).padStart(2,'0')+' · '+priority.score+'/100</span>':'')+actions+'</div>'+
  (art?'<figure class="ue-master-hero-art"><img src="'+esc(art[0])+'" alt="'+esc(art[1])+'"><figcaption>Representação esquemática</figcaption></figure>':'')+'</header>'+
  '<nav class="ue-master-jumps" aria-label="Seções da aula">'+sections.filter(([key])=>key!=='atlas'||visual).filter(([key])=>key!=='qt'||calculator).map(([key,label])=>'<a href="#'+esc(path)+'" onclick="event.preventDefault();EmergencyMastery.openChapter('+quoted(key)+','+url+')">'+label+'</a>').join('')+'</nav>'+
- '<section class="ue-master-block ue-master-path"><header><div><h2>Seu percurso</h2><p>'+p.percent+'% concluído · '+p.stages.filter(Boolean).length+' de 4 etapas</p></div><label><input type="checkbox" '+(done?'checked':'')+' onchange="Emergency.markStudied('+url+',this.checked)"> Marcar tema como estudado</label></header><progress aria-label="Progresso no percurso" value="'+p.percent+'" max="100"></progress><ol>'+
+ '<section class="ue-master-block ue-master-path"><header><div><h2>Seu percurso</h2><p>'+p.percent+'% concluído · '+p.stages.filter(Boolean).length+' de 4 etapas</p></div><label><input id="ue-studied-'+esc(id)+'" type="checkbox" '+(done?'checked':'')+' onchange="Emergency.markStudied('+url+',this.checked)"> Marcar tema como estudado</label></header><progress aria-label="Progresso no percurso" value="'+p.percent+'" max="100"></progress><ol>'+
  stages.map((label,i)=>'<li><div><b>'+label+'</b><small>'+(i===2?p.answered+' de '+(s.meta||Math.min(10,d.questions.length))+' da meta':i===3?p.cards+' de '+d.cards.length+' revisados':(p.stages[i]?'Concluída':'Marcação manual'))+'</small></div>'+
- (i<2?'<label><input type="checkbox" '+(p.stages[i]?'checked':'')+' aria-label="Concluir '+label+'" onchange="EmergencyMastery.check('+url+',\''+(i?'quick':'read')+'\',this.checked)"> Concluir</label>':'<span>'+(p.stages[i]?'Concluída':'Pendente')+'</span>')+'</li>').join('')+'</ol></section>'+
+ (i<2?'<label><input id="ue-path-'+(i?'quick':'read')+'" type="checkbox" '+(p.stages[i]?'checked':'')+' aria-label="Concluir '+label+'" onchange="EmergencyMastery.check('+url+',\''+(i?'quick':'read')+'\',this.checked)"> Concluir</label>':'<span>'+(p.stages[i]?'Concluída':'Pendente')+'</span>')+'</li>').join('')+'</ol></section>'+
  block('essencial','Essencial','1 minuto', '<div class="ue-master-grid">'+d.essential.map(([label,text])=>'<div class="ue-master-tile"><h3>'+esc(label)+'</h3><p>'+esc(text)+'</p></div>').join('')+'</div>')+
- block('revisao','Revisão de alto rendimento','5–10 minutos · Ritmo, sinal de alarme e conduta',table(d.tableHeaders||['Ritmo','Pista no ECG','Hipótese','Conduta a considerar'],d.table)+
+ block('revisao','Revisão de alto rendimento',arr?'5–10 minutos · Ritmo, sinal de alarme e conduta':'5–10 minutos',table(d.tableHeaders||['Ritmo','Pista no ECG','Hipótese','Conduta a considerar'],d.table)+
  '<aside class="ue-memory-podium"><h3>Pódio da memória</h3><ol>'+(d.memory||['Pulso e perfusão definem o primeiro ramo.','Ritmo largo regular sugere TV até esclarecimento.','Ritmo largo irregular pré-excitado exige evitar bloqueadores nodais.']).map(entry=>'<li>'+esc(entry)+'</li>').join('')+'</ol></aside>')+
  (visual?block('atlas',arr?'Atlas de ECG':'Atlas visual','Toque nas imagens para ampliar. Cada figura identifica o tipo de representação.',visual):'')+
  block('masterclass','Masterclass','Aprofundamento completo',d.chapters.map(([key,title,first,detail,source])=>
@@ -192,7 +201,8 @@ function page({module,done,courseKey}){
  '<div class="ue-master-drug"><h3>'+esc(name)+'</h3><p>'+esc(mechanism)+'</p><p><strong>Uso no algoritmo</strong> '+esc(dose)+'</p><p><strong>Segurança e monitorização</strong> '+esc(care)+'</p><p class="ue-ref-line">'+ref(d,source)+'</p></div>').join(''))+
  (calculator?block('qt',...calculator):'')+
  block('desempenho','Desempenho e revisão','O percurso mede atividades concluídas. O desempenho mede acertos nas questões respondidas.',performance(d,id))+
- block('referencias','Referências','Revisão editorial '+(d.scientificReview?d.scientificReview.split('-').reverse().join('/')+' · edição ':'Edição ')+d.edition,'<ul>'+Object.keys(d.refs).map(key=>'<li>'+ref(d,key)+'</li>').join('')+'</ul><p>Escopo educacional. Em ambiente assistencial, siga protocolos locais e supervisão clínica.</p>')+
+ block('referencias','Referências','Edição '+d.edition+(d.scientificReview?' · Revisão científica em '+d.scientificReview.split('-').reverse().join('/'):''),
+ '<ul>'+Object.keys(d.refs).map(key=>'<li>'+ref(d,key)+'</li>').join('')+'</ul><p>Escopo educacional. Em ambiente assistencial, siga protocolos locais e supervisão clínica.</p>')+
  '<footer class="ue-master-actions"><button class="btn primary" onclick="UEQuestions.openQuestions('+url+')">Começar exercícios</button><a class="btn secondary" href="#emergency-legacy/'+esc(id)+'">Aula e fixação original</a>'+(follow?'<button class="btn secondary" onclick="Emergency.openLesson('+quoted(follow.id)+')">Próxima aula · '+esc(window.Emergency.titleFor(follow.id))+' →</button>':'')+'</footer></article>';
 }
 function detailedLists(data,key){
@@ -247,5 +257,5 @@ function flashPage(){
  '<p><button class="btn ghost" onclick="Emergency.openLesson('+url+')">Voltar à aula</button></p>')+'</section>';
 }
 window.addEventListener?.('master-auth-ended',()=>{flashId='arritmias';face=false;});
-window.EmergencyMastery={page,openChapter,config,check,calculateQT,questions:()=>Object.values(notebooks).flatMap(d=>d.questions),explanation,recordQuestion,stats,target:id=>lesson(id).target||90,openCards,openConcept,startCards,flip,rate,flashPage};
+window.EmergencyMastery={page,openChapter,config,check,calculateQT,questions:()=>Object.values(notebooks).flatMap(d=>d.questions),archivedQuestions:()=>Object.values(notebooks).flatMap(d=>d.archivedQuestions||[]),explanation,recordQuestion,stats,target:id=>lesson(id).target||90,openCards,openConcept,startCards,flip,rate,flashPage};
 })();

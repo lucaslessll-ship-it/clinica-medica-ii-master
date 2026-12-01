@@ -37,6 +37,44 @@ test('typed memorization question uses the open lesson instead of unrelated sear
  await p.evaluate(()=>{openTopic('gastro');ui.chapter=0;render();});await p.locator('.ai-tutor-launch').click();await p.locator('[data-ai-start]').click();await p.locator('#ai-tutor-question').fill('Me dê uma dica para memorizar esse conteúdo');await p.locator('.ai-tutor-send').click();await p.waitForFunction(()=>document.querySelector('.ai-tutor-status').textContent.includes('39 perguntas'));
  assert.ok(sent.blocks.every(b=>b.id.startsWith('gastro_0:')));assert.equal(sent.question,'Me dê uma dica para memorizar esse conteúdo');await context.close();
 });
+test('Tutor keeps Emergency, OSCE and laboratory answers on the selected lesson',async t=>{
+ const {page:p,context}=await open();t.after(()=>context.close());
+ const requests=[];
+ await p.route('**/functions/v1/ai-tutor',async r=>{
+  const sent=r.request().postDataJSON();requests.push(sent);
+  const oldCorpus=sent.blocks[0].id.startsWith('uep1_sepse_legacy:');
+  const reply=oldCorpus?{error:'empty'}:{answer:'Resposta baseada na aula.',sources:sent.blocks,remaining:39};
+  await r.fulfill({status:oldCorpus?400:200,contentType:'application/json',body:JSON.stringify(reply)});
+ });
+ const launch=()=>p.locator('.ai-tutor-launch').click();
+ for(const [index,entry] of [
+  {open:()=>navigate('emergency-arritmias'),id:'uep2_arritmias',title:/Urgência e Emergência · Arritmias/,hash:'emergency-arritmias',shortcut:true},
+  {open:()=>navigate('emergency-legacy','sepse'),id:'uep1_sepse_legacy',title:/Urgência e Emergência · Sepse.*Aula original/,hash:'emergency-legacy/sepse',shortcut:true},
+  {open:()=>navigate('osce',61),id:'osce_61',title:/OSCE ·/,hash:'osce/61'},
+  {open:()=>LabAcademy.go('aula/coagulacao-fundamentos'),id:'labmaster_coagulacao-fundamentos',title:/Laboratório Master · Hemostasia/,hash:'labmaster/aula/coagulacao-fundamentos',shortcut:true},
+  {open:()=>LabRenal.go('aula/7'),id:'labrenal_cir_lab_pancreas',title:/Laboratório · Pancreatite/,hash:'labrenal/aula/7'}
+ ].entries()){
+  await p.evaluate('('+entry.open.toString()+')()');
+  await launch();
+  if(index===0)await p.locator('[data-ai-start]').click();
+  if(entry.shortcut){await p.locator('.ai-tutor-tools summary').click();await p.locator('[data-ai-mode=resumo]').click();}
+  else {await p.locator('#ai-tutor-question').fill('Como revisar esse conteúdo?');await p.locator('.ai-tutor-send').click();}
+  const source=p.getByRole('button',{name:entry.title}).last();await source.waitFor();
+  assert.equal(requests.length,index+1);
+  assert.match(requests[index].lessonTitle,entry.title);
+  assert.ok(requests[index].blocks.length>0);
+  assert.ok(requests[index].blocks.every(b=>b.id.startsWith(entry.id+':')));
+  if(entry.id==='uep1_sepse_legacy')assert.match(await p.locator('.ai-tutor-message').last().innerText(),/ainda não conseguiu consultar esses trechos/);
+  await p.evaluate(()=>navigate('dashboard'));
+  await source.click();await p.waitForURL('**#'+entry.hash);
+  await p.locator('.ai-tutor-dialog').waitFor({state:'hidden'});
+ }
+ await p.evaluate(()=>navigate('emergency'));
+ await launch();
+ await p.locator('#ai-tutor-question').fill('Como revisar esse conteúdo?');await p.locator('.ai-tutor-send').click();
+ await p.getByText('Abra uma aula ou escreva o nome do tema para pesquisar.').waitFor();
+ assert.equal(requests.length,5);
+});
 test('axe audits built mobile home, study controls, course and assistant',async()=>{
  const {page:p,context}=await open();
  for(const route of ['dashboard','practice','ecg']){await p.evaluate(route=>navigate(route),route);if(route==='ecg')await p.waitForFunction(()=>!!window.ECGCourse);const result=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();await fs.mkdir('work',{recursive:true});await fs.writeFile('work/axe-'+route+'.json',JSON.stringify(result.violations,null,2));assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],route);}
@@ -97,4 +135,52 @@ test('assistant uses matching robot icon and mobile drawer keeps labels and work
   await p.locator('#sidebar-nav').getByRole('button',{name:'Urgência e Emergência',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'emergency');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
  }
  await context.close();
+});
+
+test('Surgery questions, Microbiology and Super Foco use lazy assets while keeping cross-links',async()=>{
+ const {page:p,context}=await open();
+ try{
+  const initial=await p.evaluate(()=>({
+   cir:typeof window.MASTER_CIR_QUESTIONS,micro:typeof window.MicroLab,focus:typeof window.SuperFoco,
+   plan:CIR.studyPlan(new Date('2026-11-16T15:00:00Z')).totalQuestions,
+  }));
+  assert.deepEqual([initial.cir,initial.micro,initial.focus],['undefined','undefined','undefined']);
+  assert.ok(initial.plan>=400,'the dashboard plan must have the authored question count before loading the stems');
+  const requests=[];
+  p.on('request',request=>requests.push(new URL(request.url()).pathname.split('/').pop()));
+  await p.evaluate(()=>navigate('emergency'));
+  await p.locator('#main-content .sf-context-entry').waitFor();
+  await p.route('**/cir-quality-v2.js*',route=>route.abort());
+  await p.evaluate(()=>navigate('cir'));
+  await p.getByRole('button',{name:'Tentar novamente',exact:true}).waitFor();
+  await p.unroute('**/cir-quality-v2.js*');
+  await p.getByRole('button',{name:'Tentar novamente',exact:true}).click();
+  await p.locator('#main-content .cir-countdown').waitFor();
+  assert.equal(await p.evaluate(()=>CIR.own.length),initial.plan);
+  assert.equal(requests.filter(file=>file==='cir_questions.js').length,1);
+  await p.evaluate(()=>CIR.startPractice({t:'ciraa',src:'own',mode:'all'}));
+  await p.locator('#main-content .cir-q').waitFor();
+
+  await p.evaluate(()=>navigate('labmaster'));
+  assert.equal(await p.locator('.la-track').count(),20);
+  assert.equal(await p.evaluate(()=>typeof window.MicroLab),'undefined');
+  await p.evaluate(()=>LabAcademy.legacyCases('micro'));
+  await p.getByRole('heading',{name:'Cinco casos para interpretar',exact:true}).waitFor();
+  await p.evaluate(()=>navigate('atb'));
+  await p.waitForFunction(()=>RouteAssets.ready('atb'));
+  assert.equal(requests.filter(file=>file==='micro-course-data.js').length,1);
+
+  await p.evaluate(()=>navigate('superfoco'));
+  await p.waitForFunction(()=>RouteAssets.ready('superfoco')&&!!window.SuperFoco);
+  assert.equal(await p.locator('link[href*="/super-foco.css?v="]').count(),1);
+
+  await p.evaluate(()=>HIG.openSearch());
+  const term=await p.evaluate(()=>CIR.topics[0].title);
+  await p.locator('#global-search').fill(term);
+  const matches=await p.evaluate(()=>window.__masterSearchResults.filter(item=>item.type==='Cirurgia').map(item=>item.label+'|'+item.sub));
+  assert.ok(matches.length);
+  assert.equal(new Set(matches).size,matches.length);
+  assert.equal(requests.filter(file=>file==='cir_questions.js').length,1);
+  assert.equal(requests.filter(file=>file==='micro-course-data.js').length,1);
+ }finally{await context.close();}
 });

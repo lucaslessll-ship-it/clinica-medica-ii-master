@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const {assetsInOrder}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
@@ -46,7 +47,7 @@ test('trilha POCUS aparece antes do índice 1–86 sem deslocar números antigos
 test('P1 abre em simulação primeiro, sem revelar resposta antes de confiança',()=>{
  const {P,memory}=fixture();
  P.daily();let h=P.page();
- assert.match(h,/POCUS 01/);assert.match(h,/PERGUNTA 1 DE/);
+ assert.match(h,/POCCUS 01/);assert.match(h,/PERGUNTA 1 DE/);
  assert.doesNotMatch(h,/Resposta-modelo Master/);
  P.answer('Não sei');P.reveal();
  assert.doesNotMatch(P.page(),/Resposta-modelo Master/);
@@ -64,7 +65,7 @@ test('revisão por texto libera respostas mas não cria tentativas',()=>{
  const {P,memory}=fixture();
  P.preview(89);
  const h=P.page();
- assert.match(h,/REVISÃO ANTES DO SIMULADO/);
+ assert.match(h,/ESTUDO GUIADO · SEM NOTA/);
  assert.match(h,/Resposta-modelo do Master/);
  assert.match(h,/PericardialeffusionUS/);
  assert.equal(memory.has('master_osce_pilot_v1'),false);
@@ -72,7 +73,7 @@ test('revisão por texto libera respostas mas não cria tentativas',()=>{
 test('imagem legendada de derrame pleural fica oculta antes da resposta',()=>{
  const {P}=fixture();
  P.start('essencial',null,88);
- assert.match(P.page(),/Imagem de referência com a resposta sinalizada/);
+ assert.match(P.page(),/class="osce-pocus-image-locked"><strong>Imagem de referência<\/strong><p>Revelada depois da tentativa/);
  assert.doesNotMatch(P.page(),/<img src="https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/2\/22\/Pleural_effusion_2/);
  P.answer('Não sei');P.conf(1);P.reveal();
  assert.match(P.page(),/<img src="https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/2\/22\/Pleural_effusion_2/);
@@ -90,6 +91,5 @@ test('histórico de síncope da antiga estação 61 permanece associado ao tema,
 });
 test('scripts são carregados antes do motor da página',()=>{
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- assert.ok(html.indexOf('osce-pocus.js')<html.indexOf('osce-pilot.js'));
- assert.match(html,/osce-pocus\.js\?v=20261121-pocus7-v1/);
+ assetsInOrder(html,['osce-pocus.js','osce-pilot.js']);
 });

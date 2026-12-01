@@ -139,9 +139,9 @@ test('celular respeita realces desligáveis e botões de 44px na leitura guiada'
  await t.close();
 });
 
-test('atalhos da página inicial abrem POCUS e chegam à busca sem rolagem manual longa',async()=>{
+test('atalhos da página inicial abrem POCCUS e chegam à busca sem rolagem manual longa',async()=>{
  const t=await open({width:768,height:880}),p=t.page;
- const pocus=p.locator('.osce-quicknav button').filter({hasText:'POCUS'});
+ const pocus=p.locator('.osce-quicknav').getByRole('button',{name:'POCCUS',exact:true});
  await pocus.click();
  assert.equal(await p.locator('#osce-pocus-top').evaluate(el=>el.open),true);
  const search=p.locator('.osce-quicknav button').filter({hasText:'Buscar'});

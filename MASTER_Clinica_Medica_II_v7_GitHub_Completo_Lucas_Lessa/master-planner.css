@@ -21,6 +21,11 @@
 @media(max-width:650px){.mp-panel{padding:15px}.mp-task-actions,.mp-self-grade{justify-content:flex-start}.mp-topic-list,.mp-agenda,.mp-missions{grid-template-columns:1fr}.mp-topic-search{flex-direction:column}.mp-topic-search select{flex:1 1 auto}}
 @media(max-width:430px){.mp-form-grid{grid-template-columns:1fr}.mp-form-grid>label:first-child{grid-column:auto}.mp-editor-footer>.btn{width:100%}.mp-task-actions>.btn,.mp-self-grade button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.mp-progress span{transition:none}}
+.mp-eyebrow,.mp-task-main small{color:var(--ed-copper,#86502e)}
+body[data-theme="dark"] :is(.mp-root,.mp-home-card){
+ --card:var(--white);
+ --border:var(--line);
+}
 
 /* Radar de competências por matéria e banca surpresa discreta. */
 .mp-radar-list{display:grid;gap:13px}

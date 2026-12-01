@@ -85,7 +85,7 @@ function startTool(){
   options('perfusion','Perfusão pelo protocolo',[['adequate','Adequada'],['poor','Alterada']])+
   options('commands','Obedece a comandos?', [['yes','Sim'],['no','Não']])+
   '<button type="submit" class="btn primary">Classificar cenário</button><output aria-live="polite"></output></form>'+
-  '<p>O exercício percorre deambulação, respiração, perfusão e comandos. Na resposta real, reclassifique conforme evolução e siga o método adotado pelo serviço.</p><p><a href="https://chemm.hhs.gov/startadult.htm" target="_blank" rel="noopener noreferrer">HHS CHEMM · Adult START</a></p>'];
+  '<p>O exercício percorre deambulação, respiração, perfusão e comandos. Na resposta real, reclassifique conforme evolução e siga o método adotado pelo serviço.</p><p><a href="https://remm.hhs.gov/startadult.htm" target="_blank" rel="noopener noreferrer">HHS REMM · START adulto</a></p>'];
 }
 function tool(id){
  if(id==='catastrofes')return startTool();

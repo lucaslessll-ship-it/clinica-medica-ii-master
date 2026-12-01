@@ -31,6 +31,10 @@ O piloto usa um registro com chave estável por assunto e `schemaVersion`, `edit
 
 A ordem das opções no arquivo é parte da versão de uma questão. Grave a ordem exibida dentro da sessão. Mudança substancial gera novo ID com nova versão. Preserve o registro antigo no catálogo histórico e retire-o da formação de novos blocos. Evite publicar edições de conteúdo sem conferir que uma sessão em andamento ainda resolve seus IDs. As políticas de armazenamento da aplicação carregam os registros por conta. Use as entradas já sincronizadas sempre que compatíveis.
 
+Na expansão de Urgência, cada questão tem uma chave editorial explícita, como `01-v1`. Ao publicar a revisão `01-v2`, conserve `01-v1` no arquivo de origem. O banco utiliza a versão mais recente em novos blocos e consulta a anterior ao reabrir sessões históricas. Cartões derivados de uma questão publicada na revisão 1 conservam a frente e o verso daquela revisão. A suíte automatizada confere a identidade, o gabarito, as alternativas, os comentários e o conteúdo dos cartões já publicados.
+
+Registre uma data de revisão científica quando a revisão do caderno tiver sido feita. Registre a fonte específica dos capítulos derivados do acervo conforme a conferência de cada capítulo. Nos cadernos que aguardam essa conferência, a data editorial e a bibliografia geral ficam disponíveis na seção Referências.
+
 ## Mapa dos componentes
 
 O piloto reaproveita `CourseKit`, `QuestionHistory`, a interface de Urgência, o visualizador de imagens, o modo foco, o planejador e o caderno pessoal. O caderno adiciona seções reutilizáveis de Essencial, Alto rendimento, Masterclass, Casos, Atlas, Conduta, Farmacologia, Calculadora e Desempenho. Os motores de questões, prova e flashcards trabalham com registros editoriais em vez de inferir conteúdo a partir do HTML.

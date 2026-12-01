@@ -166,6 +166,40 @@ body:has(.mp-root .mp-editor) .section-rail{display:none!important}
  .topbar .search-trigger>span:nth-child(2),.topbar .search-trigger kbd{display:none}
  .mp-editor .mp-topic-search :is(input,select){font-size:16px}
 }
+/* A largura do conteúdo diminui com a ampliação, mesmo quando a tela física é larga. */
+body[data-text-size]:not([data-text-size="normal"]) #main-content{
+ container:study-content / inline-size;
+ overflow-wrap:anywhere;
+}
+@container study-content (max-width:500px){
+ #main-content :is(.section-header,.ed-osce-announcement,.lab-ferro-entry,.daily-hero,.priority-heading,.reverse-card,.osce-pilot-hero){
+  flex-wrap:wrap;
+  gap:10px;
+ }
+ #main-content :is(.ue-arr-hero,.p1-summary,.ev-library-grid,.sf-stats,.sf-topics,.ue-bank-stats){
+  grid-template-columns:minmax(0,1fr);
+ }
+ #main-content :is(.p1-summary,.ue-stats,.la-study)>*{min-width:0}
+ #main-content :is(.priority-heading,.reverse-card,.osce-pilot-hero)>*{min-width:0;max-width:100%}
+ #main-content :is(.banca-filters,.ue-master-block>header,.ue-master-path li,.ue-topic-list li,.ue-master-review li,.osce-settings){
+  flex-wrap:wrap;
+ }
+ #main-content :is(.ue-master-path label,.ue-topic-check,.ue-tier,.ev-status,.chart-col small){white-space:normal}
+ #main-content .ue-flow-step{grid-template-columns:28px minmax(0,1fr);gap:8px}
+ #main-content .ue-flow-step .ue-flow-arrow{display:none}
+ #main-content .ue-flow-step strong{grid-column:2}
+ #main-content .ed-osce-announcement .ed-osce-launch{min-width:0}
+}
+@container study-content (max-width:280px){
+ #main-content :is(.cir-perf-row,.osce-stats){grid-template-columns:minmax(0,1fr)}
+ #main-content .cir-perf-row>*{grid-area:auto;order:initial;min-width:0;white-space:normal}
+ #main-content :is(.osce-settings label,.osce-settings input,.osce-settings select,.osce-welcome-header>div,.osce-welcome-ai>div){min-width:0}
+ #main-content :is(.osce-welcome-header,.osce-welcome-ai){flex-wrap:wrap}
+ #main-content .osce-pocus-disclosure .osce-pocus-flag{min-width:0}
+ #main-content .chart{gap:4px;padding-inline:0}
+ #main-content .chart-col{min-width:0}
+ #main-content .chart-col small{text-align:center;overflow-wrap:anywhere}
+}
 @media(prefers-reduced-motion:reduce){
  .topbar *, .mobile-tabbar *{transition:none!important}
 }

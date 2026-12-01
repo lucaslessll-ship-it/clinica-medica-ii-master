@@ -33,7 +33,14 @@ function mockSdk(){
  };
  window.__authTest={emit,session:s=>session=s};
  window.supabase={createClient:()=>({auth,from:table=>{
-  const query={select(){return query},eq(){return table==='master_progress'?result('load',table,f.remote):query},maybeSingle:()=>result('consent',null,f.consent?{policy_version:'2026-11-08'}:null),insert:args=>result('acceptConsent',args,{}),upsert:args=>result('upsert',args,{})};return query;
+  const query={select(){return query},eq(){return table==='master_progress'?result('load',table,f.remote):query},maybeSingle:()=>result('consent',null,f.consent?{policy_version:'2026-11-08'}:null),insert:args=>result('acceptConsent',args,{}),async upsert(args){
+   const response=await result('upsert',args,{});
+   if(!response.error&&table==='master_progress'&&args.user_id===session?.user?.id){
+    const {storage_key,payload,updated_at}=args;
+    f.remote=[...f.remote.filter(row=>row.storage_key!==storage_key),{storage_key,payload,updated_at}];
+   }
+   return response;
+  }};return query;
  }})};
 }
 async function open(options={}){
@@ -140,6 +147,7 @@ test('responsive layouts, theme preferences and keyboard focus remain usable',as
 
 async function realSdkApp(recovery=false,storageState){
  const context=await browser.newContext({storageState}),page=await context.newPage(),apiCalls=[],errors=[];
+ const progress={rows:new Map(),beforeWrite:null};
  page.on('pageerror',e=>errors.push(e.message));
  const sdk=await fs.readFile(path.join(process.cwd(),'node_modules/@supabase/supabase-js/dist/umd/supabase.js'),'utf8');
  const realUser={...user,id:'00000000-0000-4000-8000-000000000001',aud:'authenticated',role:'authenticated',app_metadata:{provider:'email',providers:['email']},created_at:new Date().toISOString()};
@@ -149,18 +157,39 @@ async function realSdkApp(recovery=false,storageState){
  await page.addInitScript(id=>localStorage.setItem('master_auth_local_owner',id),realUser.id);
  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',r=>r.fulfill({contentType:'text/javascript',body:sdk}));
  await page.route('https://lnbcqrdjivvqbhylhtgd.supabase.co/**',async route=>{
-   const request=route.request(),url=new URL(request.url()),body=request.postDataJSON();apiCalls.push({path:url.pathname,method:request.method(),body,grantType:url.searchParams.get('grant_type')});
-   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,OPTIONS'};
+   const request=route.request(),url=new URL(request.url()),method=request.method(),body=request.postDataJSON(),prefer=request.headers().prefer||'';
+   apiCalls.push({path:url.pathname,method,body,params:Object.fromEntries(url.searchParams),grantType:url.searchParams.get('grant_type'),prefer});
+   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH,PUT,OPTIONS'};
    let data={};
    if(url.pathname.endsWith('/token'))data=session;
    else if(url.pathname.endsWith('/user'))data=realUser;
    else if(url.pathname.endsWith('/master_consents'))data=[{policy_version:'2026-11-08'}];
-   else if(url.pathname.endsWith('/master_progress'))data=[];
+   else if(url.pathname.endsWith('/master_progress')){
+    const matches=(column,value)=>{
+     const filter=url.searchParams.get(column);
+     return !filter||filter==='eq.'+value||filter==='is.null'&&value===null||filter.startsWith('in.(')&&filter.slice(4,-1).split(',').includes(value);
+    };
+    let rows=[];
+    if(method==='GET')rows=[...progress.rows.values()].filter(row=>matches('storage_key',row.storage_key)&&matches('user_id',row.user_id));
+    if(method==='POST'||method==='PATCH'){
+     const key=body.storage_key||url.searchParams.get('storage_key')?.slice(3);
+     await progress.beforeWrite?.({method,key,body});
+     const previous=progress.rows.get(key);
+     const applied=method==='POST'?!previous||!prefer.includes('resolution=ignore-duplicates'):
+      previous&&matches('user_id',previous.user_id)&&matches('updated_at',previous.updated_at);
+     if(applied){
+      const row={...previous,...body,updated_at:body.updated_at.replace('Z','+00:00')};
+      progress.rows.set(key,row);rows=[row];
+     }
+    }
+    const columns=(url.searchParams.get('select')||'').split(',').filter(Boolean);
+    data=rows.map(row=>columns.length?Object.fromEntries(columns.map(key=>[key,row[key]])):row);
+   }
    await route.fulfill({contentType:'application/json',headers,body:JSON.stringify(data)});
  });
  const callback=recovery?`?auth=recovery#access_token=${token}&refresh_token=test-refresh-token&expires_in=3600&token_type=bearer&type=recovery`:'';
  await page.goto(base+APP+callback);await page.waitForFunction(()=>window.MASTER_AUTH);
- return {page,context,apiCalls,errors,close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
+ return {page,context,apiCalls,progress,errors,close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
 }
 test('pinned Supabase SDK signs in and updates a password against intercepted HTTP APIs',async()=>{
  const t=await realSdkApp(),p=t.page;await p.locator('#master-forgot').click();await p.locator('#master-email').fill(user.email);await p.locator('#master-submit').click();await text(p,'#master-auth-message',/Se o endereço/);assert.ok(t.apiCalls.some(r=>r.path.endsWith('/recover')&&r.body.email===user.email));await p.locator('#master-back').click();await login(p);await p.locator('#master-avatar').click();await p.locator('#master-change-password').click();await p.locator('#master-password').fill('updated-password-123');await p.locator('#master-confirm').fill('updated-password-123');await p.locator('#master-submit').click();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
@@ -168,6 +197,64 @@ test('pinned Supabase SDK signs in and updates a password against intercepted HT
 });
 test('pinned Supabase SDK consumes an implicit recovery link without deadlocks',async()=>{
  const t=await realSdkApp(true),p=t.page;await text(p,'#master-auth-title',/Definir nova senha/);assert.equal(await p.locator('#app-shell').getAttribute('aria-hidden'),'true');await p.locator('#master-password').fill('recovered-password-123');await p.locator('#master-confirm').fill('recovered-password-123');await p.locator('#master-submit').click();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);assert.ok(t.apiCalls.some(r=>r.method==='PUT'&&r.body.password==='recovered-password-123'));assert.equal(new URL(p.url()).hash,'');await t.close();
+});
+test('pinned Supabase SDK retries a concurrent update and merges both devices',async()=>{
+ const t=await realSdkApp(),p=t.page,key='master_p2_lucas_v1';
+ try{
+  await login(p);
+  await p.evaluate(key=>MASTER_AUTH.flush(key),key);
+  const previous=t.progress.rows.get(key);
+  assert.ok(previous?.updated_at);
+  const future=new Date(Date.now()+86400000).toISOString().replace('Z','123+00:00'),start=t.apiCalls.length;
+  t.progress.beforeWrite=({key:written})=>{
+   if(written!==key)return;
+   t.progress.beforeWrite=null;
+   t.progress.rows.set(key,{...previous,updated_at:future,payload:{...previous.payload,completed:{...previous.payload.completed,gastro_0:true}}});
+  };
+  const local=await p.evaluate(async key=>{
+   store.completed.neuro1_0=true;stateSave();
+   await MASTER_AUTH.flush(key);
+   return JSON.parse(localStorage.getItem(key)).completed;
+  },key);
+  const patches=t.apiCalls.slice(start).filter(call=>call.method==='PATCH'&&call.path.endsWith('/master_progress')&&call.params.storage_key==='eq.'+key);
+  assert.deepEqual(patches.map(call=>call.params.updated_at),['eq.'+previous.updated_at,'eq.'+future]);
+  assert.equal(patches[1].params.user_id,'eq.'+previous.user_id);
+  assert.match(patches[1].prefer,/return=representation/);
+  assert.equal(Date.parse(patches[1].body.updated_at),Date.parse(future)+1);
+  assert.deepEqual(local,{...previous.payload.completed,neuro1_0:true,gastro_0:true});
+  assert.deepEqual(t.progress.rows.get(key).payload.completed,local);
+ }finally{await t.close();}
+});
+test('pinned Supabase SDK preserves a row inserted by another device first',async()=>{
+ const t=await realSdkApp(),p=t.page,key='master_p1_lucas_v4';
+ try{
+  await login(p);
+  await p.evaluate(key=>MASTER_AUTH.flush(key),key);
+  const userId=await p.evaluate(()=>MASTER_AUTH.user().id);
+  const previous=t.progress.rows.get(key)?.payload;
+  t.progress.rows.delete(key);
+  const start=t.apiCalls.length;
+  t.progress.beforeWrite=({method,key:written})=>{
+   if(written!==key||method!=='POST')return;
+   t.progress.beforeWrite=null;
+   t.progress.rows.set(key,{user_id:userId,storage_key:key,updated_at:new Date().toISOString(),payload:{...previous,completed:{...previous?.completed,p1arr_0:true}}});
+  };
+  const local=await p.evaluate(async key=>{
+   const state=JSON.parse(localStorage.getItem(key))||{};
+   state.completed={...state.completed,p1resp_0:true};
+   localStorage.setItem(key,JSON.stringify(state));
+   await MASTER_AUTH.flush(key);
+   return JSON.parse(localStorage.getItem(key)).completed;
+  },key);
+  const writes=t.apiCalls.slice(start).filter(call=>call.path.endsWith('/master_progress')&&(call.body?.storage_key===key||call.params.storage_key==='eq.'+key)&&['POST','PATCH'].includes(call.method));
+  assert.deepEqual(writes.slice(0,2).map(call=>call.method),['POST','PATCH']);
+  assert.equal(writes.filter(call=>call.method==='POST').length,1);
+  assert.match(writes[0].prefer,/resolution=ignore-duplicates/);
+  assert.equal(writes[0].params.on_conflict,'user_id,storage_key');
+  assert.deepEqual(writes[1].body.payload.completed,local);
+  assert.deepEqual(local,{p1arr_0:true,p1resp_0:true});
+  assert.deepEqual(t.progress.rows.get(key).payload.completed,local);
+ }finally{await t.close();}
 });
 test('logout clears this account data and returns to login',async()=>{
  const t=await open({session:true,remote:[{storage_key:keys[0],payload:empty}]}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.locator('#master-avatar').click();await p.locator('#master-signout').click();await text(p,'#master-auth-title',/Seu estudo/);assert.equal(await p.evaluate(()=>localStorage.getItem('master_auth_local_owner')),null);assert.equal(await p.evaluate(()=>localStorage.getItem('master_p2_lucas_v1')),null);await t.close();

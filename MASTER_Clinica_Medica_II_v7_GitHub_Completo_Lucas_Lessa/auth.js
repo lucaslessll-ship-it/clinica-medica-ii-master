@@ -6,11 +6,14 @@
   const HIGKEY = 'master_p2_hig_v2';
   const ownerKey = 'master_auth_local_owner';
   const recoveryKey = 'master_password_recovery';
+  const plannerKey = 'master_study_planner_v1';
+  const maxWriteAttempts = 5;
   let sessionStore;
   const originalSet = Storage.prototype.setItem;
   const $ = id => document.getElementById(id);
-  const status = {client:null, user:null, ready:false, busy:false, mode:'login', initializing:true, timers:new Map(), epoch:0, entering:null, recovery:false, baseline:new Map(), baseObj:new Map(), consent:null};
-  const read = key => {try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
+  const status = {client:null, user:null, ready:false, busy:false, mode:'login', initializing:true, timers:new Map(), writes:new Map(), stamps:new Map(), polling:null, epoch:0, entering:null, recovery:false, baseline:new Map(), baseObj:new Map(), consent:null};
+  const parse = value => {try{return JSON.parse(value);}catch{return null;}};
+  const read = key => parse(localStorage.getItem(key));
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const errors = {
     invalid_credentials:'E-mail ou senha incorretos.', email_not_confirmed:'Confirme seu e-mail antes de entrar.',
@@ -402,14 +405,13 @@
   }
   // Postgres jsonb returns object keys in its own order; compare payloads independent of key order.
   const canon=value=>JSON.stringify(value,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(name=>[name,x[name]])):x);
-  // Values this tab already sent: a read that returns one of them is our own write, not another device.
-  const sent=new Map();
-  function rememberSent(key,value){const list=sent.get(key)||[];list.push(value);if(list.length>30)list.shift();sent.set(key,list);}
   let lastConflictNotice=0;
   function keepConflictCopy(userId,rows){
     const prefix='master_conflict_backup_'+userId+'_';
     try{
-      originalSet.call(localStorage,prefix+Date.now(),JSON.stringify(Object.fromEntries(rows.map(row=>[row.storage_key,row.payload]))));
+      let copyAt=Date.now();
+      while(localStorage.getItem(prefix+copyAt)!==null)copyAt++;
+      originalSet.call(localStorage,prefix+copyAt,JSON.stringify(Object.fromEntries(rows.map(row=>[row.storage_key,row.payload]))));
       // Keep only the five most recent copies so repeated conflicts cannot fill the browser storage.
       Object.keys(localStorage).filter(name=>name.startsWith(prefix)).sort().slice(0,-5).forEach(name=>localStorage.removeItem(name));
     }catch{}
@@ -417,85 +419,181 @@
   }
   const pendingKey=id=>'master_auth_pending_'+id;
   function pending(id){return read(pendingKey(id))||{};}
-  function cancelSync(){status.ready=false;status.epoch++;sent.clear();for(const timer of status.timers.values())clearTimeout(timer);status.timers.clear();}
-  async function syncKey(key){
-    if(!status.ready||!status.user||!keys.includes(key))return;
-    const raw=localStorage.getItem(key),value=read(key);if(value===null)return;
-    const epoch=status.epoch,userId=status.user.id;
-    // Gravações idênticas aconteceriam a cada navegação: sem mudança real, não vai à rede.
-    const current=canon(value);
-    if(status.baseline.get(key)===current){
-      const queued=pending(userId);
-      if(key in queued){delete queued[key];originalSet.call(localStorage,pendingKey(userId),JSON.stringify(queued));}
-      return;
-    }
-    const {data:latest,error:readError}=await status.client.from('master_progress').select('storage_key,payload').eq('user_id',userId);
-    if(readError){syncNotice('Sincronização pendente. Seu progresso continua salvo neste dispositivo.');throw readError;}
-    if(epoch!==status.epoch)return;
-    const remote=latest?.find(row=>row.storage_key===key);
-    const remoteCanon=remote?canon(remote.payload):null;
-    const localCanon=current;
-    let outgoing=value,outCanon=localCanon,merged=false;
-    const alheio=remote&&remoteCanon!==status.baseline.get(key)&&remoteCanon!==localCanon&&!(sent.get(key)||[]).includes(remoteCanon);
-    if(alheio&&key===HIGKEY&&window.MASTER_SYNC_MERGE){
-      // Outro aparelho mexeu: mescla em silêncio (marcas, notas, pomodoro) em vez de sobrescrever.
-      outgoing=window.MASTER_SYNC_MERGE.mesclarPrefs(status.baseObj.get(key),value,remote.payload);outCanon=canon(outgoing);merged=outCanon!==localCanon;
-    }else if(alheio&&key==='master_study_planner_v1'&&window.MasterPlanner?.mergeProgress){keepConflictCopy(userId,latest);outgoing=window.MasterPlanner.mergeProgress(status.baseObj.get(key),value,remote.payload);outCanon=canon(outgoing);merged=outCanon!==localCanon;}
-    else if(alheio&&window.QuestionHistory?.BANK_KEYS.includes(key)){keepConflictCopy(userId,latest);outgoing=QuestionHistory.mergeProgressState(status.baseObj.get(key),value,remote.payload);outCanon=canon(outgoing);merged=outCanon!==localCanon;}else if(alheio)keepConflictCopy(userId,latest);
-    rememberSent(key,outCanon);
-    const {error}=await status.client.from('master_progress').upsert({user_id:userId,storage_key:key,payload:outgoing,updated_at:new Date().toISOString()},{onConflict:'user_id,storage_key'});
-    if(error){if(epoch===status.epoch)syncNotice('Sincronização pendente. Seu progresso continua salvo neste dispositivo.');throw error;}
-    if(epoch===status.epoch){
-      status.baseline.set(key,outCanon);status.baseObj.set(key,outgoing);
-      if(merged){originalSet.call(localStorage,key,JSON.stringify(outgoing));window.dispatchEvent(new CustomEvent('master-remote-merge',{detail:{key}}));}
-      const queued=pending(userId);
-      if(queued[key]===raw||merged&&key in queued){delete queued[key];originalSet.call(localStorage,pendingKey(userId),JSON.stringify(queued));}
+  function cancelSync(){status.ready=false;status.epoch++;status.writes.clear();status.stamps.clear();status.polling=null;for(const timer of status.timers.values())clearTimeout(timer);status.timers.clear();}
+  async function progressRows(columns,userId,selected){
+    let query=status.client.from('master_progress').select(columns).eq('user_id',userId);
+    if(selected?.length===1&&typeof query.eq==='function')query=query.eq('storage_key',selected[0]);
+    else if(selected?.length&&typeof query.in==='function')query=query.in('storage_key',selected);
+    const {data,error}=await query;if(error)throw error;
+    return (data||[]).filter(row=>!selected||selected.includes(row.storage_key));
+  }
+  function versionOf(value){
+    if(!value)return null;
+    const ms=Date.parse(value);
+    if(!Number.isFinite(ms))return value;
+    // Keep Postgres sub-millisecond precision while normalizing time-zone notation.
+    const fraction=value.match(/\.(\d+)/)?.[1]||'';
+    return `${ms}:${fraction.padEnd(6,'0').slice(3,6)}`;
+  }
+  function saved(key,value,stamp){
+    status.baseline.set(key,canon(value));status.baseObj.set(key,value);
+    if(stamp)status.stamps.set(key,versionOf(stamp));
+  }
+  function announceProgress(key){window.dispatchEvent(new CustomEvent('master-remote-merge',{detail:{key}}));}
+  function mergeFor(key){
+    if(key===HIGKEY)return window.MASTER_SYNC_MERGE?.mesclarPrefs;
+    if(key===plannerKey)return window.MasterPlanner?.mergeProgress;
+    if(window.QuestionHistory?.BANK_KEYS.includes(key))return window.QuestionHistory.mergeProgressState;
+  }
+  function writePending(userId,queued){
+    if(Object.keys(queued).length)originalSet.call(localStorage,pendingKey(userId),JSON.stringify(queued));
+    else localStorage.removeItem(pendingKey(userId));
+  }
+  function resetLocalProgress(key){
+    if(!keys.includes(key)||status.writes.has(key))return false;
+    clearTimeout(status.timers.get(key));status.timers.delete(key);
+    if(status.ready&&status.user){
+      const queued=pending(status.user.id);delete queued[key];writePending(status.user.id,queued);
+      if(status.baseObj.has(key))originalSet.call(localStorage,key,JSON.stringify(status.baseObj.get(key)));
+      else localStorage.removeItem(key);
       syncNotice(Object.keys(queued).length?'Há alterações aguardando sincronização.':'Progresso sincronizado.');
+    }else localStorage.removeItem(key);
+    announceProgress(key);return true;
+  }
+  function restoreProgress(entries,owner){
+    if(!status.ready||status.user?.id!==owner||localStorage.getItem(ownerKey)!==owner||!Array.isArray(entries)||!entries.length)return false;
+    const updates=new Map();
+    for(const entry of entries){
+      if(!Array.isArray(entry)||entry.length!==2)return false;
+      const [key,value]=entry;
+      if(!keys.includes(key)||!value||typeof value!=='object'||Array.isArray(value)||updates.has(key))return false;
+      updates.set(key,JSON.stringify(value));
+    }
+    const queueKey=pendingKey(owner),queued={...pending(owner),...Object.fromEntries(updates)};
+    const transaction=new Map([...updates,[queueKey,JSON.stringify(queued)]]);
+    const previous=new Map([...transaction.keys()].map(key=>[key,localStorage.getItem(key)]));
+    const touched=[];
+    try{
+      for(const [key,value] of transaction){originalSet.call(localStorage,key,value);touched.push(key);}
+    }catch(error){
+      // Release space occupied by partial imports before restoring the original strings.
+      for(const key of touched)localStorage.removeItem(key);
+      for(const key of touched){const before=previous.get(key);if(before!==null)originalSet.call(localStorage,key,before);}
+      throw error;
+    }
+    for(const key of updates.keys())syncSoon(key);
+    return true;
+  }
+  function syncKey(key){
+    if(!status.ready||!status.user||!keys.includes(key))return;
+    const running=status.writes.get(key);
+    if(running)return running;
+    const epoch=status.epoch,userId=status.user.id;
+    const write=drainKey(key,userId,epoch).catch(error=>{
+      if(epoch===status.epoch)syncNotice('Sincronização pendente. Seu progresso continua salvo neste dispositivo.');
+      throw error;
+    }).finally(()=>{if(status.writes.get(key)===write)status.writes.delete(key);});
+    status.writes.set(key,write);return write;
+  }
+  async function saveRemote(key,userId,payload,remote){
+    const previous=Date.parse(remote?.updated_at);
+    const stamp=new Date(Math.max(Date.now(),Number.isFinite(previous)?previous+1:0)).toISOString();
+    const table=status.client.from('master_progress');
+    const identity={user_id:userId,storage_key:key};
+    const fields={payload,updated_at:stamp};
+    // Legacy client adapters expose only upsert. The pinned Supabase SDK uses CAS below.
+    if(typeof table.update!=='function'){
+      const {error}=await table.upsert({...identity,...fields},{onConflict:'user_id,storage_key'});
+      if(error)throw error;
+      return stamp;
+    }
+    let query;
+    if(remote){
+      query=table.update(fields).eq('user_id',userId).eq('storage_key',key);
+      query=remote.updated_at==null?query.is('updated_at',null):query.eq('updated_at',remote.updated_at);
+    }else query=table.upsert({...identity,...fields},{onConflict:'user_id,storage_key',ignoreDuplicates:true});
+    const {data,error}=await query.select('updated_at');
+    if(error)throw error;
+    return data?.[0]?.updated_at||null;
+  }
+  async function drainKey(key,userId,epoch){
+    const merge=mergeFor(key);
+    let conflicts=0;
+    while(epoch===status.epoch){
+      const raw=localStorage.getItem(key),value=parse(raw);
+      if(value===null)return;
+      const current=canon(value);
+      if(current===status.baseline.get(key)){
+        const queued=pending(userId);
+        if(queued[key]===raw){delete queued[key];writePending(userId,queued);}
+        return;
+      }
+      const [remote]=await progressRows('storage_key,payload,updated_at',userId,[key]);
+      if(epoch!==status.epoch)return;
+      if(localStorage.getItem(key)!==raw)continue;
+      const rc=remote?canon(remote.payload):null;
+      let outgoing=value;
+      if(remote&&rc!==status.baseline.get(key)&&rc!==current){
+        if(key!==HIGKEY)keepConflictCopy(userId,[remote]);
+        if(merge)outgoing=merge(status.baseObj.get(key),value,remote.payload);
+      }
+      const outCanon=canon(outgoing),merged=outCanon!==current;
+      if(remote&&outCanon===rc)saved(key,remote.payload,remote.updated_at);
+      else{
+        const stamp=await saveRemote(key,userId,outgoing,remote);
+        if(epoch!==status.epoch)return;
+        if(stamp===null){
+          if(++conflicts>=maxWriteAttempts)throw new Error('O progresso foi alterado por outro dispositivo durante a sincronização.');
+          continue;
+        }
+        saved(key,outgoing,stamp);
+      }
+      conflicts=0;
+      const latest=localStorage.getItem(key),queued=pending(userId);
+      if(latest===raw){
+        if(queued[key]===raw){delete queued[key];writePending(userId,queued);}
+        if(merged){originalSet.call(localStorage,key,JSON.stringify(outgoing));announceProgress(key);}
+      }else if(merged&&merge&&latest!==null){
+        const combined=merge(value,parse(latest),outgoing);
+        const rebased=JSON.stringify(combined);
+        originalSet.call(localStorage,key,rebased);
+        queued[key]=rebased;writePending(userId,queued);
+        announceProgress(key);
+      }
+      syncNotice(Object.keys(pending(userId)).length?'Há alterações aguardando sincronização.':'Progresso sincronizado.');
+      if(latest===raw&&canon(read(key))===outCanon)return;
     }
   }
-  // Busca silenciosa: só olha o carimbo (leve); baixa o conteúdo apenas se mudou.
+  // The periodic pull reads small timestamps first and downloads only changed rows.
   async function pullRemote(){
-    if(!status.ready||!status.user||navigator.onLine===false||status.pulling)return;
-    const epoch=status.epoch,userId=status.user.id;status.pulling=true;
+    if(!status.ready||!status.user||navigator.onLine===false||status.polling!==null)return;
+    const epoch=status.epoch,userId=status.user.id;
+    const watched=[HIGKEY,plannerKey,...(window.QuestionHistory?.BANK_KEYS||[])].filter(key=>keys.includes(key));
+    status.polling=epoch;
     try{
-      const {data:stamp}=await status.client.from('master_progress').select('updated_at').eq('user_id',userId).eq('storage_key',HIGKEY).maybeSingle();
-      if(epoch!==status.epoch||!stamp||stamp.updated_at===status.stamp)return;
-      const {data:row}=await status.client.from('master_progress').select('payload').eq('user_id',userId).eq('storage_key',HIGKEY).maybeSingle();
-      if(epoch!==status.epoch||!row)return;
-      status.stamp=stamp.updated_at;
-      const rc=canon(row.payload),lc=canon(read(HIGKEY)||{});
-      if(rc===lc||rc===status.baseline.get(HIGKEY)||(sent.get(HIGKEY)||[]).includes(rc))return;
-      if(lc===status.baseline.get(HIGKEY)){ // nada pendente aqui: adota o remoto direto
-        originalSet.call(localStorage,HIGKEY,JSON.stringify(row.payload));status.baseline.set(HIGKEY,rc);status.baseObj.set(HIGKEY,row.payload);
-        window.dispatchEvent(new CustomEvent('master-remote-merge',{detail:{key:HIGKEY}}));
-      }else await syncKey(HIGKEY);
-    }catch{}finally{status.pulling=false;pullQuestionProgress().catch(()=>{});}
-  }
-  // Detecta alterações salvas em outros dispositivos para os três bancos de questões.
-  async function pullQuestionProgress(){
-    if(!status.ready||!status.user||navigator.onLine===false||status.pullingQuestions||!window.QuestionHistory)return;
-    status.pullingQuestions=true;const epoch=status.epoch,userId=status.user.id;
-    try{
-      const {data,error}=await status.client.from('master_progress').select('storage_key,payload').eq('user_id',userId);
-      if(error||epoch!==status.epoch)return;
-      for(const row of data||[]){
-        const key=row.storage_key;
-        if(!(QuestionHistory.BANK_KEYS.includes(key)||key==='master_study_planner_v1')||!keys.includes(key))continue;
-        const rc=canon(row.payload),lc=canon(read(key)||{}),baseline=status.baseline.get(key);
-        if(rc===lc){status.baseline.set(key,rc);status.baseObj.set(key,row.payload);continue;}
-        if(rc===baseline||(sent.get(key)||[]).includes(rc))continue;
+      const metadata=await progressRows('storage_key,updated_at',userId,watched);
+      if(epoch!==status.epoch)return;
+      const changed=metadata.filter(row=>row.updated_at&&versionOf(row.updated_at)!==status.stamps.get(row.storage_key)&&!status.writes.has(row.storage_key)).map(row=>row.storage_key);
+      if(!changed.length)return;
+      const known=new Map(changed.map(key=>[key,status.stamps.get(key)]));
+      const rows=await progressRows('storage_key,payload,updated_at',userId,changed);
+      if(epoch!==status.epoch)return;
+      for(const {storage_key:key,payload,updated_at:stamp} of rows){
+        if(epoch!==status.epoch)return;
+        const currentStamp=status.stamps.get(key);
+        if(status.writes.has(key)||currentStamp!==known.get(key)||versionOf(stamp)===currentStamp)continue;
+        const lc=canon(read(key)),rc=canon(payload),baseline=status.baseline.get(key);
+        if(rc===lc||rc===baseline){saved(key,payload,stamp);continue;}
         if(lc===baseline||!localStorage.getItem(key)){
-          originalSet.call(localStorage,key,JSON.stringify(row.payload));
-          status.baseline.set(key,rc);status.baseObj.set(key,row.payload);
-          window.dispatchEvent(new CustomEvent('master-remote-merge',{detail:{key}}));
+          originalSet.call(localStorage,key,JSON.stringify(payload));saved(key,payload,stamp);announceProgress(key);
         }else await syncKey(key);
       }
-    }catch{}finally{status.pullingQuestions=false;}
+    }catch{}finally{if(status.polling===epoch)status.polling=null;}
   }
   async function syncAll(){syncNotice('Sincronizando…');await Promise.all(keys.map(syncKey));syncNotice('Progresso sincronizado.');}
   function syncSoon(key){
     if(!status.ready)return;clearTimeout(status.timers.get(key));syncNotice('Salvo neste dispositivo. Sincronizando…');
-    status.timers.set(key,setTimeout(()=>{status.timers.delete(key);syncKey(key).catch(()=>{});},key===HIGKEY&&window.__pomodoroRunning?20000:800));
+    status.timers.set(key,setTimeout(()=>{status.timers.delete(key);syncKey(key)?.catch(()=>{});},key===HIGKEY&&window.__pomodoroRunning?20000:800));
   }
   Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&keys.includes(String(key))&&status.ready&&status.user){
       const queued=pending(status.user.id);queued[String(key)]=String(value);
@@ -513,9 +611,10 @@
       if(data.user?.id!==user.id)throw new Error('A conta mudou. Entre novamente.');
       if(!await consent(user)){if(epoch===status.epoch)await signOut();return;}
       if(epoch!==status.epoch)return;
-      const {data:remote,error:loadError}=await status.client.from('master_progress').select('storage_key,payload').eq('user_id',user.id);if(loadError)throw loadError;
+      const remote=await progressRows('storage_key,payload,updated_at',user.id);
       if(epoch!==status.epoch)return;
       status.baseline=new Map((remote||[]).map(row=>[row.storage_key,canon(row.payload)]));status.baseObj=new Map((remote||[]).map(row=>[row.storage_key,row.payload]));
+      status.stamps=new Map(remote.filter(row=>row.updated_at).map(row=>[row.storage_key,versionOf(row.updated_at)]));
       let importLocal=!remote?.length&&previousOwner===user.id;
       if(!remote?.length&&!previousOwner&&keys.some(k=>read(k)&&Object.keys(read(k)).length)){
         importLocal=confirm('Encontramos progresso anterior neste navegador. Deseja vinculá-lo à sua conta? Cancelar inicia com progresso vazio e mantém uma cópia de segurança local.');
@@ -568,7 +667,8 @@
     const id=status.user?.id;if(!id)return;
     const prefix='master_conflict_backup_'+id+'_',name=Object.keys(localStorage).filter(key=>key.startsWith(prefix)).sort().at(-1);
     if(!name){toast('Nenhuma cópia de conflito disponível para esta conta.');return;}
-    const copy=read(name),backup={app:'MASTER_P2_Lucas_Lessa',data:copy.master_p2_lucas_v1||{},experience:copy.master_p2_hig_v2,p1:copy.master_p1_lucas_v4};
+    const copy=read(name)||{},storage=Object.fromEntries(keys.filter(key=>copy[key]&&typeof copy[key]==='object').map(key=>[key,copy[key]]));
+    const backup={app:'MASTER_P2_Lucas_Lessa',version:'5',exportedAt:new Date().toISOString(),storage,data:copy.master_p2_lucas_v1,experience:copy.master_p2_hig_v2,p1:copy.master_p1_lucas_v4};
     const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MASTER-copia-conflito.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function signedOut(message='Sua sessão terminou. Entre novamente para continuar.'){
@@ -616,7 +716,7 @@
         if(event==='SIGNED_OUT')lock(true);
         setTimeout(()=>handleSession(event,session),0);
       });
-      window.MASTER_AUTH={flush:key=>syncKey(key),pull:pullRemote,user:()=>status.user,client:()=>status.client,signOut,sync:syncAll,exportConflict,changePassword:()=>{if(status.ready)show('password');}};
+      window.MASTER_AUTH={flush:key=>syncKey(key),pull:pullRemote,user:()=>status.user,client:()=>status.client,signOut,sync:syncAll,exportConflict,resetLocalProgress,restoreProgress,changePassword:()=>{if(status.ready)show('password');}};
       const {data,error}=await status.client.auth.getSession();status.initializing=false;if(error)throw error;
       if(callbackError){status.recovery=false;sessionStorage.removeItem(recoveryKey);clearAuthUrl();show('forgot','O link é inválido, expirou ou já foi utilizado. Solicite um novo e-mail.',true);}
       else if(data.session&&status.recovery){status.user=data.session.user;sessionStorage.setItem(recoveryKey,'yes');clearAuthUrl();show('recovery');}
@@ -625,7 +725,7 @@
     }catch(e){notice(errorText(e),true);}
     window.addEventListener('online',()=>{if(status.ready)keys.forEach(syncSoon);});
     // Nova tentativa automática do que ficou pendente, sem depender do botão.
-    setInterval(()=>{if(status.ready&&status.user&&navigator.onLine!==false)Object.keys(pending(status.user.id)).forEach(key=>syncKey(key).catch(()=>{}));},45000);
+    setInterval(()=>{if(status.ready&&status.user&&navigator.onLine!==false)Object.keys(pending(status.user.id)).forEach(key=>syncKey(key)?.catch(()=>{}));},45000);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&status.ready)keys.forEach(syncSoon);else if(status.ready)pullRemote();});
     window.addEventListener('focus',()=>pullRemote());
     setInterval(()=>{if(document.visibilityState==='visible')pullRemote();},15000);

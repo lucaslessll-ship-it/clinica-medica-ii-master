@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {assetsInOrder,assetPosition}=require('./helpers/app-assets.cjs');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const OWNER='d20331a2-6724-40e9-8e01-e3e82e57924e';
 const scripts=['osce-pilot-data.js','osce-fa-data.js','osce-extra-07.js','osce-extra-24.js','osce-extra-04.js','osce-extra-20.js','osce-extra-46.js','osce-catalog-builder.js','osce-high-clinical.js','osce-high-heme-endo.js','osce-endo-medium-low.js','osce-reuma-medium-low.js','osce-hemo-medium-low.js','osce-other-medium-low.js','osce-curricular-additions.js','osce-pocus.js','osce-priority-index.js','osce-visual-notes.js','osce-personal-priorities.js','osce-pilot.js'];
@@ -58,7 +59,7 @@ test('plano pessoal não contém neoplasias hematológicas, linfomas nem emergê
 });
 test('migração conserva conclusões A1–A6, B7 e B10, sem completar indevidamente os novos blocos',()=>{
  const state={version:2,settings:{examDate:'2026-11-24',minutes:15,personalPlanDone:{1:true,8:true,9:true,10:true,11:true,12:true,13:true,14:true,15:true}},items:{},runs:[],current:null,covered:{}};
- const {P,db}=fixture(true,state);
+ const {P,db,plan}=fixture(true,state);
  let h=P.page();
  assert.match(h,/7\/15/);
  P.personalDone(8);
@@ -69,7 +70,7 @@ test('migração conserva conclusões A1–A6, B7 e B10, sem completar indevidam
  assert.equal(saved.personalPlanDone[9],true);
  assert.equal(saved.personalPlanDone[11],true);
  assert.equal(saved.personalPlanDone[12],true);
- assert.ok(saved.personalPlanVersion.includes('no-oncohemo'));
+ assert.equal(saved.personalPlanVersion,plan.version);
  h=P.page();assert.match(h,/6\/15/);
 });
 
@@ -91,8 +92,6 @@ test('usuário diferente não recebe trilha A/B/C da conta proprietária',()=>{
 });
 test('scripts são atualizados sem alterar os IDs internos de notas e progresso',()=>{
  const h=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- assert.match(h,/osce-priority-index\.js\?v=20261122-sem-oncoheme-v1/);
- assert.match(h,/osce-personal-priorities\.js\?v=20261122-sem-oncoheme-v1/);
- assert.match(h,/osce-pilot\.js\?v=20261122-sem-oncoheme-v1/);
- assert.match(h,/osce\.css\?v=20261122-sem-oncoheme-v1/);
+ assetsInOrder(h,['osce-priority-index.js','osce-personal-priorities.js','osce-pilot.js']);
+ assetPosition(h,'osce.css');
 });

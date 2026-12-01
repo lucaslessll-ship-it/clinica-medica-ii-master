@@ -239,7 +239,7 @@ window.OSCEPilot=(()=>{
     const name='<span class="osce-index-name">'+esc(label)+'</span>';
     if(!st)return '<div class="osce-index-entry osce-index-pending" title="Estação ainda não publicada" aria-label="Estação '+rank+': '+esc(label)+', em preparação">'+number+name+'<span class="osce-index-status">Em preparação</span></div>';
     const progress=stationCompletion(st),stateLabel=progress.done?progress.done+'/'+progress.total+' feitas':readingReview(st)?'✓ Estudada':'Abrir';
-    return '<button type="button" class="osce-index-entry osce-index-ready" title="Abrir estação '+rank+'" aria-label="Abrir estação '+rank+', '+esc(label)+', prioridade '+esc(group.label)+'" onclick="OSCEPilot.jumpToIndex('+n+')">'+number+name+personalBadge(st)+'<span class="osce-index-status">'+esc(stateLabel)+'</span>'+completionBar(st,true)+'</button>';
+    return '<button type="button" class="osce-index-entry osce-index-ready" title="Abrir estação '+rank+'" onclick="OSCEPilot.jumpToIndex('+n+')">'+number+name+personalBadge(st)+'<span class="osce-index-status">'+esc(stateLabel)+'</span>'+completionBar(st,true)+'</button>';
    }).join('');
    return '<details class="osce-index-group osce-index-'+group.key+'" '+(group.key==='alta'?'open':'')+'><summary><span class="osce-index-dot" aria-hidden="true"></span><strong>'+esc(group.label)+'</strong><span class="osce-index-description">'+esc(group.description)+'</span><span class="osce-index-total">'+count+' estações</span></summary><div class="osce-index-grid">'+rows+'</div></details>';
   }).join('');
@@ -596,11 +596,20 @@ window.OSCEPilot=(()=>{
   out+='</section><section class="osce-case osce-library-case"><details class="osce-deep osce-library" id="osce-library"><summary>Biblioteca desta estação <span>conceitos, aulas e referências</span></summary><div class="osce-deep-stack">'+termPanel(st)+lessonBar(st)+sourcePanel(st)+'</div></details></section>';
   return out;
  }
+ function routeStation(n){
+  const station=MAP.get(Number(n));
+  glossary='';
+  if(!station){screen='home';return null;}
+  previewStation=station.number;previewTier='completa';previewStep=0;
+  previewLayout=state.settings.previewLayout==='all'?'all':'guided';
+  screen='preview';
+  return station.number;
+ }
  function preview(n){
   if(!MAP.has(Number(n)))return;
-  markWelcomeVisited();previewStation=Number(n);previewTier='completa';previewStep=0;
-  previewLayout=state.settings.previewLayout==='all'?'all':'guided';
-  screen='preview';glossary='';renderAgain();
+  markWelcomeVisited();
+  if(typeof navigate==='function')navigate('osce',n);
+  else{routeStation(n);renderAgain();}
  }
  function previewQuestion(number,questionId){
   const st=MAP.get(Number(number));if(!st)return false;
@@ -611,7 +620,8 @@ window.OSCEPilot=(()=>{
    previewTier=level;
    previewStep=st.tiers[level].ids.indexOf(String(questionId));
    previewLayout='guided';
-   renderAgain('guide');
+   if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>renderAgain('guide'));
+   else renderAgain('guide');
   }
   return true;
  }
@@ -717,7 +727,10 @@ window.OSCEPilot=(()=>{
   screen='study';resetView();save();renderAgain('case');
  }
  function resume(){if(!state.current)return daily();screen='study';restoreView();renderAgain('question');}
- function home(){screen='home';renderAgain('top');}
+ function home(){
+  if(typeof ui!=='undefined'&&ui.osceStation&&typeof navigate==='function'){navigate('osce');return;}
+  screen='home';renderAgain('top');
+ }
  function setDate(v){state.settings.examDate=v;save();renderAgain();}
  function setMinutes(v){state.settings.minutes=Number(v);save();renderAgain();}
  function answer(v){const q=currentQ(study());if(q&&!shown){entry(study(),q).draft=String(v).slice(0,6000);save()}}
@@ -820,10 +833,10 @@ window.OSCEPilot=(()=>{
   openOSCEDialog(overlay,img);
  }
  async function copyPrompt(){const x=document.getElementById('osce-prompt');if(!x)return;try{await navigator.clipboard.writeText(x.value);notify('Roteiro copiado.');}catch{x.focus();x.select();notify('Selecione e copie o roteiro.');}}
- function reload(){state=load();screen='home';shown=false;confidence=0;hints=0;checked=[];glossary='';if(!personalIsOwner()&&catalogPriority==='minhas')catalogPriority='alta';welcomeOpen=!state.settings.hideWelcome&&!welcomeDismissedThisLoad;welcomeSkipNext=!!state.settings.hideWelcome;renderAgain();}
+ function reload(){state=load();screen='home';resetView();if(!personalIsOwner()&&catalogPriority==='minhas')catalogPriority='alta';welcomeOpen=!state.settings.hideWelcome&&!welcomeDismissedThisLoad;welcomeSkipNext=!!state.settings.hideWelcome;if(typeof ui!=='undefined'&&ui.route==='osce'&&ui.osceStation)routeStation(ui.osceStation);renderAgain();}
  window.addEventListener('master-auth-ready',reload);
  window.addEventListener('master-auth-ended',()=>{state=empty();screen='home';shown=false;glossary='';if(catalogPriority==='minhas')catalogPriority='alta';welcomeDismissedThisLoad=false;welcomeOpen=true;welcomeSkipNext=false;});
  window.addEventListener('master-remote-merge',e=>{if(e.detail?.key===KEY)reload()});
  window.addEventListener('storage',e=>{if(e.key===KEY)reload()});
- return {bank,weakItems,page,start,daily,resume,home,markStudied,readingDueItems,personalIsOwner,personalDone,personalOpen,previewQuestion,previewStepSet,previewLayoutSet,toggleClinicalHighlights,answerKey,jumpSection,welcomePreference,showWelcome,closeWelcome,preview,previewTierSet,previewPage,filterCatalog,setCatalogPriority,moreCatalog,ecgToggle,jumpToIndex,setDate,setMinutes,answer,conf,hint,reveal,criterion,retry,finish,showReview,showPrompt,reviewDue,term,showSources,showTerms,openLesson,showFullLesson,expandImage,focusVisualNote,toggleVisualMarks,expandVisual,copyPrompt,reload};
+ return {bank,weakItems,page,start,daily,resume,home,markStudied,readingDueItems,personalIsOwner,personalDone,personalOpen,routeStation,previewQuestion,previewStepSet,previewLayoutSet,toggleClinicalHighlights,answerKey,jumpSection,welcomePreference,showWelcome,closeWelcome,preview,previewTierSet,previewPage,filterCatalog,setCatalogPriority,moreCatalog,ecgToggle,jumpToIndex,setDate,setMinutes,answer,conf,hint,reveal,criterion,retry,finish,showReview,showPrompt,reviewDue,term,showSources,showTerms,openLesson,showFullLesson,expandImage,focusVisualNote,toggleVisualMarks,expandVisual,copyPrompt,reload};
 })();

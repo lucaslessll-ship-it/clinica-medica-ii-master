@@ -15,3 +15,11 @@ body .ev-lab-case :is(svg text){fill:var(--ink)}
 body .ev-lab-options :is(.subtle,.muted,small){color:var(--muted)}
 body .ev-lab-options :is(button,a):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media(max-width:600px){body .ev-lab-case{padding:16px}body .ev-lab-case p{font-size:.95rem}}
+
+body .ev-step{background:var(--white);color:var(--ink);border-color:var(--line)}
+body .ev-step span{color:var(--green2)}
+body .ev-references{background:var(--white);border-color:var(--line)}
+body .ev-references summary,body .memory-room>span{color:var(--green2)}
+body .ev-count,body .note-meta{color:var(--muted)}
+body .memory-room>b{color:var(--ink)}
+body[data-theme="dark"] .deep-heading .kicker{color:var(--green2)}

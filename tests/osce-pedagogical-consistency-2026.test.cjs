@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const {assetsInOrder,assetPosition}=require('./helpers/app-assets.cjs');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const scripts=['osce-pilot-data.js','osce-fa-data.js','osce-extra-07.js','osce-extra-24.js','osce-extra-04.js','osce-extra-20.js','osce-extra-46.js','osce-catalog-builder.js','osce-high-clinical.js','osce-high-heme-endo.js','osce-endo-medium-low.js','osce-reuma-medium-low.js','osce-hemo-medium-low.js','osce-other-medium-low.js','osce-curricular-additions.js','osce-pocus.js','osce-priority-index.js','osce-visual-notes.js','osce-pilot.js'];
 const load=()=>{
@@ -60,7 +61,7 @@ test('pré-estudo mostra uma etapa por vez, com visão geral opcional e um aprof
  P.previewLayoutSet('all');
  const all=P.page();
  assert.equal((all.match(/class="osce-reading-card"/g)||[]).length,0);
- assert.equal((all.match(/osce-reading-card/g)||[]).length,9);
+ assert.equal((all.match(/<article class="osce-preview-question osce-reading-card" id="osce-reading-step-\d+"/g)||[]).length,9);
  assert.equal((all.match(/Aprofundamento completo do tema/g)||[]).length,1);
 });
 test('simulação mostra resposta única, dica específica e mantém correção manual e tentativas',()=>{
@@ -79,8 +80,9 @@ test('POCUS: referências no próprio módulo recolhidas e painel global proibid
  assert.match(cross,/course==='pocus'/);
  assert.match(cross,/'osce','pocus'/);
  assert.match(course,/<details class="pocus-sec pocus-refs pocus-refs-collapsible">/);
- assert.match(course,/Referências e diretrizes deste módulo de POCUS/);
+ assert.match(course,/<summary>Referências e diretrizes deste módulo de POCCUS/);
  assert.doesNotMatch(course,/<section class="pocus-sec pocus-refs">/);
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- for(const n of ['osce-catalog-builder.js','osce-high-clinical.js','osce-pilot.js','osce.css','correlacoes.js','pocus-course.js','pocus.css'])assert.ok(html.includes(n+'?v=20261122-osce-fix-r1'),n);
+ assetsInOrder(html,['osce-catalog-builder.js','osce-high-clinical.js','osce-pilot.js']);
+ for(const file of ['osce.css','correlacoes.js','pocus-course.js','pocus.css'])assetPosition(html,file);
 });

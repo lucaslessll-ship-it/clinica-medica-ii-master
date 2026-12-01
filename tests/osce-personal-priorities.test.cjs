@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {assetsInOrder,assetPosition}=require('./helpers/app-assets.cjs');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const OWNER='d20331a2-6724-40e9-8e01-e3e82e57924e';
 const scripts=['osce-pilot-data.js','osce-fa-data.js','osce-extra-07.js','osce-extra-24.js','osce-extra-04.js','osce-extra-20.js','osce-extra-46.js','osce-catalog-builder.js','osce-high-clinical.js','osce-high-heme-endo.js','osce-endo-medium-low.js','osce-reuma-medium-low.js','osce-hemo-medium-low.js','osce-other-medium-low.js','osce-curricular-additions.js','osce-pocus.js','osce-priority-index.js','osce-visual-notes.js','osce-personal-priorities.js','osce-pilot.js'];
@@ -93,7 +94,6 @@ test('o filtro pessoal e a sessão de hoje seguem a ordem individual, sem afetar
 });
 test('script pessoal vem antes do OSCE, sem modificar demais cursos',()=>{
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- assert.ok(html.indexOf('osce-personal-priorities.js')<html.indexOf('osce-pilot.js'));
- assert.match(html,/osce-personal-priorities\.js\?v=20261122-conta-v1/);
- assert.match(html,/osce\.css\?v=20261122-conta-v1/);
+ assetsInOrder(html,['osce-personal-priorities.js','osce-pilot.js']);
+ assetPosition(html,'osce.css');
 });
