@@ -227,10 +227,20 @@ function wave(type){
 }
 function algorithm(){
  const s=state(),item=RHYTHMS.find(x=>x.id===s.rhythm)||RHYTHMS[0],qid="rhythm_"+item.id;
+ const example=item.id==="vf"?`<figure class="ue-atlas-card ue-pcr-source-figure">
+  <button type="button" class="ue-zoom-trigger" aria-label="Ampliar episódio de taquicardia ventricular">
+   <img loading="lazy" decoding="async" src="assets/urgencia/mastery/ecg-tv.svg" alt="Recorte de um episódio real e breve de taquicardia ventricular">
+   <span class="ue-zoom-hint" aria-hidden="true">⤢ Ampliar ECG</span>
+  </button>
+  <figcaption><strong>Episódio breve de taquicardia ventricular</strong>
+   <span>Compare a frequência, a largura e a regularidade dos complexos. O traçado registra atividade elétrica; a avaliação clínica determina a presença de pulso.</span>
+   <small>ECG real · <a href="https://physionet.org/content/mitdb/1.0.0/" target="_blank" rel="noopener noreferrer">MIT-BIH, registro 207, canal MLII</a> · <a href="https://physionet.org/content/mitdb/view-license/1.0.0/" target="_blank" rel="noopener noreferrer">ODC-BY 1.0</a></small>
+  </figcaption>
+ </figure>`:"";
  return `<p class="ue-pcr-stage-intro">Escolha um cenário. O circuito muda conforme <strong>pulso e ritmo</strong>, não apenas conforme o aspecto do monitor.</p>
  <div class="ue-pcr-rhythms" role="group" aria-label="Selecionar ritmo">${RHYTHMS.map(r=>`<button type="button" aria-pressed="${r.id===s.rhythm}" class="ue-pcr-rhythm${r.id===s.rhythm?" active":""}" onclick="EmergencyPCR.selectRhythm('${r.id}')">${esc(r.label)}</button>`).join("")}</div>
  <section class="ue-pcr-surface"><div class="ue-pcr-eyebrow">TRAÇADO CLÍNICO ILUSTRATIVO</div><h3>${esc(item.label)}</h3>${wave(item.id)}<p>${esc(item.note)}</p>
- ${item.id==="vf"?'<figure class="ue-atlas-card ue-pcr-source-figure"><button type="button" class="ue-zoom-trigger" aria-label="Ampliar ECG de taquicardia ventricular"><img loading="lazy" decoding="async" src="assets/urgencia/figures/pcr/taquicardia-ventricular.jpg" alt="Traçado de taquicardia ventricular extraído do PDF, para comparação com os ritmos do algoritmo"/><span class="ue-zoom-hint" aria-hidden="true">⤢ Ampliar ECG</span></button><figcaption><strong>Traçado extraído para comparar com o esquema</strong><span>Descreva frequência, largura e regularidade. Este traçado isolado não informa se existe pulso; a decisão sobre desfibrilação depende do contexto clínico.</span><small>Figura individual extraída do material de PCR, sem slide completo.</small></figcaption></figure>':''}
+ ${example}
  </section>
  ${question(qid)}
  <div class="ue-pcr-branch"><div class="ue-pcr-branch-node"><strong>O paciente tem pulso?</strong><span>Decisão clínica inicial</span></div><div class="ue-pcr-branch-fork">

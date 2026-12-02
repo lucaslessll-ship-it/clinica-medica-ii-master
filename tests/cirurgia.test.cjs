@@ -12,7 +12,7 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 function mock(){
- const user={id:'cir-test',email:'cir@example.test',user_metadata:{full_name:'Cirurgia'}};
+ const user={id:'cir-test',email:'cir@example.test',user_metadata:{full_name:'Cirurgia',master_welcome_tour_v1:true}};
  localStorage.setItem('master_auth_local_owner',user.id);
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},from(table){const query={select(){return query},order(){return query},range:async()=>({data:table==='cir_bank'?[{id:'t1',topic:'cirher',source:'Prova anterior',year:2024,stem:'Questão privada de teste',options:['A','B','C','D'],answer:3,comment:'Comentário privado',image_url:null}]:[],error:null}),eq(){return table==='master_progress'?Promise.resolve({data:[],error:null}):query},maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),upsert:async()=>({error:null})};return query;}})};
 }
@@ -93,9 +93,9 @@ test('plano final reserva revisão e desaparece automaticamente à meia-noite ap
  assert.equal(await p.locator('.cir-study-plan').count(),1);assert.match(await p.locator('.cir-study-plan').innerText(),/revisão final e simulado/);assert.equal(await p.locator('.cir-next-lesson').count(),0);
  await p.clock.fastForward(11000);await p.waitForFunction(()=>!document.querySelector('.cir-study-plan'));await t.close();
 });
-test('grade com 30 matérias e plano respeita telas pequenas e os dois temas de cor',async()=>{
+test('grade com 53 matérias e plano respeita telas pequenas e os dois temas de cor',async()=>{
  for(const width of [320,390,820])for(const theme of ['light','dark']){
-  const t=await open({width,height:1000},'2026-11-13T09:00:00-03:00'),p=t.page;await p.evaluate(theme=>HIG.setTheme(theme),theme);assert.equal(await p.locator('[data-subject]').count(),30);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const t=await open({width,height:1000},'2026-11-13T09:00:00-03:00'),p=t.page;await p.evaluate(theme=>HIG.setTheme(theme),theme);assert.equal(await p.locator('[data-subject]').count(),53);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.locator('[data-subject-filter=CIR]').click();assert.equal(await p.locator('[data-subject]:visible').count(),14);await p.locator('[data-subject=ciraa]').click();assert.equal(await p.evaluate(()=>ui.route),'cirtopic');await p.evaluate(()=>CIR.go('cir'));assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const small=await p.locator('.cir-perf .btn').evaluateAll(items=>items.map(item=>({height:item.getBoundingClientRect().height,cssHeight:getComputedStyle(item).height,minHeight:getComputedStyle(item).minHeight,display:getComputedStyle(item).display,text:item.textContent.trim(),html:item.outerHTML.slice(0,200)})).filter(item=>item.height<44));assert.deepEqual(small,[],JSON.stringify({width,theme,small}));if(width===390)await p.screenshot({path:`work/lote1-cirurgia-${theme}.png`,animations:'disabled'});await t.close();
  }
@@ -245,7 +245,8 @@ test('Hemograma and Antimicrobianos courses render every module and case, save a
  }
  await p.reload();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
  for(const r of ['hemo','atb']){await p.evaluate(r=>navigate(r),r);assert.equal(await p.locator('.pocus-card.done').count(),1,`${r}: progresso salvo`);}
- assert.equal(await p.locator('#sidebar-nav .nav-featured').count(),3);
+ const featured=await p.locator('#sidebar-nav .nav-featured').evaluateAll(groups=>groups.map(group=>group.dataset.navKey).sort());
+ assert.deepEqual(featured,['atb','ecg','osce','pocus']);
  await t.close();
 });
 

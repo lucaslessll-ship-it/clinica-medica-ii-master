@@ -87,5 +87,6 @@ test('nenhum medicamento mantém placeholder antigo como mecanismo; explicaçõe
  }
  assert.match(pharm.entries.finerenone.action,/receptor mineralocorticoide/);
  assert.match(pharm.entries.ceftriaxone.action,/PBPs/);
- assert.match(pharm.entries.dapagliflozin.action,/SGLT2/);
+ assert.match(pharm.entries.dapagliflozin.className,/SGLT2/);
+ assert.match(pharm.entries.dapagliflozin.action,/glicosúria e natriurese/);
 });

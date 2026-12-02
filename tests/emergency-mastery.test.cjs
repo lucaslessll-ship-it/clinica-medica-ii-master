@@ -32,11 +32,11 @@ async function open(width=834,route='emergency'){
  const context=await browser.newContext({viewport:{width,height:980},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
+ await page.route('https://**',r=>r.abort());
  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',r=>r.fulfill({contentType:'text/javascript',body:`(${mock})()`}));
- await page.route('https://cdn.jsdelivr.net/npm/minisearch@7.2.0/**',r=>r.abort());
  await page.goto(base+'#'+route);
  await page.waitForFunction(()=>document.getElementById('master-auth')?.hidden);
- await page.waitForFunction(route=>typeof ui!=='undefined'&&ui.route===route,route);
+ await page.waitForFunction(route=>typeof ui!=='undefined'&&ui.route===route,route.split('?')[0]);
  return {page,context,errors};
 }
 const priorities=['Arritmias cardíacas','Dor torácica e síndrome coronariana aguda','Emergência hipertensiva e edema agudo pulmonar','Gasometria e distúrbios acidobásicos','Distúrbios eletrolíticos graves','Emergências glicêmicas','Intoxicações exógenas','Emergências tireoidianas','Atendimento a catástrofes','Cuidados paliativos'];
@@ -71,7 +71,14 @@ test('navigation, ordered curriculum, feedback, persisted retest and flashcards'
   assert.equal(await main.locator('.ue-topic-list').last().locator('li').count(),13);
   await main.getByRole('button',{name:'Abrir Arritmias cardíacas'}).click();
   await p.waitForURL('**#emergency-arritmias');
+  const studied=main.getByRole('checkbox',{name:'Marcar tema como estudado'});
+  await studied.focus();
+  await p.keyboard.press('Space');
+  assert.equal(await studied.isChecked(),true);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ue-studied-arritmias');
+  assert.equal(await main.locator('progress').getAttribute('value'),'0');
   await main.getByRole('checkbox',{name:'Concluir Leitura e preparação'}).check();
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ue-path-read');
   assert.equal(await main.locator('progress').getAttribute('value'),'25');
   assert.equal(await main.locator('.posology-guide').count(),0);
   assert.equal(await p.evaluate(()=>Notas.contextoAtual()?.chave),'uep2_arritmias');
@@ -83,8 +90,11 @@ test('navigation, ordered curriculum, feedback, persisted retest and flashcards'
   await p.getByRole('dialog').waitFor();
   await p.keyboard.press('Escape');
   await main.getByRole('button',{name:'Fazer exercícios',exact:true}).click();
-  await p.waitForURL('**#emergency-questions');
+  await p.waitForURL(/#emergency-questions\?.*temas=arritmias/);
+  await p.reload();
+  await main.getByRole('heading',{name:'Montar treino'}).waitFor();
   assert.equal(await main.locator('.ue-bank-themes input:checked').count(),1);
+  assert.equal(await main.locator('#ue-bank-theme-arritmias').isChecked(),true);
   assert.equal(await main.getByRole('heading',{name:'Exercícios',exact:true}).count(),1);
   assert.equal(await main.locator('[data-qb-route]').count(),0);
   await main.getByRole('button',{name:/Iniciar exercícios/}).click();
@@ -94,6 +104,7 @@ test('navigation, ordered curriculum, feedback, persisted retest and flashcards'
    return [run.orders[id].findIndex(a=>a!==correct),id];
   });
   await main.locator('button.ue-bank-option').nth(wrongIndex).click();
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ue-bank-feedback');
   assert.equal(await main.locator('.ue-bank-option.right').count(),1);
   assert.equal(await main.locator('.ue-bank-option.wrong').count(),4);
   assert.equal(await main.locator('.ue-option-why').count(),5);
@@ -115,6 +126,38 @@ test('navigation, ordered curriculum, feedback, persisted retest and flashcards'
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
+test('training filters survive reload and the first click starts the chosen question count',async()=>{
+ const {page:p,context,errors}=await open(834,'emergency-questions?periodo=P1&temas=sepse&origem=fixacao&nivel=na');
+ try{
+  const main=p.locator('#main-content');
+  const theme=main.locator('#ue-bank-theme-sepse');
+  assert.equal(await theme.isChecked(),true);
+  await theme.focus();
+  await p.keyboard.press('Space');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ue-bank-theme-sepse');
+  assert.equal(await theme.isChecked(),false);
+  await p.reload();
+  await main.getByRole('heading',{name:'Montar treino'}).waitFor();
+  assert.equal(await main.locator('.ue-bank-themes input:checked').count(),0);
+  await theme.check();
+  await main.getByRole('button',{name:'Inéditas'}).press('Enter');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ue-bank-status-new');
+  const amount=main.getByRole('spinbutton',{name:'Quantidade de questões'});
+  await amount.fill('1');
+  await p.reload();
+  assert.equal(await amount.inputValue(),'1');
+  assert.equal(await main.getByRole('button',{name:'Inéditas'}).getAttribute('aria-pressed'),'true');
+  await amount.fill('2');
+  await main.getByRole('button',{name:'Iniciar exercícios · 2 questões'}).click();
+  assert.equal(await main.locator('.ue-bank-dot').count(),2);
+  await main.locator('button.ue-bank-option').first().click();
+  await main.getByText('Aprofundamento resumido').click();
+  await main.getByRole('button',{name:/Estudar aula completa/}).click();
+  await p.waitForURL('**#emergency-lesson/sepse');
+  await main.getByRole('heading',{name:'Sepse e choque séptico',exact:true,level:1}).waitFor();
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+});
 test('sidebar simulados has preset and generator, saves edits and reveals results after submission',async()=>{
  const {page:p,context,errors}=await open(1280);
  try{
@@ -128,6 +171,7 @@ test('sidebar simulados has preset and generator, saves edits and reveals result
   assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Gerar simulado');
   assert.equal(await main.locator('[data-qb-route]').count(),0);
   await main.getByRole('button',{name:'P2',exact:true}).click();
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'ue-bank-period-P2');
   const shown=await main.locator('.ue-bank-themes label').allTextContents();
   assert.deepEqual(shown.map(x=>x.split(' · ')[0]),priorities);
   await main.getByRole('button',{name:'Iniciar simulado pronto'}).click();
@@ -146,6 +190,14 @@ test('sidebar simulados has preset and generator, saves edits and reveals result
   await main.getByRole('button',{name:'Entregar simulado'}).click();
   assert.equal(await main.locator('.ue-bank-option.right').count(),1);
   assert.equal(await main.locator('.ue-option-why').count(),5);
+  await main.getByRole('button',{name:'Gerar novo simulado'}).click();
+  const minutes=main.getByRole('spinbutton',{name:/Tempo do simulado/});
+  await minutes.fill('0');
+  await p.reload();
+  assert.equal(await minutes.inputValue(),'0');
+  await minutes.fill('12');
+  await main.getByRole('button',{name:/Gerar simulado ·/}).click();
+  assert.equal(await p.evaluate(()=>QuestionHistory.restore(store.study.ueQuestions,'exam').minutes),12);
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
@@ -221,6 +273,7 @@ test('all 23 themes open dedicated notebooks with stable cards, and selected the
   await p.waitForURL('**#emergency-lesson/acidobase');
   await p.evaluate(()=>Emergency.openLesson('catastrofes'));
   const triage=p.locator('[data-calculator=start]');
+  assert.equal(await p.locator('#mastery-qt').getByRole('link',{name:/START adulto/}).getAttribute('href'),'https://remm.hhs.gov/startadult.htm');
   await triage.locator('[name=walk]').selectOption('no');
   await triage.locator('[name=breath]').selectOption('spontaneous');
   await triage.locator('[name=rate]').fill('24');

@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const {assetsInOrder,assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
@@ -63,7 +64,6 @@ test('Questões formais anteriores continuam no banco e no histórico',()=>{
 });
 test('HTML carrega módulo e estilos antes do script principal',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.ok(html.includes('emergency-pcr-pilot.css'));
- assert.ok(html.indexOf('emergency-pcr-pilot.js')<html.indexOf('emergency.js?v='));
- assert.match(html,/course-kit\.js\?v=20261119-curated1/);
+ assetsInOrder(html,['course-kit.js','emergency-pcr-pilot.js','emergency.js']);
+ assetPosition(html,'emergency-pcr-pilot.css');
 });

@@ -33,7 +33,14 @@ function mockSdk(){
  };
  window.__authTest={emit,session:s=>session=s};
  window.supabase={createClient:()=>({auth,from:table=>{
-  const query={select(){return query},eq(){return table==='master_progress'?result('load',table,f.remote):query},maybeSingle:()=>result('consent',null,f.consent?{policy_version:'2026-11-08'}:null),insert:args=>result('acceptConsent',args,{}),upsert:args=>result('upsert',args,{})};return query;
+  const query={select(){return query},eq(){return table==='master_progress'?result('load',table,f.remote):query},maybeSingle:()=>result('consent',null,f.consent?{policy_version:'2026-11-08'}:null),insert:args=>result('acceptConsent',args,{}),async upsert(args){
+   const response=await result('upsert',args,{});
+   if(!response.error&&table==='master_progress'&&args.user_id===session?.user?.id){
+    const {storage_key,payload,updated_at}=args;
+    f.remote=[...f.remote.filter(row=>row.storage_key!==storage_key),{storage_key,payload,updated_at}];
+   }
+   return response;
+  }};return query;
  }})};
 }
 async function open(options={}){
@@ -140,6 +147,7 @@ test('responsive layouts, theme preferences and keyboard focus remain usable',as
 
 async function realSdkApp(recovery=false,storageState){
  const context=await browser.newContext({storageState}),page=await context.newPage(),apiCalls=[],errors=[];
+ const progress={rows:new Map(),beforeWrite:null};
  page.on('pageerror',e=>errors.push(e.message));
  const sdk=await fs.readFile(path.join(process.cwd(),'node_modules/@supabase/supabase-js/dist/umd/supabase.js'),'utf8');
  const realUser={...user,id:'00000000-0000-4000-8000-000000000001',aud:'authenticated',role:'authenticated',app_metadata:{provider:'email',providers:['email']},created_at:new Date().toISOString()};
@@ -149,18 +157,39 @@ async function realSdkApp(recovery=false,storageState){
  await page.addInitScript(id=>localStorage.setItem('master_auth_local_owner',id),realUser.id);
  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',r=>r.fulfill({contentType:'text/javascript',body:sdk}));
  await page.route('https://lnbcqrdjivvqbhylhtgd.supabase.co/**',async route=>{
-   const request=route.request(),url=new URL(request.url()),body=request.postDataJSON();apiCalls.push({path:url.pathname,method:request.method(),body,grantType:url.searchParams.get('grant_type')});
-   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PUT,OPTIONS'};
+   const request=route.request(),url=new URL(request.url()),method=request.method(),body=request.postDataJSON(),prefer=request.headers().prefer||'';
+   apiCalls.push({path:url.pathname,method,body,params:Object.fromEntries(url.searchParams),grantType:url.searchParams.get('grant_type'),prefer});
+   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH,PUT,OPTIONS'};
    let data={};
    if(url.pathname.endsWith('/token'))data=session;
    else if(url.pathname.endsWith('/user'))data=realUser;
    else if(url.pathname.endsWith('/master_consents'))data=[{policy_version:'2026-11-08'}];
-   else if(url.pathname.endsWith('/master_progress'))data=[];
+   else if(url.pathname.endsWith('/master_progress')){
+    const matches=(column,value)=>{
+     const filter=url.searchParams.get(column);
+     return !filter||filter==='eq.'+value||filter==='is.null'&&value===null||filter.startsWith('in.(')&&filter.slice(4,-1).split(',').includes(value);
+    };
+    let rows=[];
+    if(method==='GET')rows=[...progress.rows.values()].filter(row=>matches('storage_key',row.storage_key)&&matches('user_id',row.user_id));
+    if(method==='POST'||method==='PATCH'){
+     const key=body.storage_key||url.searchParams.get('storage_key')?.slice(3);
+     await progress.beforeWrite?.({method,key,body});
+     const previous=progress.rows.get(key);
+     const applied=method==='POST'?!previous||!prefer.includes('resolution=ignore-duplicates'):
+      previous&&matches('user_id',previous.user_id)&&matches('updated_at',previous.updated_at);
+     if(applied){
+      const row={...previous,...body,updated_at:body.updated_at.replace('Z','+00:00')};
+      progress.rows.set(key,row);rows=[row];
+     }
+    }
+    const columns=(url.searchParams.get('select')||'').split(',').filter(Boolean);
+    data=rows.map(row=>columns.length?Object.fromEntries(columns.map(key=>[key,row[key]])):row);
+   }
    await route.fulfill({contentType:'application/json',headers,body:JSON.stringify(data)});
  });
  const callback=recovery?`?auth=recovery#access_token=${token}&refresh_token=test-refresh-token&expires_in=3600&token_type=bearer&type=recovery`:'';
  await page.goto(base+APP+callback);await page.waitForFunction(()=>window.MASTER_AUTH);
- return {page,context,apiCalls,errors,close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
+ return {page,context,apiCalls,progress,errors,close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
 }
 test('pinned Supabase SDK signs in and updates a password against intercepted HTTP APIs',async()=>{
  const t=await realSdkApp(),p=t.page;await p.locator('#master-forgot').click();await p.locator('#master-email').fill(user.email);await p.locator('#master-submit').click();await text(p,'#master-auth-message',/Se o endereço/);assert.ok(t.apiCalls.some(r=>r.path.endsWith('/recover')&&r.body.email===user.email));await p.locator('#master-back').click();await login(p);await p.locator('#master-avatar').click();await p.locator('#master-change-password').click();await p.locator('#master-password').fill('updated-password-123');await p.locator('#master-confirm').fill('updated-password-123');await p.locator('#master-submit').click();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
@@ -168,6 +197,64 @@ test('pinned Supabase SDK signs in and updates a password against intercepted HT
 });
 test('pinned Supabase SDK consumes an implicit recovery link without deadlocks',async()=>{
  const t=await realSdkApp(true),p=t.page;await text(p,'#master-auth-title',/Definir nova senha/);assert.equal(await p.locator('#app-shell').getAttribute('aria-hidden'),'true');await p.locator('#master-password').fill('recovered-password-123');await p.locator('#master-confirm').fill('recovered-password-123');await p.locator('#master-submit').click();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);assert.ok(t.apiCalls.some(r=>r.method==='PUT'&&r.body.password==='recovered-password-123'));assert.equal(new URL(p.url()).hash,'');await t.close();
+});
+test('pinned Supabase SDK retries a concurrent update and merges both devices',async()=>{
+ const t=await realSdkApp(),p=t.page,key='master_p2_lucas_v1';
+ try{
+  await login(p);
+  await p.evaluate(key=>MASTER_AUTH.flush(key),key);
+  const previous=t.progress.rows.get(key);
+  assert.ok(previous?.updated_at);
+  const future=new Date(Date.now()+86400000).toISOString().replace('Z','123+00:00'),start=t.apiCalls.length;
+  t.progress.beforeWrite=({key:written})=>{
+   if(written!==key)return;
+   t.progress.beforeWrite=null;
+   t.progress.rows.set(key,{...previous,updated_at:future,payload:{...previous.payload,completed:{...previous.payload.completed,gastro_0:true}}});
+  };
+  const local=await p.evaluate(async key=>{
+   store.completed.neuro1_0=true;stateSave();
+   await MASTER_AUTH.flush(key);
+   return JSON.parse(localStorage.getItem(key)).completed;
+  },key);
+  const patches=t.apiCalls.slice(start).filter(call=>call.method==='PATCH'&&call.path.endsWith('/master_progress')&&call.params.storage_key==='eq.'+key);
+  assert.deepEqual(patches.map(call=>call.params.updated_at),['eq.'+previous.updated_at,'eq.'+future]);
+  assert.equal(patches[1].params.user_id,'eq.'+previous.user_id);
+  assert.match(patches[1].prefer,/return=representation/);
+  assert.equal(Date.parse(patches[1].body.updated_at),Date.parse(future)+1);
+  assert.deepEqual(local,{...previous.payload.completed,neuro1_0:true,gastro_0:true});
+  assert.deepEqual(t.progress.rows.get(key).payload.completed,local);
+ }finally{await t.close();}
+});
+test('pinned Supabase SDK preserves a row inserted by another device first',async()=>{
+ const t=await realSdkApp(),p=t.page,key='master_p1_lucas_v4';
+ try{
+  await login(p);
+  await p.evaluate(key=>MASTER_AUTH.flush(key),key);
+  const userId=await p.evaluate(()=>MASTER_AUTH.user().id);
+  const previous=t.progress.rows.get(key)?.payload;
+  t.progress.rows.delete(key);
+  const start=t.apiCalls.length;
+  t.progress.beforeWrite=({method,key:written})=>{
+   if(written!==key||method!=='POST')return;
+   t.progress.beforeWrite=null;
+   t.progress.rows.set(key,{user_id:userId,storage_key:key,updated_at:new Date().toISOString(),payload:{...previous,completed:{...previous?.completed,p1arr_0:true}}});
+  };
+  const local=await p.evaluate(async key=>{
+   const state=JSON.parse(localStorage.getItem(key))||{};
+   state.completed={...state.completed,p1resp_0:true};
+   localStorage.setItem(key,JSON.stringify(state));
+   await MASTER_AUTH.flush(key);
+   return JSON.parse(localStorage.getItem(key)).completed;
+  },key);
+  const writes=t.apiCalls.slice(start).filter(call=>call.path.endsWith('/master_progress')&&(call.body?.storage_key===key||call.params.storage_key==='eq.'+key)&&['POST','PATCH'].includes(call.method));
+  assert.deepEqual(writes.slice(0,2).map(call=>call.method),['POST','PATCH']);
+  assert.equal(writes.filter(call=>call.method==='POST').length,1);
+  assert.match(writes[0].prefer,/resolution=ignore-duplicates/);
+  assert.equal(writes[0].params.on_conflict,'user_id,storage_key');
+  assert.deepEqual(writes[1].body.payload.completed,local);
+  assert.deepEqual(local,{p1arr_0:true,p1resp_0:true});
+  assert.deepEqual(t.progress.rows.get(key).payload.completed,local);
+ }finally{await t.close();}
 });
 test('logout clears this account data and returns to login',async()=>{
  const t=await open({session:true,remote:[{storage_key:keys[0],payload:empty}]}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.locator('#master-avatar').click();await p.locator('#master-signout').click();await text(p,'#master-auth-title',/Seu estudo/);assert.equal(await p.evaluate(()=>localStorage.getItem('master_auth_local_owner')),null);assert.equal(await p.evaluate(()=>localStorage.getItem('master_p2_lucas_v1')),null);await t.close();
@@ -261,8 +348,9 @@ test('dashboard typography has no overlapping card text at phone, tablet and des
 });
 test('sidebar supports direct navigation, disclosure toggles and compact icons without native markers',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);assert.equal(await p.locator('#sidebar-nav summary').count(),0);await p.evaluate(()=>{if(document.body.classList.contains('side-collapsed'))HIG.toggleSidebar();});
- await p.getByRole('button',{name:'Expandir Exercícios',exact:true}).click();assert.equal(await p.getByRole('button',{name:'Recolher Exercícios',exact:true}).getAttribute('aria-expanded'),'true');await p.locator('#sidebar-nav').getByRole('button',{name:'Simulado de 20 questões',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'exam');
- await p.locator('#sidebar-nav .nav-destination').filter({hasText:'Clínica Médica'}).click();assert.equal(await p.evaluate(()=>ui.route),'topics');await p.evaluate(()=>HIG.toggleSidebar());assert.equal(await p.locator('#sidebar-nav .nav-destination>span').first().isVisible(),false);await p.evaluate(()=>HIG.toggleSidebar());await t.close();
+ const clinical=p.locator('#sidebar-nav .nav-group[data-nav-key="topics"]');
+ await clinical.getByRole('button',{name:'Expandir Clínica Médica',exact:true}).click();assert.equal(await clinical.getByRole('button',{name:'Recolher Clínica Médica',exact:true}).getAttribute('aria-expanded'),'true');await clinical.getByRole('button',{name:'Simulado · P2',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'qb-p2-exam');
+ await clinical.getByRole('button',{name:'Clínica Médica',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'topics');await p.evaluate(()=>HIG.toggleSidebar());assert.equal(await p.locator('#sidebar-nav .nav-destination>span').first().isVisible(),false);await p.evaluate(()=>HIG.toggleSidebar());await t.close();
 });
 test('account illustration is stable, changes with the account and never interpolates profile HTML',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
@@ -314,11 +402,18 @@ test('a second tab cannot double-count a running pomodoro for the same account',
  assert.equal(await second.evaluate(()=>FocusTimer.status().running),false);assert.equal(await p.evaluate(()=>FocusTimer.status().running),true);
  await p.evaluate(()=>FocusTimer.pause());await second.locator('[data-focus-toggle]').click();await second.waitForFunction(()=>FocusTimer.status().running);await t.close();
 });
-test('dashboard shows all sixteen subjects directly and every card opens its own topic',async()=>{
+test('dashboard shows each subject directly and every card opens its own topic',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
  const subjects=await p.locator('[data-subject]').evaluateAll(nodes=>nodes.map(n=>({id:n.dataset.subject,period:n.dataset.period,title:n.querySelector('strong').textContent,hiddenInDetails:!!n.closest('details')})));
- assert.equal(subjects.length,30);assert.equal(new Set(subjects.map(s=>s.id)).size,30);assert.ok(subjects.every(s=>!s.hiddenInDetails));
- for(const s of subjects){await p.locator(`[data-subject="${s.id}"]`).click();assert.equal(await p.evaluate(()=>ui.route),s.period==='P2'?'topic':s.period==='CIR'?'cirtopic':'p1topic');assert.ok((await p.locator('#main-content').innerText()).includes(s.title));await p.evaluate(()=>navigate('dashboard'));}
+ assert.deepEqual(Object.fromEntries(['P2','P1','CIR','UE'].map(period=>[period,subjects.filter(s=>s.period===period).length])),{P2:8,P1:8,CIR:14,UE:23});
+ assert.equal(new Set(subjects.map(s=>`${s.period}:${s.id}`)).size,subjects.length);assert.ok(subjects.every(s=>!s.hiddenInDetails));
+ for(const s of subjects){
+  await p.locator(`[data-period="${s.period}"][data-subject="${s.id}"]`).click();
+  const expectedRoute={P2:'topic',P1:'p1topic',CIR:'cirtopic',UE:s.id==='arritmias'?'emergency-arritmias':'emergency-lesson'}[s.period];
+  assert.equal(await p.evaluate(()=>ui.route),expectedRoute);
+  assert.ok((await p.locator('#main-content').innerText()).includes(s.title),s.title);
+  await p.evaluate(()=>navigate('dashboard'));
+ }
  await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{closeMobileNav();window.scrollTo(0,0);});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'work/subjects-mobile.png',animations:'disabled'});await t.close();
 });
 test('Decision Lab has twenty P2 and two P1 cases with stable legacy IDs, feedback and saved progress',async()=>{
@@ -348,7 +443,7 @@ test('subject discovery supports accents, evaluation filters and clear empty sta
  const t=await open({session:true,remote:[{storage_key:keys[0],payload:{...empty,completed:{neuro1_0:true}}},{storage_key:keys[1],payload:{completed:{p1arr_0:true}}}]}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
  assert.match(await p.locator('[data-subject=neuro1] .subject-meta').innerText(),/1 revisada/);assert.match(await p.locator('[data-subject=p1arr] .subject-meta').innerText(),/1 revisada/);
  await p.locator('[data-subject-filter=P1]').click();assert.equal(await p.locator('[data-subject]:visible').count(),8);await p.locator('[data-subject-filter=all]').click();await p.locator('#subjects-search').fill('lupus');assert.equal(await p.locator('[data-subject]:visible').count(),1);assert.equal(await p.locator('[data-subject=reuma2]').isVisible(),true);assert.match(await p.locator('#subject-results').innerText(),/^1 matéria/);
- await p.locator('#subjects-search').fill('nenhuma-materia-com-este-nome');assert.equal(await p.locator('#subject-empty').isVisible(),true);await p.getByRole('button',{name:'Limpar filtros'}).click();assert.equal(await p.locator('[data-subject]:visible').count(),30);assert.equal(await p.locator('#subjects-search').evaluate(el=>el===document.activeElement),true);assert.equal(await p.evaluate(()=>store.completed.neuro1_0),true);await t.close();
+ await p.locator('#subjects-search').fill('nenhuma-materia-com-este-nome');assert.equal(await p.locator('#subject-empty').isVisible(),true);await p.getByRole('button',{name:'Limpar filtros'}).click();assert.equal(await p.locator('[data-subject]:visible').count(),53);assert.equal(await p.locator('#subjects-search').evaluate(el=>el===document.activeElement),true);assert.equal(await p.evaluate(()=>store.completed.neuro1_0),true);await t.close();
 });
 test('lesson section navigation and reading position preserve P2/P1 routes and clear on leaving',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.emulateMedia({reducedMotion:'reduce'});
@@ -384,7 +479,7 @@ test('back-to-top button appears on every scrolling route and yields to the less
 test('refreshed library and lesson remain usable with 200 percent reading size on phone and tablet',async()=>{
  for(const width of [320,390,820]){
   const t=await open({session:true,viewport:{width,height:1000}}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.evaluate(()=>{HIG.setFont('xxlarge');HIG.setTheme('dark');HIG.togglePref('contrast');});
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`library overflow ${width}`);assert.equal(await p.locator('[data-subject]:visible').count(),30);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`library overflow ${width}`);assert.equal(await p.locator('[data-subject]:visible').count(),53);
   await p.locator('#subjects-search').fill('guillain');assert.equal(await p.locator('[data-subject]:visible').count(),1);await p.locator('[data-subject=neuro2]').click();await p.locator('.reading-outline summary').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`lesson overflow ${width}`);await p.screenshot({path:`work/review-reading-${width}.png`,animations:'disabled'});await t.close();
  }
 });
@@ -412,22 +507,41 @@ test('all Decision Lab cases render, answer and explain correctly on a narrow sc
 test('sidebar exposes requested panels and opens Decision Lab directly on desktop and phone',async()=>{
  for(const width of [1440,390]){
   const t=await open({session:true,viewport:{width,height:1000}}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
-  const panels=[['Clínica Médica','topics'],['Cirurgia','cir'],['Casos clínicos','cases'],['Exercícios','practice'],['Decision Lab','banca']];
-  for(const [label,route] of panels){if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();await p.locator('#sidebar-nav').getByRole('button',{name:label,exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),route);assert.equal(await p.locator('.nav-group.is-active').count(),1);}
-  for(const [group,route] of [['Clínica Médica','p1'],['Cirurgia','cirp1'],['Cirurgia','cirp2']]){
-   if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();
+  try{
+   const sidebar=p.locator('#sidebar-nav');
+   const openMenu=async()=>{
+    if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();
+   };
    if(width>=801)await p.evaluate(()=>{if(document.body.classList.contains('side-collapsed'))HIG.toggleSidebar();});
-   const box=p.locator('#sidebar-nav .nav-group').filter({has:p.locator('.nav-destination',{hasText:group})});
-   if(await box.locator('.nav-children').isHidden())await box.locator('.nav-expand').click();
-   await box.locator('.nav-child').filter({hasText:route==='cirp2'?'Matérias P2':'Matérias P1'}).click();
-   assert.equal(await p.evaluate(()=>ui.route),route);
+   const panels=[['Clínica Médica','topics'],['Cirurgia','cir'],['Casos clínicos','cases'],
+    ['Urgência e Emergência','emergency'],['Raciocínio clínico','decisionlab']];
+   for(const [label,route] of panels){
+    await openMenu();
+    await sidebar.getByRole('button',{name:label,exact:true}).click();
+    assert.equal(await p.evaluate(()=>ui.route),route);
+    assert.equal(await sidebar.locator('.nav-group.is-active').count(),1);
+   }
+   const children=[['emergency-p2','Exercícios','emergency-questions'],['topics','Matérias P1','p1'],
+    ['cirp2','Matérias P1','cirp1'],['cirp2','Matérias P2','cirp2']];
+   for(const [group,label,route] of children){
+    await openMenu();
+    const box=sidebar.locator(`.nav-group[data-nav-key="${group}"]`);
+    if(await box.locator('.nav-children').isHidden())await box.locator('.nav-expand').click();
+    await box.getByRole('button',{name:label,exact:true}).click();
+    assert.equal(await p.evaluate(()=>ui.route),route);
+   }
+   assert.match(await p.locator('#main-content h1').textContent(),/P2/);
+   assert.equal(await p.locator('#main-content .cir-topic').count(),await p.evaluate(()=>MASTER_CIR_DATA.topics.filter(t=>t.block!=='P1').length));
+   await p.evaluate(()=>navigate('banca'));
+   await openMenu();
+   await sidebar.getByRole('button',{name:'Microdecisões',exact:true}).click();
+   assert.equal(await p.evaluate(()=>ui.route),'decisionlab');
+   assert.equal(await p.locator('#decision-case option').count(),24);
+   await openMenu();
+   await p.screenshot({path:`work/side-panels-${width}.png`,animations:'disabled'});
+  }finally{
+   await t.close();
   }
-  assert.match(await p.locator('#main-content h1').textContent(),/P2/);
-  assert.equal(await p.locator('#main-content .cir-topic').count(),await p.evaluate(()=>MASTER_CIR_DATA.topics.filter(t=>t.block!=='P1').length));
-  await p.evaluate(()=>navigate('banca'));
-  if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();
-  await p.locator('#sidebar-nav').getByRole('button',{name:'Microdecisões',exact:true}).click();assert.equal(await p.evaluate(()=>ui.route),'decisionlab');assert.equal(await p.locator('#decision-case option').count(),24);
-  if(width<801)await p.getByRole('button',{name:'Abrir menu de navegação',exact:true}).click();await p.screenshot({path:`work/side-panels-${width}.png`,animations:'disabled'});await t.close();
  }
 });
 test('remembered Supabase session survives reload without another password login and logout removes it',async()=>{

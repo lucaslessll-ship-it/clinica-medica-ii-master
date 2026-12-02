@@ -209,6 +209,10 @@ body.osce-dialog-open{overflow:hidden}
  .osce-app-shell .btn:active,.osce-app-shell .osce-confidence button:active{transform:scale(.982)}
 }
 body[data-theme="dark"] .osce-app-shell{
+ --card:var(--white);
+ --text:var(--ink);
+ --text-muted:var(--muted);
+ --border:var(--line);
  --osce-ink:#d7f3e3;
  --osce-accent:#9cd5ba;
  --osce-edge:color-mix(in srgb,#d5e8d9 17%,transparent);
@@ -220,6 +224,10 @@ body[data-theme="dark"] .osce-app-shell .osce-confidence button[aria-pressed="tr
 body[data-theme="dark"] .osce-app-shell .osce-track{background:#33483e}
 body[data-theme="dark"] .osce-app-shell .osce-track>span{background:linear-gradient(90deg,#5da984,#8ac1a2)}
 body[data-theme="dark"] .osce-app-shell .osce-visual-pin{color:#fff}
+body[data-theme="dark"] .osce-app-shell :is(.osce-welcome-icon,.osce-welcome-method>div>span,.osce-welcome-ai>span){
+ color:var(--green2);
+ border-color:var(--line);
+}
 @media(max-width:780px){
  .osce-app-shell{padding:0 2px}
  .osce-app-shell .osce-step>.osce-stepbar{top:calc(65px + env(safe-area-inset-top,0px));}

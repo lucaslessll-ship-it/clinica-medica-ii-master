@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
+const {assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const read=n=>fs.readFileSync(path.join(ROOT,n),'utf8');
@@ -85,6 +86,5 @@ test('Painéis recolhidos são realmente ocultados e a barra compacta mostra só
  assert.match(css,/\.nav-children\[hidden\]\{display:none!important\}/);
  assert.match(css,/body\.side-collapsed #sidebar-nav \.nav-destination>span/);
  assert.match(css,/\.nav-destination>svg/);
- assert.match(html,/navigation-refresh\.css\?v=20261122-nav-auth1/);
- assert.match(html,/auth-storage\.js\?v=20261122-persist1/);
+ for(const file of ['navigation-refresh.css','auth-storage.js'])assetPosition(html,file);
 });

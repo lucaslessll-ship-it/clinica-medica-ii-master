@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const {assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const source=fs.readFileSync(path.join(ROOT,'editorial.js'),'utf8');
@@ -18,8 +19,8 @@ function setup(db=new Map(),user='student-1'){
 test('aviso aparece após saudação inicial e antes do card Continuar estudando',()=>{
  const {notice}=setup(),html=notice.html();
  assert.match(html,/Conheça o OSCE Clínica Médica/);
- assert.match(html,/POCUS e ECG com imagens comentadas/);
- assert.match(html,/Revise seus erros/);
+ assert.match(html,/<strong>POCUS e ECG<\/strong> continuam com imagens comentadas/);
+ assert.match(html,/Revisão \(aprenda o roteiro e as condutas\), Simulação \(treine como na prova e corrija os erros\) e Super Foco \(recuperação ativa, explicação e retestes\)/);
  assert.match(html,/Explorar o OSCE/);
  assert.match(html,/Não mostrar novamente/);
  assert.ok(source.indexOf(placementToken)>source.indexOf('class="ed-greeting"'));
@@ -52,8 +53,7 @@ test('Explorar o OSCE navega diretamente ao módulo, sem persistir recusa',()=>{
 test('CSS e HTML possuem estilo responsivo e invalidam cache de assets',()=>{
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const css=fs.readFileSync(path.join(ROOT,'editorial.css'),'utf8');
- assert.match(html,/editorial\.js\?v=20261121-osce-home-notice1/);
- assert.match(html,/editorial\.css\?v=20261121-osce-home-notice1/);
+ for(const file of ['editorial.js','editorial.css'])assetPosition(html,file);
  assert.match(css,/\.ed-osce-announcement/);
  assert.match(css,/@media\(max-width:470px\)/);
 });

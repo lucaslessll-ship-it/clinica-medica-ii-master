@@ -2,6 +2,12 @@
 
 ## Objetivo e segurança
 
+### Atualização de publicação
+
+A interface usa ilustrações e mapas editoriais no acervo legado, além dos exames com licença documentada no Mastery. A aula guiada de PCR usa um episódio real de taquicardia ventricular do registro 207 da MIT-BIH, no canal MLII, com licença ODC-BY 1.0. Os 23 recortes extraídos dos PDFs seguem inventariados para conferência de direitos. [PhysioNet](https://physionet.org/content/mitdb/1.0.0/) · [Licença](https://physionet.org/content/mitdb/view-license/1.0.0/)
+
+### Inventário editorial de novembro
+
 A pedido do usuário, os **23 módulos** foram revisados para incorporar figuras quando realmente favorecem a compreensão clínica, **sem incorporar o slide/PDF completo, sem mencionar docentes ou instituições na interface** e sem mexer nas questões ou nos registros dos alunos.
 
 - **23 arquivos JPEG individuais** extraídos de objetos de imagem já presentes nos PDFs. Os objetos foram extraídos sem renderizar a página inteira; preservam resolução e cores originais. A origem ficou registrada abaixo para conferência.

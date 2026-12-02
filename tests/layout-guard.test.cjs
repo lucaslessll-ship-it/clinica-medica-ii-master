@@ -1,10 +1,11 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {assetPosition}=require('./helpers/app-assets.cjs');
 const root=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const css=fs.readFileSync(path.join(root,'layout-guard.css'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-test('Camada global de alinhamento é a última folha importada antes do body',()=>{
- const anchor=html.indexOf('layout-guard.css?v=20261122-layout-guard1');
+test('Camada global de alinhamento é importada depois dos estilos base e antes do body',()=>{
+ const anchor=assetPosition(html,'layout-guard.css');
  assert.ok(anchor>html.indexOf('cir-quality-v2.css')&&anchor<html.indexOf('</head>'));
  assert.equal((html.match(/layout-guard\.css/g)||[]).length,1);
 });

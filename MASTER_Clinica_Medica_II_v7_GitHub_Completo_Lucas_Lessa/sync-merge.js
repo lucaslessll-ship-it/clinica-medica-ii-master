@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const MAXIMO = new Set(['ms', 'completed', 'breakMs', 'breaks', 'legacyMinutes', 'sessionSpent']);
-  // Preferências deste aparelho nunca viajam: tela, tema, letra, última aula aberta.
+  // As antigas preferências de navegação e de aparência pertencem a este aparelho.
   const SO_NESTE_APARELHO = ['theme', 'font', 'contrast', 'motion', 'collapsed', 'focus', 'lastTopic', 'lastChapter'];
   const ehObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
   const ordenar = v => JSON.stringify(v, (k, x) => ehObj(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
@@ -70,14 +70,20 @@
   // Preferências de leitura: marcas, notas e pomodoro viajam; o resto do aparelho fica.
   function mesclarPrefs(base, local, remote) {
     const l = local || {}, r = remote || {};
-    const m = merge3(base || {}, l, r);
-    if (!ehObj(m)) return local;
+    const merged = merge3(base || {}, l, r);
+    if (!ehObj(merged)) return local;
+    const m = {...merged};
     for (const campo of SO_NESTE_APARELHO) {
       if (campo in l) m[campo] = l[campo]; else delete m[campo];
     }
+    // A seção precisa pertencer à mesma aula e rota registradas no carimbo.
+    const stamp = lesson => Number(lesson?.at) || Date.parse(lesson?.at) || 0;
+    const lastLesson = stamp(r.lastLesson) > stamp(l.lastLesson) ? r.lastLesson : l.lastLesson;
+    if (lastLesson) m.lastLesson = lastLesson;
     // Estado do pomodoro (etapa, tempo, ciclo): vale o lado atualizado por último.
     const pl = l.pomodoro, pr = r.pomodoro;
     if (ehObj(pl) && ehObj(pr) && ehObj(m.pomodoro)) {
+      m.pomodoro = {...m.pomodoro};
       const novo = (Number(pr.em) || 0) > (Number(pl.em) || 0) ? pr : pl;
       for (const c of ['version', 'minutes', 'shortMinutes', 'longMinutes', 'rodada', 'feitos', 'mode', 'auto', 'remainingMs', 'ativo', 'em']) {
         if (c in novo) m.pomodoro[c] = novo[c]; else delete m.pomodoro[c];

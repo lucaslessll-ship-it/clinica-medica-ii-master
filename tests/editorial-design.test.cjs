@@ -45,14 +45,46 @@ test('editorial representative tools and lessons meet axe contrast and semantic 
  const {page:p,context}=await open();
  for(const theme of ['light','dark']){
   await p.evaluate(t=>HIG.setTheme(t),theme);
-  for(const route of ['topics','practice','notes','labmaster','banca','emergency','cirp1']){
-   await p.evaluate(async r=>{navigate(r);await window.RouteAssets?.ensure(r);},route);
+  const cases=[['topics'],['practice'],['notes'],['labmaster'],['banca'],['emergency'],['cirp1'],
+   ['dashboard'],['topic','neuro1'],['osce'],['osce',61],['planner'],['emergency-lesson','sca']];
+  for(const [route,id] of cases){
+   await p.evaluate(async ([route,id])=>{
+    navigate(route,id);
+    await window.RouteAssets?.ensure(route);
+    if(route==='osce'&&!id)document.querySelectorAll('.osce-index-group').forEach(group=>{group.open=true;});
+   },[route,id]);
    const r=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
-   await fs.mkdir('work/editorial-a11y',{recursive:true});await fs.writeFile('work/editorial-a11y/'+theme+'-'+route+'.json',JSON.stringify(r.violations,null,2));
-   assert.deepEqual(r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],theme+' '+route);
+   const label=route+(id?'-'+id:'');
+   await fs.mkdir('work/editorial-a11y',{recursive:true});await fs.writeFile('work/editorial-a11y/'+theme+'-'+label+'.json',JSON.stringify(r.violations,null,2));
+   assert.deepEqual(r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],theme+' '+label);
   }
  }
  await context.close();
+});
+test('200% de leitura mantém os cadernos e controles dentro da área útil',async()=>{
+ const {page:p,context}=await open();
+ const cases=[['dashboard'],['reverse'],['cirp1'],['osce'],['emergency-lesson','sca'],['emergency-simulado'],['rad'],['labmaster']];
+ try{
+  for(const width of [320,834]){
+   await p.setViewportSize({width,height:900});
+   for(const size of ['normal','xxlarge']){
+    await p.evaluate(value=>HIG.setFont(value),size);
+    for(const [route,id] of cases){
+     await p.evaluate(async ([route,id])=>{
+      navigate(route,id);
+      await window.RouteAssets?.ensure(route);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     },[route,id]);
+     const result=await p.evaluate(()=>{
+      const root=document.documentElement;
+      return {overflow:root.scrollWidth-root.clientWidth,zoom:Number(getComputedStyle(document.querySelector('main')).zoom)};
+     });
+     assert.ok(result.overflow<=1,`${width}px ${size} ${route} excede a largura em ${result.overflow}px`);
+     assert.equal(result.zoom,size==='xxlarge'?2:1);
+    }
+   }
+  }
+ }finally{await context.close();}
 });
 test('expanded tablet sidebar and larger reading text keep header and controls inside viewport',async()=>{
  const {page:p,context}=await open();

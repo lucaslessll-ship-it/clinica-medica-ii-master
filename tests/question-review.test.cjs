@@ -12,7 +12,7 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 function mock(){
- let callback;const user={id:'cir-test',email:'cir@example.test',user_metadata:{full_name:'Cirurgia'}};
+ let callback;const user={id:'cir-test',email:'cir@example.test',user_metadata:{full_name:'Cirurgia',master_welcome_tour_v1:true}};
  localStorage.setItem('master_auth_local_owner',user.id);const canvas=document.createElement('canvas');canvas.width=600;canvas.height=400;const ctx=canvas.getContext('2d');ctx.fillStyle='#284c54';ctx.fillRect(0,0,600,400);const fixture=canvas.toDataURL('image/png').split(',')[1];
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user,access_token:'test-jwt'}}}),getUser:async()=>({data:{user}}),onAuthStateChange(fn){callback=fn;window.__reviewSignOut=()=>callback('SIGNED_OUT',null);return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},from(table){let columns='',key='';const query={select(c){columns=c;return query},order(){return query},contains(_,keys){key=keys[0];return query},eq(){return query},maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),upsert:async()=>({error:null}),then(resolve){const data=table==='lesson_images'?(columns==='keys'?[{keys:Array.from({length:8},(_,i)=>'rad_m'+(i+2))}]:[{id:key,caption:'Imagem sintética para teste',credit:'Fixture',mime:'image/png',data:fixture,marks:[{t:'Achado',x:50,y:50,lx:10,ly:10}]}]):[];resolve({data,error:null});}};return query;}})};
 }
@@ -99,7 +99,7 @@ test('central tem leitura acessível, sessões adicionais e limpeza respeita os 
  await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await p.screenshot({path:'work/revisao-central-ipad.png'});
  const AxeBuilder=require('@axe-core/playwright').default;
  for(const theme of ['light','dark']){await p.evaluate(theme=>HIG.setTheme(theme),theme);const audit=await new AxeBuilder({page:p}).include('#main-content').withTags(['wcag2a','wcag2aa']).analyze();if(audit.violations.length)console.log('AXE_DETAILS',theme,JSON.stringify(audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,html:n.html,checks:[...n.any,...n.all,...n.none].map(x=>({message:x.message,data:x.data}))}))}))));assert.deepEqual(audit.violations.map(v=>({id:v.id,impact:v.impact})),[]);}
- p.once('dialog',d=>d.accept());await p.evaluate(()=>resetProgress());
+ p.once('dialog',d=>d.accept());await p.evaluate(()=>QuestionSessionsP2.clearQuestionHistory());
  assert.equal(await p.evaluate(()=>!!HIG.qlog()['p2:0']),false);assert.equal(await p.evaluate(()=>!!HIG.qlog()['p1:0']),true);
  assert.ok(await p.evaluate(()=>QuestionReview.sessions().every(s=>Object.values(s.items).every(q=>q.b==='p1'||q.b==='cir'))));
  await close();

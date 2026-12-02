@@ -39,7 +39,7 @@ window.Correlacoes=(()=>{
   const topic=/^([a-z0-9]+)_(\d+)$/.exec(id);
   return topic?{kind:'p2',topic:topic[1],chapter:Number(topic[2]),route:'#topic/'+topic[1]}:null;
  }
- function here(target){return !!target&&location.hash.split('/')[0]===target.route.split('/')[0]&&(target.kind!=='p2'||location.hash==='#topic/'+target.topic);}
+ function here(target){const [route,topic]=location.hash.split('/');return !!target&&route===target.route.split('/')[0]&&(target.kind!=='p2'||topic===target.topic);}
  function open(index,trigger){
   const entry=data[index];if(!entry)return;
   document.querySelectorAll('.correl-dialog').forEach(old=>{old.close();old.remove();});
@@ -61,9 +61,7 @@ window.Correlacoes=(()=>{
    const course=window[COURSES[target.course]],index=course&&typeof course.findId==='function'?course.findId(target.module):-1;
    if(index>=0)course.open(index);
   }else if(typeof openTopic==='function'){
-   openTopic(target.topic);
-   if(window.ui)ui.chapter=target.chapter;
-   if(typeof render==='function')render();
+   openTopic(target.topic,target.chapter);
   }
   window.scrollTo({top:0,behavior:'instant'});
   document.querySelector('#main-content h1')?.focus({preventScroll:true});

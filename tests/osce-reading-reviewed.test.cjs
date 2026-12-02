@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const {assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const OWNER='d20331a2-6724-40e9-8e01-e3e82e57924e';
@@ -79,7 +80,7 @@ test('histórico de questões e notas anteriores permanecem intactos',()=>{
 test('trilha pessoal contabiliza tema estudado sem marcar o bloco completo automaticamente',()=>{
  const {P,db}=setup({owner:true});
  P.markStudied(87,'essencial');
- assert.match(P.page(),/1\/7 estações estudadas ou testadas/);
+ assert.match(P.page(),/1\/8 estações estudadas ou testadas/);
  assert.match(P.page(),/0\/15/);
  assert.equal(read(db).settings.personalPlanDone,undefined);
 });
@@ -95,8 +96,7 @@ test('estações fora do OSCE permanecem disponíveis para leitura manual mas n�
 test('arquivos de interface usam versões novas no site',()=>{
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const css=fs.readFileSync(path.join(ROOT,'osce.css'),'utf8');
- assert.match(html,/osce-pilot\.js\?v=20261122-leitura-revisada-v1/);
- assert.match(html,/osce\.css\?v=20261122-leitura-revisada-v1/);
+ for(const file of ['osce-pilot.js','osce.css'])assetPosition(html,file);
  assert.match(css,/\.osce-reading-mark/);
  assert.match(css,/\.osce-reading-intro-actions/);
 });

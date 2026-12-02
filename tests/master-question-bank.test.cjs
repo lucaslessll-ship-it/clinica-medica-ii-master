@@ -9,12 +9,13 @@ const {exportLegacy} = require('../question-bank/export-legacy.cjs');
 const app = 'MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa';
 
 function authFixture() {
-  const user = {id: 'question-bank-test', email: 'fixture@example.test', user_metadata: {master_welcome_tour_v1: true}};
+  const user = {id: sessionStorage.getItem('qbTestUser') || 'question-bank-test',
+    email: 'fixture@example.test', user_metadata: {master_welcome_tour_v1: true}};
   const question = {
     id: '10000000-0000-4000-8000-000000000001',
     stem: 'Enunciado sintético do teste', period: 'P2', difficulty: 'N2', origin: 'autoral_master',
     theme: 'neuro1', subtheme: 'fixture', favorite: false,
-    reference: 'Questões de teste, p. 2', source_mentions: 'Prova de teste P2',
+    reference: 'Questões de teste, p. 2', source_mentions: 'Prova de teste P2', revision: 3,
     options: [{id: 'A', text: 'Alternativa A'}, {id: 'B', text: 'Alternativa B'}],
   };
   const result = {
@@ -51,7 +52,13 @@ function authFixture() {
     },
     async rpc(name, args) {
       window.qbTestCalls.push({name, args});
-      if (name === 'master_qb_record_batch') return {data: args.answers.map(item => item.qid === essay.id ? model : result)};
+      if (name === 'master_qb_record_batch') {
+        if (window.qbTestFailBatch) {
+          window.qbTestFailBatch = false;
+          return {error: {message: 'Falha simulada'}};
+        }
+        return {data: args.answers.map(item => item.qid === essay.id ? model : result)};
+      }
       if (name === 'master_qb_record') return {data: result};
       if (name !== 'master_qb_catalog') return {data: {}};
       if (window.qbRouteCoverage) {
@@ -83,7 +90,7 @@ test('exportação mantém os índices e gabaritos legados para curadoria', () =
     row.options.some(option => option.id === row.original_answer)));
 });
 
-test('banco, filtros, aula, simulado e progresso legado em três tamanhos', {timeout: 90000}, async () => {
+async function serveApp() {
   const root = resolve('.');
   const server = createServer(async (req, res) => {
     try {
@@ -98,6 +105,31 @@ test('banco, filtros, aula, simulado e progresso legado em três tamanhos', {tim
     }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  return server;
+}
+
+function examFixturePage() {
+  return `<!doctype html><meta charset="utf-8"><title>Teste de simulado</title><main></main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="/${app}/master-question-bank.js"></script>
+    <script>
+      const client = window.supabase.createClient();
+      window.seedShuffle = options => [...options].reverse();
+      window.navigate = route => { location.hash = route; };
+      function render() {
+        document.querySelector('main').innerHTML = window.MasterQuestionBank.section(location.hash.slice(1));
+        window.MasterQuestionBank.afterRender();
+      }
+      client.auth.getUser().then(({data: {user}}) => {
+        window.MASTER_AUTH = {user: () => user, client: () => client};
+        window.addEventListener('hashchange', render);
+        render();
+      });
+    </script>`;
+}
+
+test('banco, filtros, aula, simulado e progresso legado em três tamanhos', {timeout: 90000}, async () => {
+  const server = await serveApp();
   let browser;
   try {
     browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
@@ -236,6 +268,125 @@ test('banco, filtros, aula, simulado e progresso legado em três tamanhos', {tim
       assert.deepEqual(errors, []);
       await page.close();
     }
+  } finally {
+    await browser?.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('rascunho de simulado mantém conta, prazo, revisão, ordem e entrega idempotente', {timeout: 75000}, async () => {
+  const server = await serveApp();
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+    const context = await browser.newContext();
+    context.setDefaultTimeout(12000);
+    await context.route(/^https:\/\//, route => route.abort());
+    await context.route('https://cdn.jsdelivr.net/**/supabase.min.js', route => route.fulfill({
+      contentType: 'text/javascript', body: '(' + authFixture.toString() + ')()',
+    }));
+    await context.route('**/simulado-fixture', route => route.fulfill({
+      contentType: 'text/html', body: examFixturePage(),
+    }));
+    const page = await context.newPage();
+    const url = 'http://127.0.0.1:' + server.address().port + '/simulado-fixture#qb-exam';
+    const draftKey = 'master_qb_exam_v1:question-bank-test:qb-exam';
+    const readDraft = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), draftKey);
+    const player = page.locator('.qb-player');
+    const heading = name => player.getByRole('heading', {name, exact: true});
+    const chooseB = player.getByRole('button', {name: /Alternativa B/});
+    const generate = page.getByRole('button', {name: 'Gerar simulado', exact: true});
+    const deliver = player.getByRole('button', {name: 'Entregar simulado', exact: true});
+    await page.goto(url);
+    await generate.waitFor();
+    await page.evaluate(() => { window.qbRouteCoverage = true; });
+    await page.getByText('Mais filtros', {exact: true}).click();
+    await page.getByLabel('Período', {exact: true}).selectOption('P2');
+    await page.getByText('3 questões disponíveis', {exact: true}).waitFor();
+    await page.getByLabel('Questões', {exact: true}).fill('2');
+    await generate.click();
+    await heading('Questão 1 de 2').waitFor();
+    const initial = await readDraft();
+    assert.equal(initial.items[0].revision, 3);
+    await chooseB.click();
+    await player.getByRole('button', {name: 'Próxima', exact: true}).click();
+    assert.equal((await readDraft()).position, 1);
+    assert.equal((await readDraft()).choices[0][1], 'B');
+    assert.equal(await page.evaluate(() => window.qbTestCalls.some(call => call.name.includes('record'))), false);
+
+    await page.evaluate(() => navigate('qb-bank'));
+    await page.getByRole('heading', {name: 'Banco de questões', exact: true}).waitFor();
+    await page.evaluate(() => navigate('qb-exam'));
+    await heading('Questão 2 de 2').waitFor();
+    await page.reload();
+    await heading('Questão 2 de 2').waitFor();
+    const resumed = await readDraft();
+    assert.equal(resumed.deadline, initial.deadline);
+    assert.deepEqual(resumed.items, initial.items);
+    await player.getByRole('button', {name: 'Anterior', exact: true}).click();
+    assert.equal(await chooseB.getAttribute('aria-pressed'), 'true');
+    assert.equal(await player.getByText('Comentário geral de teste').count(), 0);
+
+    const other = await context.newPage();
+    await other.addInitScript(() => sessionStorage.setItem('qbTestUser', 'question-bank-other-test'));
+    await other.goto(url);
+    await other.getByRole('button', {name: 'Gerar simulado', exact: true}).waitFor();
+    assert.equal(await other.locator('.qb-player').count(), 0);
+    await other.close();
+
+    await page.evaluate(() => { window.qbTestFailBatch = true; });
+    await deliver.click();
+    await player.getByText('Entrega pendente').waitFor();
+    assert.equal((await readDraft()).expired, true);
+    const firstSubmission = await page.evaluate(() => window.qbTestCalls.find(call =>
+      call.name === 'master_qb_record_batch').args);
+    await page.reload();
+    await player.getByText('Entrega pendente').waitFor();
+    assert.equal(await chooseB.isDisabled(), true);
+    assert.equal(await player.getByText('Comentário geral de teste').count(), 0);
+    await deliver.click();
+    await heading('Resultado').waitFor();
+    const retry = await page.evaluate(() => window.qbTestCalls.find(call => call.name === 'master_qb_record_batch').args);
+    assert.deepEqual(retry, firstSubmission);
+    assert.equal(await readDraft(), null);
+
+    await player.getByRole('button', {name: 'Voltar aos filtros'}).click();
+    await generate.click();
+    await heading('Questão 1 de 1').waitFor();
+    const sameAccount = await context.newPage();
+    await sameAccount.goto(url);
+    await sameAccount.locator('.qb-player').getByRole('heading', {name: 'Questão 1 de 1'}).waitFor();
+    page.once('dialog', dialog => dialog.accept());
+    await player.getByRole('button', {name: 'Descartar simulado'}).click();
+    await generate.waitFor();
+    assert.equal(await readDraft(), null);
+    const otherPlayer = sameAccount.locator('.qb-player');
+    await otherPlayer.getByRole('button', {name: /Alternativa B/}).click();
+    await otherPlayer.getByRole('heading', {name: 'O rascunho mudou em outra aba'}).waitFor();
+    assert.equal(await readDraft(), null);
+    await otherPlayer.getByRole('button', {name: 'Ver simulado atualizado'}).click();
+    await sameAccount.getByRole('button', {name: 'Gerar simulado', exact: true}).waitFor();
+
+    await page.getByText('Mais filtros', {exact: true}).click();
+    await page.getByLabel('Formato da questão', {exact: true}).selectOption('discursive');
+    await page.locator('.qb-list-item').getByText('Discursiva de teste', {exact: true}).waitFor();
+    await generate.click();
+    const essay = player.getByRole('textbox', {name: 'Sua resposta discursiva'});
+    await essay.fill('Rascunho preservado');
+    await page.reload();
+    assert.equal(await essay.inputValue(), 'Rascunho preservado');
+    assert.equal(await player.getByText('Modelo discursivo de teste').count(), 0);
+    await page.evaluate(key => {
+      const draft = JSON.parse(localStorage.getItem(key));
+      draft.deadline = Date.now() - 1;
+      localStorage.setItem(key, JSON.stringify(draft));
+    }, draftKey);
+    await page.reload();
+    await heading('Resultado').waitFor();
+    await player.locator('summary').click();
+    await player.getByText('Modelo discursivo de teste').waitFor();
+    await player.getByText('Rascunho preservado').waitFor();
+    assert.equal(await readDraft(), null);
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

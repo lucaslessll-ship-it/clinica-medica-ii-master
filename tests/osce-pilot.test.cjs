@@ -47,7 +47,7 @@ test('ECG real mostrado antes da resposta e resposta oculta até tentativa com c
  const {P}=make();
  P.start('rapida',null,52);
  const initial=P.page();
- assert.match(initial,/ECG REAL DO MATERIAL ENVIADO/);
+ assert.match(initial,/IMAGEM ORIGINAL RECEBIDA/);
  assert.match(initial,/ecg-estacao-52\.jpg/);
  assert.doesNotMatch(initial,/Resposta-modelo Master/);
  P.answer('Não sei');
@@ -56,7 +56,7 @@ test('ECG real mostrado antes da resposta e resposta oculta até tentativa com c
  P.conf(3);P.reveal();
  assert.match(P.page(),/Resposta-modelo Master/);
  assert.match(P.page(),/Termos marcados e referências/);
- assert.match(P.page(),/Aula completa já existente no Master/);
+ assert.match(P.page(),/Aula relacionada no Master/);
 });
 test('registra erros de alta confiança, critério faltante, reteste D+1 e script para IA',()=>{
  const {P,localStorage}=make();
@@ -95,4 +95,12 @@ test('aula correlata e referências clínicas estão presentes após a tentativa
  assert.match(html,/CHA₂DS₂-VA/);
  assert.match(html,/Arritmias cardíacas/);
  assert.match(html,/osce-term-inline/);
+});
+test('rota prepara a revisão de uma estação sem gravar uma tentativa',()=>{
+ const {P,mem}=make();
+ assert.equal(P.routeStation('61'),61);
+ assert.match(P.page(),/data-osce-view="preview" data-note-station="61"/);
+ assert.equal(mem.get('master_osce_pilot_v1'),undefined);
+ assert.equal(P.routeStation('inexistente'),null);
+ assert.match(P.page(),/data-osce-view="home"/);
 });

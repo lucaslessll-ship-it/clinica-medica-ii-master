@@ -28,7 +28,7 @@ test('All ten P2 lessons have standalone zoomable medical visuals',()=>{
   assert.match(html,/data-atlas-module="/);
  }
 });
-test('P1 lessons retain extracted images and get five new visual explanations',()=>{
+test('P1 lessons use editorial visuals and withhold extracted figures pending rights review',()=>{
  const {E,w}=setup();
  for(const id of p1new){
   const i=E.all.findIndex(m=>m.id===id);
@@ -37,7 +37,9 @@ test('P1 lessons retain extracted images and get five new visual explanations',(
  }
  for(const id of ['irpa','avci','sepse','choque','trauma','trauma-especifico','sensorio']){
   const i=E.all.findIndex(m=>m.id===id);
-  assert.match(E.p1.modulePage(i),/assets\/urgencia\/figures\//);
+  const html=E.p1.modulePage(i);
+  assert.doesNotMatch(html,/assets\/urgencia\/figures\//);
+  assert.match(html,/Mapa visual de decisões/);
  }
  w.EmergencyPCR.mode('30');
  w.EmergencyPCR.go('algorithm');

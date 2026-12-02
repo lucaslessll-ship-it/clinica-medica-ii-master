@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const {assetsInOrder}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
@@ -54,11 +55,5 @@ test('casos clínicos preservam identificadores originais',()=>{
 });
 test('arquivos de aprofundamento são carregados antes do motor de interface',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- const names=scripts.concat(['emergency.js']);
- let pos=-1;
- for(const name of names){
-   const now=html.indexOf('src="'+name+'?v=');
-   assert.ok(now>pos,'ordem script '+name);
-   pos=now;
- }
+ assetsInOrder(html,[...scripts,'emergency.js']);
 });

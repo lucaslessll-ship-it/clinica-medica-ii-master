@@ -63,7 +63,7 @@ function registerCourse({bank,label,modules,state,answer,open,visual}){
 }
 async function ensureCatalog(){
  if(loading||loaded)return;loading=true;const generation=epoch,uid=window.MASTER_AUTH?.user?.()?.id;
- const routes=['ecg','hemo','atb','rad'];
+ const routes=['ecg','hemo','atb','rad','cir-questions'];
  const results=await Promise.allSettled(routes.map(route=>window.RouteAssets?.ensure(route)||Promise.resolve()));
  if(generation!==epoch||uid!==window.MASTER_AUTH?.user?.()?.id)return;
  failures=results.flatMap((r,i)=>r.status==='rejected'?[routes[i]]:[]);

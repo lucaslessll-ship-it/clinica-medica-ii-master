@@ -106,6 +106,29 @@ test('banco privado continua sem mudança e novas variantes têm identificação
  await answered.CIR.loadBank();
  assert.ok(answered.CIR.pool().some(q=>q.id==='b:l120-003'));
 });
+test('banco privado ignora uma resposta tardia após troca de conta',async()=>{
+ const x=setup();
+ let owner='first-user',finishFirst,requests=0;
+ const row=id=>({id,topic:'cirproc',source:'Acervo',stem:id,options:['A','B','C','D'],answer:1});
+ x.win.MASTER_AUTH.user=()=>({id:owner});
+ x.win.MASTER_AUTH.client=()=>{
+  const account=owner;
+  return {from:()=>({select:()=>({order:()=>({range:()=>{
+   requests++;
+   return account==='first-user'
+    ?new Promise(resolve=>{finishFirst=()=>resolve({data:[row('first')],error:null});})
+    :Promise.resolve({data:[row('second')],error:null});
+  }})})})};
+ };
+ const obsolete=x.CIR.loadBank();
+ assert.equal(x.CIR.loadBank(),obsolete);
+ owner='second-user';
+ await x.CIR.loadBank();
+ finishFirst();
+ await obsolete;
+ assert.equal(requests,2);
+ assert.deepEqual(Array.from(x.CIR.pool().filter(q=>q.bank),q=>q.id),['b:second']);
+});
 test('as dependências e o versionamento são carregados antes de Cirurgia',()=>{
  const html=read('index.html');
  assert.ok(html.indexOf('cir-quality-v2.js')>=0);

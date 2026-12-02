@@ -7,7 +7,9 @@ const clone=v=>JSON.parse(JSON.stringify(v));
 const when=v=>Number(new Date(v||0))||0;
 const now=()=>new Date().toISOString();
 const byDate=(a,b)=>when(b.updatedAt||b.startedAt)-when(a.updatedAt||a.startedAt);
-const equals=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const isRecord=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const canonical=v=>JSON.stringify(v,(_,value)=>isRecord(value)?Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]])):value);
+const equals=(a,b)=>canonical(a)===canonical(b);
 function ensure(state,bank){
  state.questionSessions=Array.isArray(state.questionSessions)?state.questionSessions:[];
  if(!state.questionLegacyImported){
@@ -93,7 +95,8 @@ function clear(state,bank){
   const log=HIG.qlog();Object.keys(log).filter(k=>k.startsWith(bank+':')).forEach(k=>delete log[k]);HIG.qlogSave?.();
  }
 }
-function datedResult(r){return when(r?.at||r?.date||r?.updatedAt);}
+function datedResult(r){return when(r?.at||r?.date||r?.updatedAt||r?.answeredAt);}
+const datedMapKeys=new Set(['results','cards','review']);
 function mapMerge(key,b,l,r){
  const result={...r,...l};
  const all=new Set([...Object.keys(b||{}),...Object.keys(l||{}),...Object.keys(r||{})]);
@@ -101,38 +104,87 @@ function mapMerge(key,b,l,r){
   const v1=l?.[k],v2=r?.[k],old=b?.[k];
   if(equals(v1,old)&&!equals(v2,old)){if(v2===undefined)delete result[k];else result[k]=v2;}
   else if(!equals(v1,old)&&equals(v2,old)){if(v1===undefined)delete result[k];else result[k]=v1;}
-  else if(key==='results'&&v1&&v2)result[k]=datedResult(v2)>datedResult(v1)?v2:v1;
+  else if(datedMapKeys.has(key)&&v1&&v2&&datedResult(v2)>datedResult(v1))result[k]=v2;
   else if(v1===undefined&&v2!==undefined)result[k]=v2;
   else if(v2===undefined&&v1!==undefined)result[k]=v1;
  }
  return result;
 }
+const finalizedExam=session=>session.kind==='exam'&&session.run?.done===true;
 function mergeSessions(base,local,remote){
+ const previous=new Map((base||[]).map(s=>[s.id,s.run]));
  const out=new Map();
  for(const s of [...(remote||[]),...(local||[])]){
   if(!s?.id)continue;
   const prev=out.get(s.id);
   if(!prev){out.set(s.id,clone(s));continue;}
-  const newer=when(s.updatedAt)>=when(prev.updatedAt)?s:prev;
+  const newer=finalizedExam(s)!==finalizedExam(prev)?(finalizedExam(s)?s:prev):when(s.updatedAt)>=when(prev.updatedAt)?s:prev;
   const older=newer===s?prev:s;
   const combined=clone(newer);
   combined.run=clone(newer.run||{});
   if(newer.kind==='practice'){
-   combined.run.done={...(older.run?.done||{}),...(newer.run?.done||{})};
-  }else if(newer.kind==='exam'){
-   for(const field of ['ans','answers'])if(older.run?.[field]||newer.run?.[field])combined.run[field]={...(older.run?.[field]||{}),...(newer.run?.[field]||{})};
+   combined.run.done=mapMerge('results',previous.get(s.id)?.done,newer.run?.done,older.run?.done);
+  }else if(newer.kind==='exam'&&!finalizedExam(newer)){
+   for(const field of ['ans','answers','flags'])if(older.run?.[field]||newer.run?.[field])combined.run[field]=mapMerge(field,previous.get(s.id)?.[field],newer.run?.[field],older.run?.[field]);
   }
   out.set(s.id,combined);
  }
  return [...out.values()].sort((a,b)=>when(a.startedAt)-when(b.startedAt));
+}
+function mergeMastery(base,local,remote){
+ const out=mapMerge('themes',base,local,remote);
+ for(const id of Object.keys(out)){
+  const b=base?.[id],l=local?.[id],r=remote?.[id];
+  if(!isRecord(l)||!isRecord(r)||equals(l,b)||equals(r,b))continue;
+  out[id]=mapMerge('stages',b,l,r);
+  for(const field of ['cards','review'])if(l[field]&&r[field])out[id][field]=mapMerge(field,b?.[field],l[field],r[field]);
+  if(l.flashRun&&r.flashRun&&!equals(l.flashRun,b?.flashRun)&&!equals(r.flashRun,b?.flashRun)&&datedResult(r.flashRun)>datedResult(l.flashRun))out[id].flashRun=r.flashRun;
+ }
+ return out;
+}
+function mergeExamRecords(local,remote,identify){
+ const records=new Map();
+ const date=entry=>when(entry?.at||entry?.finishedAt||entry?.startedAt);
+ for(const exam of [...(remote||[]),...(local||[])]){
+  const id=identify(exam),prev=records.get(id);
+  if(!prev||date(exam)>=date(prev))records.set(id,exam);
+ }
+ return [...records.values()].sort((a,b)=>when(b.at||b.startedAt)-when(a.at||a.startedAt));
+}
+function mergeStudy(base,local,remote){
+ const out=mapMerge('study',base,local,remote);
+ for(const course of ['uep1','uep2']){
+  const b=base?.[course],l=local[course],r=remote[course];
+  if(!isRecord(l)||!isRecord(r))continue;
+  out[course]=mapMerge(course,b,l,r);
+  for(const field of ['done','quiz','seen'])if(l[field]&&r[field])out[course][field]=mapMerge(field,b?.[field],l[field],r[field]);
+ }
+ if(local.ueMastery&&remote.ueMastery)out.ueMastery=mergeMastery(base?.ueMastery,local.ueMastery,remote.ueMastery);
+ if(local.ueQuestions&&remote.ueQuestions){
+  const l=local.ueQuestions,r=remote.ueQuestions,m=mergeProgressState(base?.ueQuestions,l,r);
+  const reset=when(m.questionResetAt);
+  m.exams=mergeExamRecords(l.exams,r.exams,exam=>exam.id||canonical(exam)).filter(exam=>!reset||when(exam.at)>=reset);
+  out.ueQuestions=m;
+ }
+ if(local.ueExam&&remote.ueExam){
+  const b=base?.ueExam,l=local.ueExam,r=remote.ueExam;
+  const exam=mapMerge('ueExam',b,l,r),a=l.active,z=r.active;
+  exam.history=mergeExamRecords(l.history,r.history,entry=>entry.startedAt||canonical(entry));
+  if(a&&z&&a.startedAt===z.startedAt&&equals(a.items,z.items)){
+   if(a.submitted||z.submitted)exam.active=a.submitted&&(!z.submitted||when(a.finishedAt)>=when(z.finishedAt))?a:z;
+   else exam.active={...exam.active,answers:mapMerge('answers',b?.active?.answers,a.answers,z.answers)};
+  }
+  out.ueExam=exam;
+ }
+ return out;
 }
 function mergeProgressState(base,local,remote){
  const b=base||{},l=local||{},r=remote||{},result={...r,...l};
  for(const key of new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])){
   if(['results','questionSessions','questionResetAt','activeQuestionPracticeId','activeQuestionExamId','questionLegacyImported'].includes(key))continue;
   if(equals(l[key],b[key])&&!equals(r[key],b[key]))result[key]=r[key];
-  else if(l[key]&&r[key]&&typeof l[key]==='object'&&!Array.isArray(l[key])&&typeof r[key]==='object'&&!Array.isArray(r[key]))
-   result[key]=mapMerge(key,b[key],l[key],r[key]);
+  else if(isRecord(l[key])&&isRecord(r[key]))
+   result[key]=key==='study'?mergeStudy(b[key],l[key],r[key]):mapMerge(key,b[key],l[key],r[key]);
  }
  const reset=Math.max(when(l.questionResetAt),when(r.questionResetAt));
  result.questionResetAt=reset?new Date(reset).toISOString():undefined;
@@ -142,7 +194,13 @@ function mergeProgressState(base,local,remote){
   result.questionSessions=result.questionSessions.filter(s=>when(s.startedAt)>=reset);
   for(const [id,v] of Object.entries(result.results))if(datedResult(v)<reset)delete result.results[id];
  }
- const latest=(key)=>{const idL=l[key],idR=r[key];const sL=result.questionSessions.find(s=>s.id===idL),sR=result.questionSessions.find(s=>s.id===idR);return (when(sR?.updatedAt)>when(sL?.updatedAt)?idR:idL)||null;};
+ const latest=key=>{
+  const left=l[key],right=r[key],previous=b[key];
+  const sL=result.questionSessions.find(s=>s.id===left),sR=result.questionSessions.find(s=>s.id===right);
+  if(left===previous&&right!==previous)return sR?.id||null;
+  if(right===previous&&left!==previous)return sL?.id||null;
+  return (when(sR?.updatedAt)>when(sL?.updatedAt)?sR:sL||sR)?.id||null;
+ };
  result.activeQuestionPracticeId=latest('activeQuestionPracticeId');
  result.activeQuestionExamId=latest('activeQuestionExamId');
  result.questionLegacyImported=!!(l.questionLegacyImported||r.questionLegacyImported);

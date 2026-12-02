@@ -148,6 +148,7 @@ body :is(.chapter-nav,.lesson-tabs,.clinical-tabs,.lab-ferro-nav,.lesson-toolbar
 body :is(.chapter-pill,.plain-pill,.clinical-tab,.lab-ferro-nav .btn){border-radius:8px;border-color:var(--line);font-size:12px}
 body :is(.chapter-pill.current,.clinical-tab[aria-selected=true]){background:var(--green2);color:var(--white);border-color:var(--green2)}
 body :is(.flow-node,.flow-diagram .flow-node,.deep-flow-node){background:var(--soft);border-color:var(--line);color:var(--ink);border-radius:9px;box-shadow:none}
+body :is(.flow-node,.deep-flow-node) b{color:var(--green2)}
 body :is(.pocus-home,.lab-academy,.micro-lab,.lab-renal,.lab-ferro){color:var(--ink)}
 body :is(.pocus-title,.la-hero h1,.pocus-module h1,.lab-ferro h1,.lab-renal h1){font-family:var(--font-display)!important;font-size:clamp(27px,3vw,39px);font-weight:550}
 body :is(.pocus-card,.la-module,.la-track){padding:22px;border-radius:12px;box-shadow:none}
@@ -300,5 +301,10 @@ body .dica-alvo{animation:none;outline-color:var(--ed-copper)}
 .ed-osce-secondary-actions>button{background:none;color:var(--text-muted,var(--muted,#57665b));border:0;font:inherit;font-size:.73rem;line-height:1.4;padding:3px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ed-osce-secondary-actions>button:hover{color:var(--green,#17493c)}
 .ed-osce-announcement button:focus-visible{outline:2px solid #348363;outline-offset:3px}
+body[data-theme="dark"] .ed-osce-announcement{
+ --card:var(--white);
+ --border:var(--line);
+}
+body[data-theme="dark"] .ed-osce-new{color:var(--green2);background:var(--mint);border-color:var(--line)}
 @media(max-width:830px){.ed-osce-announcement{align-items:flex-start;flex-direction:column;gap:13px}.ed-osce-announcement-actions{flex:0 1 auto;align-self:stretch;align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:10px}.ed-osce-announcement .ed-osce-launch{min-width:180px}.ed-osce-secondary-actions{align-self:center;justify-content:flex-start}}
 @media(max-width:470px){.ed-osce-announcement{padding:15px}.ed-osce-announcement-actions{flex-direction:column;align-items:stretch;width:100%}.ed-osce-announcement .ed-osce-launch{width:100%}.ed-osce-secondary-actions{justify-content:space-between}.ed-osce-announcement h2{font-size:1.25rem}}

@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
+const {assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
@@ -73,7 +74,5 @@ test('caderno reabre estação e pergunta associadas; ativos são atualizados no
  assert.match(note,/questao:pagina\?\.questao\|\|null/);
  assert.match(library,/window\.OSCEPilot\.previewQuestion\(meta\.indice,questao\)/);
  assert.match(library,/window\.OSCEPilot\?\.preview\?\.\(meta\.indice\)/);
- for(const src of ['osce-pilot.js?v=20261122-cross-notes1','notas.js?v=20261122-cross-notes1',
-  'caderno-unificado.js?v=20261122-cross-notes1','notas.css?v=20261122-cross-notes1'])
-  assert.ok(index.includes(src),'stale cache: '+src);
+ for(const file of ['osce-pilot.js','notas.js','caderno-unificado.js','notas.css'])assetPosition(index,file);
 });

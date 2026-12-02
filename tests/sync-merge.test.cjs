@@ -19,3 +19,12 @@ test('tema fica no aparelho',()=>{
   const m=mesclarPrefs(base(),l,r);assert.strictEqual(m.theme,'dark');assert.strictEqual(m.marcas.a[0].cor,'rosa');
 });
 test('mudança só de um lado vence',()=>{assert.deepStrictEqual(merge3({a:1},{a:1},{a:2}),{a:2});});
+test('retoma a rota, aula e seção do acesso mais recente como uma unidade',()=>{
+  const previous={route:'emergency-lesson',id:'sca',chapter:'masterclass',at:'2026-11-01T10:00:00Z'};
+  const local={lastLesson:{...previous,chapter:'atlas',at:'2026-11-01T11:00:00Z'},lastChapter:3};
+  const remote={lastLesson:{route:'emergency-arritmias',id:'arritmias',chapter:'masterclass',at:'2026-11-01T12:00:00Z'},lastChapter:10};
+  const merged=mesclarPrefs({lastLesson:previous},local,remote);
+  assert.deepStrictEqual(merged.lastLesson,remote.lastLesson);
+  assert.strictEqual(merged.lastChapter,3);
+  assert.deepStrictEqual(remote.lastLesson,{route:'emergency-arritmias',id:'arritmias',chapter:'masterclass',at:'2026-11-01T12:00:00Z'});
+});

@@ -42,19 +42,41 @@ async function load(){
    try{await library('https://cdn.jsdelivr.net/npm/minisearch@7.2.0/dist/umd/index.js');}catch{await library(new URL('assets/vendor/minisearch-7.2.0.js',script.src));}
   }
   const result=await fetch(asset,{credentials:'omit'});if(!result.ok)throw new Error('index');documents=await result.json();byId=new Map(documents.map(d=>[d.id,d]));
-  index=new MiniSearch({fields:['title','text'],storeFields:['title','text','lesson'],processTerm:t=>{const n=normalize(t);return stops.has(n)?null:n;},searchOptions:{boost:{title:3},fuzzy:0.2,prefix:true}});index.addAll(documents);
+  index=new MiniSearch({fields:['title','text'],storeFields:['title','text','lesson'],processTerm:t=>{const n=normalize(t);return stops.has(n)?null:n;},searchOptions:{boost:{title:3},fuzzy:0.2,prefix:true}});
+  // A busca livre apresenta os cadernos Mastery; a edição original fica disponível quando aberta.
+  index.addAll(documents.filter(d=>d.kind!=='emergency-legacy'));
  })().catch(e=>{loader=null;throw e;});return loader;
 }
 function search(question){return index.search(question).slice(0,5).map(r=>byId.get(r.id));}
 function current(){
- const main=document.getElementById('main-content'),route=location.hash.split('/')[0],heading=main?.querySelector('.pocus-title')?.textContent||main?.querySelector('h1')?.textContent||'';
- if(typeof ui!=='undefined'&&ui.route==='topic')return documents.find(d=>d.kind==='p2'&&d.topic===ui.topic&&d.chapter===ui.chapter)?.lesson;
- const pill=main?.querySelector('.chapter-pill.current')?.textContent.replace(/^[✓\s\d.]+/,'').trim();
- if(pill)return documents.find(d=>d.route===route&&d.title.endsWith(' · '+pill))?.lesson;
+ const main=document.getElementById('main-content'),hash=location.hash.split('?')[0],route=hash.split('/')[0];
+ const emergency=main?.querySelector('.ue-master[data-lesson-key]')?.dataset.lessonKey;
+ if(emergency)return documents.find(d=>d.kind==='emergency'&&d.lesson===emergency)?.lesson;
+ const station=main?.querySelector('[data-osce-view="preview"][data-note-station], [data-osce-view="done"][data-note-station]')?.dataset.noteStation;
+ if(station)return documents.find(d=>d.kind==='osce'&&d.station===Number(station))?.lesson;
+ if(['#labmaster','#labrenal','#labferro','#micro','#topic','#p1topic','#cirtopic','#emergency-legacy'].includes(route))return documents.find(d=>d.route===hash)?.lesson;
+ const heading=main?.querySelector('.pocus-title')?.textContent||main?.querySelector('h1')?.textContent||'';
  return documents.find(d=>d.route===route&&d.title===heading)?.lesson;
 }
-async function openSource(d){await window.RouteAssets?.ensure(d.course);close();if(d.kind==='p1'){P1.openTopic(d.topic);P1.chapter(d.chapter);}else if(d.kind==='cir')CIR.openTopic(d.topic,d.chapter);else if(d.kind==='p2'){openTopic(d.topic);ui.chapter=d.chapter;render();}else{navigate(d.course);const courses={pocus:window.PocusCourse,ecg:window.ECGCourse,hemo:window.HemoCourse,atb:window.AtbCourse,rad:window.RadCourse};courses[d.course]?.open(d.module);}window.scrollTo({top:0,behavior:'instant'});document.querySelector('#main-content h1')?.focus({preventScroll:true});}
-const errors={daily_limit:'Limite diário atingido, volta amanhã.',provider_busy:'O provedor atingiu o limite temporário. Tente mais tarde.',not_configured:'A IA ainda precisa da chave do provedor no Supabase. Você pode consultar as aulas encontradas abaixo.',bad_key:'A chave do provedor precisa ser revisada no Supabase.',auth:'Sua sessão expirou. Entre novamente.',usage:'Não foi possível conferir o limite diário. Tente novamente.',empty:'Reabra o assistente para atualizar o índice das aulas.',upstream:'O provedor não respondeu. Tente novamente.',unavailable:'A IA está indisponível no momento. Tente novamente.'};
+async function openSource(d){
+ const route=d.route.slice(1).split('/')[0];
+ try{await window.RouteAssets?.ensure(route);}catch{state('Não foi possível abrir a aula. Tente novamente.');return;}
+ close();
+ if(['p1','p2','cir','emergency','emergency-legacy'].includes(d.kind))navigate(route,d.topic,d.chapter);
+ else if(d.kind==='osce')navigate('osce',d.station);
+ else if(d.kind==='labmaster')window.LabAcademy.go('aula/'+d.topic);
+ else if(d.kind==='lab'){
+  const courses={labrenal:window.LabRenal,labferro:window.LabFerro,micro:window.MicroLab};
+  courses[d.course].go('aula/'+d.module);
+ }else{
+  navigate(d.course);
+  const courses={pocus:window.PocusCourse,ecg:window.ECGCourse,hemo:window.HemoCourse,atb:window.AtbCourse,rad:window.RadCourse};
+  courses[d.course]?.open(d.module);
+ }
+ window.scrollTo({top:0,behavior:'instant'});
+ document.querySelector('#main-content h1')?.focus({preventScroll:true});
+}
+const errors={daily_limit:'Limite diário atingido, volta amanhã.',provider_busy:'O provedor atingiu o limite temporário. Tente mais tarde.',not_configured:'A IA ainda precisa da chave do provedor no Supabase. Você pode consultar as aulas encontradas abaixo.',bad_key:'A chave do provedor precisa ser revisada no Supabase.',auth:'Sua sessão expirou. Entre novamente.',usage:'Não foi possível conferir o limite diário. Tente novamente.',empty:'As fontes abaixo estão disponíveis. O serviço do assistente ainda não conseguiu consultar esses trechos.',upstream:'O provedor não respondeu. Tente novamente.',unavailable:'A IA está indisponível no momento. Tente novamente.'};
 async function ask(mode='ask'){
  if(controller||!unlocked())return;
  let question=input.value.trim(),submitted=false,timedOut=false,requestTimer;const mine=++generation,uid=auth().user().id,activeController=new AbortController();controller=activeController;state('Buscando nas aulas',true);
@@ -63,13 +85,15 @@ async function ask(mode='ask'){
   await load();if(mine!==generation||!unlocked()||auth().user().id!==uid)return;
   let blocks;
   if(mode!=='ask'){
-   const lesson=current();if(!lesson){state('Abra uma aula para usar este atalho.');return;}blocks=documents.filter(d=>d.lesson===lesson).slice(0,5);
+   const lesson=current();if(!lesson){state('Abra uma aula ou a revisão de uma estação para usar este atalho.');return;}blocks=documents.filter(d=>d.lesson===lesson).slice(0,5);
    const label=blocks[0].title;question=mode==='resumo'?`Resuma a aula ${label}, somente com os trechos disponíveis.`:mode==='questoes'?`Crie 3 questões de revisão com gabarito comentado sobre ${label}.`:`Destaque pontos de revisão e confusões importantes de ${label}. Não invente frequência em provas.`;
    question=question.slice(0,500);
   }else{
-   if(question.length<3){state('Escreva uma pergunta com pelo menos 3 caracteres.');return;}const lesson=current();
-   const refersToLesson=/\b(ess[ae]|est[ae]|iss[oa]|conte[uú]do|memorizar|mnem[oô]nico)\b/i.test(question);
-   blocks=lesson&&refersToLesson?documents.filter(d=>d.lesson===lesson).slice(0,5):search(question);
+   if(question.length<3){state('Escreva uma pergunta com pelo menos 3 caracteres.');return;}
+   const refersToLesson=/\b(?:ess[ae]|est[ae])\s+(?:aula|tema|conteudo|assunto|estacao)\b|\b(?:isso|isto|disso|disto|nisso|nisto|aula atual|conteudo atual)\b/.test(normalize(question));
+   const lesson=refersToLesson?current():null;
+   if(refersToLesson&&!lesson){state('Abra uma aula ou escreva o nome do tema para pesquisar.');return;}
+   blocks=lesson?documents.filter(d=>d.lesson===lesson).slice(0,5):search(question);
   }
   submitted=true;input.blur();dialog.querySelector('.ai-tutor-help').open=false;dialog.querySelector('.ai-tutor-tools').open=false;dialog.querySelector('[data-ai-help-toggle]').setAttribute('aria-expanded','false');message('Você',question);input.value='';
   if(!blocks.length){message('Assistente','Isso não está no conteúdo do site encontrado pela busca. Tente mencionar o tema ou o nome da aula.\n\nDica de estudo: comece identificando a síndrome principal.');state('Nenhuma chamada à IA foi feita.');return;}

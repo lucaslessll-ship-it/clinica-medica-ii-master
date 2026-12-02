@@ -40,7 +40,7 @@ window.Posology=(()=>{
     const button=document.createElement('button');button.type='button';button.className='posology-term';
     button.dataset.posologyId=hit.id;button.textContent=hit.text;
     button.title='Farmacologia, riscos e posologia de '+config.entries[hit.id].name;
-    button.setAttribute('aria-label',config.entries[hit.id].name+': consultar farmacologia e posologia');
+    button.setAttribute('aria-label',hit.text+': consultar farmacologia e posologia');
     fragment.appendChild(button);used.add(hit.id);offset=hit.end;added++;
    }
    if(!added)continue;

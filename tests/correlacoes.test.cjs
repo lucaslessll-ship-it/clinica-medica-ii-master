@@ -12,12 +12,12 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 function mock(){
- const user={id:'correl-test',email:'correl@example.test',user_metadata:{full_name:'Correlações'}};
+ const user={id:'correl-test',email:'correl@example.test',user_metadata:{full_name:'Correlações',master_welcome_tour_v1:true}};
  localStorage.setItem('master_auth_local_owner',user.id);
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},from(){const query={select(){return query},order(){return query},contains(){return query},eq(){return query},maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),upsert:async()=>({error:null}),then(resolve){resolve({data:[],error:null});}};return query;}})};
 }
 async function open(width=390){
- const context=await browser.newContext({viewport:{width,height:900},timezoneId:'America/Sao_Paulo'});
+ const context=await browser.newContext({viewport:{width,height:900},timezoneId:'America/Sao_Paulo',reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',route=>route.fulfill({contentType:'text/javascript',body:`(${mock.toString()})()`}));
  await page.goto(base+'/MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa/index.html');
@@ -80,12 +80,12 @@ test('curso dono não linka o próprio termo',async()=>{
 test('bloco de conexões aparece e o interruptor limpa o texto',async()=>{
  const t=await open(),p=t.page;
  await p.evaluate(()=>{CIR.openTopic('cirrad',2);});
- await p.waitForFunction(()=>document.querySelector('.correl-guide'),null,{timeout:8000});
+ await p.waitForFunction(()=>document.querySelector('.correl-guide')&&document.querySelector('.correl-term'),null,{timeout:8000});
  assert.ok(await p.locator('.correl-guide-list > li').count()>=1);
- await p.locator('[data-correl-toggle]').click();
- await p.waitForFunction(()=>document.querySelectorAll('.correl-term').length===0,null,{timeout:8000});
+ await p.locator('[data-correl-toggle][aria-pressed=true]').click();
+ await p.waitForFunction(()=>!Correlacoes.enabled()&&document.querySelectorAll('.correl-term').length===0,null,{timeout:8000});
  assert.ok(await p.locator('.correl-guide').count()>0,'bloco permanece como ponto de religar');
- await p.locator('[data-correl-toggle]').click();
- await p.waitForFunction(()=>document.querySelectorAll('.correl-term').length>0,null,{timeout:8000});
+ await p.locator('[data-correl-toggle][aria-pressed=false]').click();
+ await p.waitForFunction(()=>Correlacoes.enabled()&&document.querySelectorAll('.correl-term').length>0,null,{timeout:8000});
  await t.close();
 });

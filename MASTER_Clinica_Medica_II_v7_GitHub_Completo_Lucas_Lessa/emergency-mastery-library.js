@@ -7,7 +7,7 @@ const references={
  acidobase:['general',['MSD Manual · Distúrbios acidobásicos','https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/acid-base-regulation-and-disorders/acid-base-disorders']],
  eletrolitos:['ukka2026',['European Society of Endocrinology · Hiponatremia','https://pubmed.ncbi.nlm.nih.gov/24569125/']],
  glicemia:['dka2024'],intox:['ahaSpecial'],tireoide:[['ATA · Hipertireoidismo e tireotoxicose','https://pubmed.ncbi.nlm.nih.gov/27521067/'],['ATA · Hipotireoidismo','https://pmc.ncbi.nlm.nih.gov/articles/PMC4267409/']],
- catastrofes:[['HHS CHEMM · Triage adult START','https://chemm.hhs.gov/startadult.htm']],
+ catastrofes:[['HHS REMM · START adulto','https://remm.hhs.gov/startadult.htm']],
  paliativos:['whoPall',['NICE · Cuidado de adultos nos últimos dias de vida','https://www.nice.org.uk/guidance/ng31']],
  pcr:['aha','postAha'],sepse:['ssc'],choque:['general','ssc'],irpa:['atsResp'],vm:['ards'],
  avci:['ahaStroke'],trauma:['atls'],'trauma-especifico':['atls'],asma:['gina'],adrenal:['endocrine'],afogamento:['ahaSpecial','erc'],queimado:['aba','atls'],sensorio:['general','ahaStroke']
@@ -52,21 +52,29 @@ function assemble(module,track,assessment){
  const extras=Object.fromEntries(supporting.map((s,i)=>['acervo-'+(i+1),s.list||[]]));
  const matrix=module.sections.find(s=>s.table)?.table;
  const cases=[module.case,...(module.moreCases||[])];
- const questions=assessment.map(([topic,level,competency,stem,correct,...wrong],index)=>{
-  const position=(index+id.length)%5,choices=wrong.slice();
+ const revisions=new Set();
+ const entries=assessment.map(([revisionKey,topic,level,competency,stem,correct,...wrong])=>{
+  const parts=/^(\d{2,})-v([1-9]\d*)$/.exec(revisionKey);
+  if(!parts||revisions.has(revisionKey))throw new Error('Chave Mastery inválida ou repetida: '+id+' · '+revisionKey);
+  revisions.add(revisionKey);
+  const [,key,revision]=parts;
+  const position=(Number(key)-1+id.length)%5,choices=wrong.slice();
   choices.splice(position,0,correct);
-  return {id:'ue-mastery-'+id+'-'+String(index+1).padStart(2,'0')+'-v1',revision:'1',t:id,kind:'mastery',origin:'Clínica Master · autoral',level,chapter:topic,competency,q:stem,a:position,
-   o:choices.map(([answer])=>answer),rationales:choices.map(([,rationale])=>rationale),why:correct[1],memory:track.find(([slug])=>slug===topic)[3]};
- });
+  return {key,question:{id:'ue-mastery-'+id+'-'+revisionKey,revision,t:id,kind:'mastery',origin:'Clínica Master · autoral',level,chapter:topic,competency,q:stem,a:position,
+   o:choices.map(([answer])=>answer),rationales:choices.map(([,rationale])=>rationale),why:correct[1],memory:track.find(([slug])=>slug===topic)[3]}};
+ }).sort((a,b)=>Number(a.key)-Number(b.key)||Number(a.question.revision)-Number(b.question.revision));
+ const latest=new Map(entries.map(({key,question})=>[key,question]));
+ const questions=[...latest.values()];
+ const archivedQuestions=entries.filter(({key,question})=>latest.get(key)!==question).map(entry=>entry.question);
  // Correspondência estável com o conteúdo de origem e com as séries de revisão.
  const cards=[
   ...track.map(([key,,front,back])=>[key,front,back,key]),
   ...module.quiz.map((q,i)=>['fixacao-'+(i+1),q.q,q.o[q.a]+'\n'+q.why,main]),
   ...module.flow.map(([label,answer],i)=>['conduta-'+(i+1),'Qual ação o fluxograma associa a «'+label+'»?',answer,main]),
   ...cases.map((c,i)=>['caso-'+(i+1),c.stem+'\n'+c.ask,c.answer.join(' '),main]),
-  ...questions.map(q=>['aplicacao-'+q.id.split('-').at(-2),q.q,q.o[q.a]+'\n'+q.why,q.chapter])
+  ...entries.filter(({question})=>question.revision==='1').map(({key,question:q})=>['aplicacao-'+key,q.q,q.o[q.a]+'\n'+q.why,q.chapter])
  ].slice(0,20).map(([key,front,back,chapter])=>({id:id+'-'+key+'-v1',front,back,chapter}));
- return {schemaVersion:1,edition:'2026.11-expansão',refs,chapters,extras,questions,cards,art:({sca:['assets/urgencia/mastery/territorios-ecg.svg','Mapa didático de derivações e territórios no ECG'],vm:['assets/urgencia/mastery/fluxo-autopeep.svg','Gráfico esquemático de fluxo expiratório e auto-PEEP']})[id],tableHeaders:matrix?.head||['Situação','Conduta'],
+ return {schemaVersion:1,edition:'2026.11-expansão',refs,chapters,extras,questions,archivedQuestions,cards,art:({sca:['assets/urgencia/mastery/territorios-ecg.svg','Mapa didático de derivações e territórios no ECG'],vm:['assets/urgencia/mastery/fluxo-autopeep.svg','Gráfico esquemático de fluxo expiratório e auto-PEEP']})[id],tableHeaders:matrix?.head||['Situação','Conduta'],
   table:matrix?.rows||module.flow,branches:module.flow.map(([label,action])=>[label,action,null]),
   essential:track.slice(0,6).map(([,label,,answer])=>[label,answer]),memory:module.memory.slice(0,3),
   cases:cases.map(c=>longCase(c,main)),drugs:pharmacology[id].map(drug=>[...drug,source])};

@@ -42,15 +42,19 @@ test('imagens de referência têm fonte verificável e não se declaram originai
  }
 });
 test('pré-estudo libera respostas de cada pergunta sem gerar nota ou tentativas',()=>{
- const {P,mem}=make();
+ const {P,mem,stations}=make();
  const initial=P.page();
  assert.match(initial,/Revisar respostas antes/);
  P.preview(7);
- const html=P.page();
- assert.match(html,/REVISÃO ANTES DO SIMULADO/);
- assert.match(html,/Resposta-modelo do Master/);
- assert.match(html,/tratamento específico/i);
- assert.doesNotMatch(html,/Registrar resultado e avançar/);
+ assert.match(P.page(),/ESTUDO GUIADO · SEM NOTA/);
+ const station=stations.find(item=>item.number===7);
+ for(const [step,id] of station.tiers.completa.ids.entries()){
+  P.previewStepSet(step);
+  const html=P.page();
+  assert.ok(html.includes('data-note-question="'+id+'"'));
+  assert.match(html,/Resposta-modelo do Master/);
+  assert.doesNotMatch(html,/Registrar resultado e avançar/);
+ }
  assert.ok(mem.get('master_osce_pilot_v1')===undefined,'pré-estudo não salva notas');
  P.previewTierSet('essencial');
  assert.match(P.page(),/Essencial/);
@@ -66,7 +70,7 @@ test('simulação preserva gabarito oculto até tentativa e registra reteste nor
  P.conf(1);P.reveal();
  html=P.page();
  assert.match(html,/Resposta-modelo Master/);
- assert.match(html,/Aprofundamento|Explicação da questão/);
+ assert.match(html,/Para lembrar nesta etapa/);
  P.finish();
  const progress=JSON.parse(mem.get('master_osce_pilot_v1'));
  const item=progress.items['20:diag'].attempts[0];
@@ -79,6 +83,10 @@ test('os temas novos vinculam aulas internas confirmadas e referências atuais',
  for(const [n,id] of Object.entries(expected)){
   const s=stations.find(x=>x.number===Number(n));assert.equal(s.lesson.id,id);
   assert.ok(s.deeper.length>=4,s.title);assert.ok(s.terms.length>=4,s.title);
-  P.preview(Number(n));assert.match(P.page(),/Aula completa/);assert.match(P.page(),/Referências/);
+  P.preview(Number(n));
+  const html=P.page();
+  assert.match(html,/Aula relacionada no Master/);
+  assert.ok(html.includes('OSCEPilot.openLesson('+n+')'));
+  assert.match(html,/Fontes e diretrizes para conferência/);
  }
 });

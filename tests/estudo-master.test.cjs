@@ -12,7 +12,7 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 function mock(){
- const user={id:'cir-test',email:'cir@example.test',user_metadata:{full_name:'Cirurgia'}};
+ const user={id:'cir-test',email:'cir@example.test',user_metadata:{full_name:'Cirurgia',master_welcome_tour_v1:true}};
  localStorage.setItem('master_dicas_v1',JSON.stringify({desligado:true,focoUsado:true}));localStorage.setItem('master_auth_local_owner',user.id);const canvas=document.createElement('canvas');canvas.width=600;canvas.height=400;const ctx=canvas.getContext('2d');ctx.fillStyle='#284c54';ctx.fillRect(0,0,600,400);const fixture=canvas.toDataURL('image/png').split(',')[1];
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user,access_token:'test-jwt'}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},from(table){let columns='',key='';const query={select(c){columns=c;return query},order(){return query},contains(_,keys){key=keys[0];return query},eq(){return query},maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),upsert:async()=>({error:null}),then(resolve){const data=table==='lesson_images'?(columns==='keys'?[{keys:Array.from({length:8},(_,i)=>'rad_m'+(i+2))}]:[{id:key,caption:'Imagem sintética para teste',credit:'Fixture',mime:'image/png',data:fixture,marks:[{t:'Achado',x:50,y:50,lx:10,ly:10}]}]):[];resolve({data,error:null});}};return query;}})};
 }
@@ -28,17 +28,19 @@ async function abrirAula(width=1280){
  await page.waitForTimeout(700);
  return {page,errors,close:async()=>{await context.close();assert.deepEqual(errors,[]);}};
 }
-test('Estudo Master reúne os 20 títulos da checklist com P1 e P2 bloqueadas',async()=>{
+test('Estudo Master reúne os 23 temas de Urgência com navegação para P1 e P2',async()=>{
  const t=await abrirAula(),p=t.page;assert.equal(await p.title(),'Estudo Master');
  await p.evaluate(()=>navigate('emergency'));
  assert.equal(await p.locator('.brand strong').innerText(),'Estudo Master');
- assert.equal(await p.locator('.emergency-topic:disabled').count(),20);
- assert.equal(await p.locator('.emergency-period').count(),2);
- assert.equal(await p.locator('.nav-child:disabled').count(),2);
- const content=await p.locator('.emergency-page').innerText();assert.match(content,/Emergência hipertensiva e EAP/);assert.match(content,/Afogamento/);
+ assert.equal(await p.locator('.ue-topic-list .ue-topic-link:enabled').count(),23);
+ assert.deepEqual(await p.locator('.ue-topic-list').evaluateAll(lists=>lists.map(list=>list.querySelectorAll('.ue-topic-link').length)),[10,13]);
+ const content=await p.locator('.emergency-page').innerText();assert.match(content,/Emergência hipertensiva e edema agudo pulmonar/);assert.match(content,/Afogamento/);
  assert.doesNotMatch(content,/Frolini|Mariana|Claudio|Claude|Saúde Mental|Psiquiatria/i);
- for(const route of ['emergency-p1','emergency-p2']){await p.evaluate(route=>navigate(route),route);assert.equal(await p.locator('.emergency-topic:enabled,.emergency-page .deep-lesson').count(),0);}
- await p.evaluate(()=>navigate('dashboard'));assert.equal(await p.locator('.emergency-preview').count(),1);
+ for(const [title,hash] of [['Afogamento','#emergency-lesson/afogamento'],['Arritmias cardíacas','#emergency-arritmias']]){
+  await p.locator('.ue-topic-link').filter({hasText:title}).click();assert.equal(new URL(p.url()).hash,hash);
+  await p.evaluate(()=>navigate('emergency'));
+ }
+ await p.evaluate(()=>navigate('dashboard'));assert.equal(await p.locator('[data-period="UE"][data-subject]').count(),23);
  assert.ok(await p.locator('.subject-symbol .study-icon-3d').count()>8);
  await t.close();
 });

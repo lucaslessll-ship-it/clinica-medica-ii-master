@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const {assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const files=['osce-pilot-data.js','osce-fa-data.js','osce-extra-07.js','osce-extra-24.js','osce-extra-04.js','osce-extra-20.js','osce-extra-46.js','osce-catalog-builder.js','osce-high-clinical.js','osce-high-heme-endo.js','osce-endo-medium-low.js','osce-reuma-medium-low.js','osce-hemo-medium-low.js','osce-other-medium-low.js','osce-curricular-additions.js','osce-pocus.js','osce-priority-index.js','osce-visual-notes.js','osce-pilot.js'];
@@ -88,6 +89,5 @@ test('classes e cache estão isolados no OSCE e respeitam acessibilidade mobile'
  assert.match(css,/\.osce-app-shell \.osce-keyword-alert/);
  assert.match(css,/@media\(max-width:430px\)/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
- assert.match(index,/osce-pilot\.js\?v=20261122-reading-guided-v1/);
- assert.match(index,/osce\.css\?v=20261122-reading-guided-v1/);
+ for(const file of ['osce-pilot.js','osce.css'])assetPosition(index,file);
 });

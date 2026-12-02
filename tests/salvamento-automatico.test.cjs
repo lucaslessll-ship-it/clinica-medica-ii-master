@@ -13,21 +13,42 @@ before(async()=>{
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 // Mock que conta as idas ao banco, para provar que a gravação é automática e econômica.
 function mock(){
- const user={id:'autosave',email:'autosave@example.test',user_metadata:{full_name:'Salvamento'}};
- window.__db={select:0,upsert:0,rows:{}};
+ const user={id:'autosave',email:'autosave@example.test',user_metadata:{full_name:'Salvamento',master_welcome_tour_v1:true}};
+ window.__db={select:0,upsert:0,rows:{},stamps:{},queries:[],writes:[],active:0,peak:0};
  localStorage.setItem('master_auth_local_owner',user.id);
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user,access_token:'test-jwt'}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},
-  from(table){const q={
-   select(){if(table==='master_progress')window.__db.select++;return q},
-   eq(){return table==='master_progress'?Promise.resolve({data:Object.entries(window.__db.rows).map(([storage_key,payload])=>({storage_key,payload})),error:null}):q},
+  from(){const db=window.__db;let columns,keys;const q={
+   select(value){columns=value;return q},
+   eq(name,value){if(name==='storage_key')keys=[value];return q},
+   in(name,value){if(name==='storage_key')keys=value;return q},
+   then(resolve,reject){
+    db.select++;db.queries.push({columns,keys});
+    const data=Object.entries(db.rows).filter(([key])=>!keys||keys.includes(key)).map(([storage_key,payload])=>{
+     const row={storage_key,payload,updated_at:db.stamps[storage_key]};
+     return Object.fromEntries(columns.split(',').map(field=>[field,row[field]]));
+    });
+    Promise.resolve(db.blockBeforeRead?.(columns)).then(()=>resolve({data,error:null}),reject);
+   },
    maybeSingle:async()=>({data:{policy_version:'2026-11-08'},error:null}),
    insert:async()=>({error:null}),
-   async upsert(row){window.__db.upsert++;window.__db.rows[row.storage_key]=row.payload;return {error:null}}};return q}})};
+   async upsert(row){
+    db.upsert++;db.writes.push(row.storage_key);db.active++;db.peak=Math.max(db.peak,db.active);
+    await db.blockBeforeWrite?.(row);
+    db.rows[row.storage_key]=row.payload;db.stamps[row.storage_key]=row.updated_at.replace('Z','+00:00');db.active--;
+    return {error:null};
+   }};return q}})};
 }
 const APP='MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa';
 async function open(){
  const context=await browser.newContext({viewport:{width:1280,height:900},timezoneId:'America/Sao_Paulo'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
+ await page.addInitScript(()=>{
+  const set=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+   if(window.__failNextStorageKey===key){window.__failNextStorageKey=null;throw new DOMException('Quota excedida','QuotaExceededError');}
+   return set.call(this,key,value);
+  };
+ });
  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',route=>route.fulfill({contentType:'text/javascript',body:`(${mock})()`}));
  await page.goto(`${base}/${APP}/index.html`);
  await page.waitForFunction(()=>document.getElementById('master-auth')?.hidden,null,{timeout:20000});
@@ -80,4 +101,143 @@ test('a sincronização não interrompe o estudo com mensagens',async()=>{
  assert.equal(avisos.filter(a=>/sincroniz|salvo|servidor|nuvem/i.test(a)).length,0,`avisos de sincronização visíveis: ${avisos.join(' | ')}`);
  assert.equal(await p.evaluate(()=>document.getElementById('master-sync-status').textContent.trim()),'');
  await t.close();
+});
+
+test('uma resposta registrada durante o envio é preservada com as alterações do outro dispositivo',async()=>{
+ const t=await open(),p=t.page;
+ const result=await p.evaluate(async()=>{
+  const key='master_p2_lucas_v1',db=window.__db,date='2026-11-18T10:30:00Z';
+  const local=JSON.parse(localStorage.getItem(key));
+  const remote=structuredClone(db.rows[key]);
+  const put=(state,id)=>{
+   const study=state.study||(state.study={});
+   const bank=study.ueQuestions||(study.ueQuestions={results:{},questionSessions:[],exams:[],questionLegacyImported:true});
+   bank.results[id]={correct:true,answer:0,at:date};
+  };
+  put(remote,'outro-dispositivo');put(local,'primeira-resposta');db.rows[key]=remote;
+  localStorage.setItem(key,JSON.stringify(local));
+  let release,start;
+  const started=new Promise(resolve=>{start=resolve;});
+  db.peak=0;
+  db.blockBeforeWrite=row=>{
+   if(row.storage_key!==key)return;
+   db.blockBeforeWrite=null;
+   return new Promise(resolve=>{release=resolve;start();});
+  };
+  const first=MASTER_AUTH.flush(key);
+  await started;
+  put(local,'resposta-durante-envio');localStorage.setItem(key,JSON.stringify(local));
+  const resetsDuringWrite=MASTER_AUTH.resetLocalProgress(key);
+  const second=MASTER_AUTH.flush(key);
+  release();await Promise.all([first,second]);
+  const resultIds=state=>Object.keys(state.study.ueQuestions.results).sort();
+  return {local:resultIds(JSON.parse(localStorage.getItem(key))),remote:resultIds(db.rows[key]),pending:JSON.parse(localStorage.getItem('master_auth_pending_autosave'))?.[key],peak:db.peak,resetsDuringWrite};
+ });
+ const ids=['outro-dispositivo','primeira-resposta','resposta-durante-envio'];
+ assert.deepEqual(result.local,ids);assert.deepEqual(result.remote,ids);
+ assert.equal(result.pending,undefined);assert.equal(result.peak,1);assert.equal(result.resetsDuringWrite,false);
+ await t.close();
+});
+
+test('verificação periódica baixa somente a linha cujo carimbo mudou',async()=>{
+ const t=await open(),p=t.page;
+ const result=await p.evaluate(async()=>{
+  const key='master_p2_lucas_v1',db=window.__db;
+  db.queries=[];await MASTER_AUTH.pull();
+  const unchanged=db.queries.splice(0);
+  db.rows[key]={...db.rows[key],completed:{neuro1:true}};
+  db.stamps[key]='2026-11-18T12:00:00+00:00';
+  db.rows.master_clinica_banca_v7={lesson:'outro módulo'};
+  db.stamps.master_clinica_banca_v7=db.stamps[key];
+  await MASTER_AUTH.pull();
+  const changed=db.queries.splice(0);
+  await MASTER_AUTH.pull();
+  return {unchanged,changed,repeated:db.queries,local:JSON.parse(localStorage.getItem(key)).completed.neuro1};
+ });
+ assert.deepEqual(result.unchanged.map(query=>query.columns),['storage_key,updated_at']);
+ assert.deepEqual(result.changed.map(query=>query.columns),['storage_key,updated_at','storage_key,payload,updated_at']);
+ assert.deepEqual(result.changed[1].keys,['master_p2_lucas_v1']);
+ assert.deepEqual(result.repeated.map(query=>query.columns),['storage_key,updated_at']);
+ assert.equal(result.local,true);
+ await t.close();
+});
+
+test('descartar alterações locais restaura apenas a chave indicada e sem envio ao servidor',async()=>{
+ const t=await open(),p=t.page;
+ const result=await p.evaluate(async()=>{
+  const key='master_p2_lucas_v1',otherKey='master_p2_hig_v2',db=window.__db;
+  const synced=structuredClone(db.rows[key]);
+  const user=MASTER_AUTH.user().id;
+  localStorage.setItem(key,JSON.stringify({...synced,completed:{neuro1:true}}));
+  localStorage.setItem(otherKey,JSON.stringify({notes:{item:'manter na fila'}}));
+  const writes=db.writes.length;
+  const reset=MASTER_AUTH.resetLocalProgress(key);
+  const restored=JSON.parse(localStorage.getItem(key));
+  const queued=JSON.parse(localStorage.getItem('master_auth_pending_'+user));
+  await MASTER_AUTH.flush(key);
+  return {reset,synced,restored,target:queued[key],other:JSON.parse(queued[otherKey]),writes:db.writes.slice(writes)};
+ });
+ assert.equal(result.reset,true);assert.deepEqual(result.restored,result.synced);
+ assert.equal(result.target,undefined);assert.deepEqual(result.other,{notes:{item:'manter na fila'}});
+ assert.deepEqual(result.writes,[]);
+ await t.close();
+});
+
+test('uma leitura atrasada não substitui uma gravação já confirmada',async()=>{
+ const t=await open(),p=t.page;
+ const result=await p.evaluate(async()=>{
+  const key='master_p2_lucas_v1',db=window.__db;
+  const local=JSON.parse(localStorage.getItem(key));
+  db.rows[key]={...db.rows[key],completed:{gastro:true}};
+  db.stamps[key]='2026-11-18T12:00:00+00:00';
+  let release,start;
+  const started=new Promise(resolve=>{start=resolve;});
+  db.blockBeforeRead=columns=>{
+   if(!columns.includes('payload'))return;
+   db.blockBeforeRead=null;
+   return new Promise(resolve=>{release=resolve;start();});
+  };
+  const pull=MASTER_AUTH.pull();
+  await started;
+  local.completed.neuro1=true;
+  localStorage.setItem(key,JSON.stringify(local));
+  await MASTER_AUTH.flush(key);
+  release();await pull;
+  return JSON.parse(localStorage.getItem(key)).completed;
+ });
+ assert.deepEqual(result,{gastro:true,neuro1:true});
+ await t.close();
+});
+
+test('importação restaura cópia e fila anteriores caso o armazenamento do navegador falhe',async()=>{
+ const t=await open(),p=t.page;
+ try{
+  const result=await p.evaluate(()=>{
+   const key='master_p2_lucas_v1',other='master_p1_lucas_v4',user=MASTER_AUTH.user().id;
+   const queue='master_auth_pending_'+user,third='master_p2_hig_v2';
+   localStorage.removeItem(other);
+   localStorage.setItem(queue,JSON.stringify({[third]:'{"bookmarks":{"item":true}}'}));
+   const snapshot=()=>[key,other,queue].map(k=>localStorage.getItem(k));
+   const entries=[[key,{completed:{neuro1:true}}],[other,{completed:{p1arr_0:true}}]];
+   const rejectedOwner=MASTER_AUTH.restoreProgress(entries,'outra-conta');
+   const rejectedKey=MASTER_AUTH.restoreProgress([['ownership',{invalid:true}]],user);
+   const before=snapshot(),writes=window.__db.upsert;
+   window.__failNextStorageKey=queue;
+   let error;
+   try{MASTER_AUTH.restoreProgress(entries,user);}catch(e){error=e.name;}
+   const after=snapshot();
+   const restored=MASTER_AUTH.restoreProgress(entries,user);
+   const [first,second,pending]=snapshot().map(JSON.parse);
+   return {before,after,error,rejectedOwner,rejectedKey,restored,first,second,pending,network:window.__db.upsert-writes};
+  });
+  assert.equal(result.error,'QuotaExceededError');
+  assert.equal(result.rejectedOwner,false);assert.equal(result.rejectedKey,false);
+  assert.deepEqual(result.after,result.before);assert.equal(result.network,0);
+  assert.equal(result.restored,true);
+  assert.deepEqual(result.first,{completed:{neuro1:true}});assert.deepEqual(result.second,{completed:{p1arr_0:true}});
+  assert.deepEqual(result.pending,{
+   master_p2_hig_v2:'{"bookmarks":{"item":true}}',
+   master_p2_lucas_v1:'{"completed":{"neuro1":true}}',master_p1_lucas_v4:'{"completed":{"p1arr_0":true}}'
+  });
+ }finally{await t.close();}
 });

@@ -1,13 +1,12 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
+const {assetsInOrder,assetPosition}=require('./helpers/app-assets.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 test('HTML importa o posicionamento contextual antes do OSCE, sem dependências remotas',()=>{
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- const a=html.indexOf('osce-context-ui.js?v=20261122-context-v1');
- const b=html.indexOf('osce-pilot.js?v=20261122-context-v1');
- assert.ok(a>=0&&b>a,'o script do popover deve preceder o motor');
- assert.match(html,/osce-context-ui\.css\?v=20261122-context-v1/);
+ assetsInOrder(html,['osce-context-ui.js','osce-pilot.js']);
+ assetPosition(html,'osce-context-ui.css');
  const js=fs.readFileSync(path.join(ROOT,'osce-context-ui.js'),'utf8');
  assert.doesNotMatch(js,/import\s|require\s*\(|https:\/\/cdn|eval\s*\(/);
 });
@@ -43,10 +42,10 @@ test('camada de ajuda tem contraste, fonte legível e navegação adaptável',()
 test('navegação segmentada identifica sessões, prioridades, POCUS e busca',()=>{
  const js=fs.readFileSync(path.join(ROOT,'osce-pilot.js'),'utf8');
  const css=fs.readFileSync(path.join(ROOT,'osce-context-ui.css'),'utf8');
- for(const section of ['Hoje','POCUS','Prioridades','Buscar','Revisão'])
+ for(const section of ['Hoje','POCCUS','ECG','Prioridades','Buscar','Revisão'])
   assert.ok(js.includes('>'+section+'</button>')||js.includes('>'+section+'</button></nav>'),section);
  assert.match(js,/function jumpSection\(which\)/);
- assert.match(js,/if\(which==='pocus'&&el\.tagName==='DETAILS'\)el\.open=true/);
+ assert.match(js,/if\(\(which==='pocus'\|\|which==='ecg'\)&&el\.tagName==='DETAILS'\)el\.open=true/);
  assert.match(js,/id="osce-today"/);
  assert.match(css,/\.osce-app-shell \.osce-quicknav/);
  assert.match(css,/overflow-x:auto/);

@@ -95,7 +95,7 @@ window.OSCEContext = (()=>{
   window.visualViewport?.addEventListener?.('resize',onViewport);
   position();
   if(!reducedMotion()&&panel.animate){
-   panel.animate([{opacity:0,transform:'translateY(6px) scale(.985)'},{opacity:1,transform:'translateY(0px) scale(1)'}],
+   panel.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0px)'}],
     {duration:190,easing:'cubic-bezier(.22,1,.36,1)'});
   }
   dismiss.focus({preventScroll:true});

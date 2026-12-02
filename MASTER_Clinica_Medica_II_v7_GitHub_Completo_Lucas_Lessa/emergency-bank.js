@@ -9,9 +9,64 @@ const SOURCES=()=>window.UE_BANK_SOURCES||{};
 const ORIGINALS=()=>window.UE_BANK_ORIGINALS||[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAX=120,ALPHABET='ABCDE',STAGES=['P1','P2'];
-const defaultFilter=()=>({types:['mastery','fixacao','modelo','prova'],levels:[null,1,2,3],themes:DATA().map(m=>m.id),stages:['P1','P2'],count:20,minutes:60,status:'all'});
-let filter=defaultFilter(),view='setup',current=null,scope='';
+const TYPES=['mastery','fixacao','modelo','prova'],LEVELS=[null,1,2,3],STATUSES=['all','new','wrong','correct','favorite'];
+const defaultFilter=()=>({types:[...TYPES],levels:[...LEVELS],themes:DATA().map(m=>m.id),stages:[...STAGES],count:20,minutes:60,status:'all'});
+let filter=defaultFilter(),view='setup',current=null,scope='',routeState=null;
 const kindForRoute=()=>ui.route==='emergency-simulado'?'exam':'practice';
+const isBankRoute=route=>route==='emergency-questions'||route==='emergency-simulado';
+const countValue=value=>Math.min(MAX,Math.max(1,Math.trunc(Number(value))||20));
+const minutesValue=value=>Math.min(300,Math.max(0,Math.trunc(Number(value))||0));
+const routeLists={stages:'periodo',themes:'temas',types:'origem',levels:'nivel'};
+const levelKey=value=>value===null?'na':String(value);
+function encodeFilter(route,criteria){
+ const defaults=defaultFilter(),params=new URLSearchParams();
+ for(const [key,param] of Object.entries(routeLists)){
+  const values=defaults[key].filter(value=>criteria[key].includes(value));
+  if(values.length!==defaults[key].length)params.set(param,values.map(levelKey).join(','));
+ }
+ if(criteria.status!==defaults.status)params.set('historico',criteria.status);
+ if(criteria.count!==defaults.count)params.set('quantidade',criteria.count);
+ if(route==='emergency-simulado'&&criteria.minutes!==defaults.minutes)params.set('minutos',criteria.minutes);
+ return params.toString();
+}
+function decodeFilter(query){
+ const next=defaultFilter(),params=new URLSearchParams(query);
+ for(const [key,param] of Object.entries(routeLists)){
+  if(!params.has(param))continue;
+  const raw=params.get(param),tokens=raw.split(',');
+  const values=next[key].filter(value=>tokens.includes(levelKey(value)));
+  if(values.length||raw===''&&key!=='stages')next[key]=values;
+ }
+ if(STATUSES.includes(params.get('historico')))next.status=params.get('historico');
+ if(params.has('quantidade'))next.count=countValue(params.get('quantidade'));
+ if(params.has('minutos')&&/^\d+$/.test(params.get('minutos')))next.minutes=minutesValue(params.get('minutos'));
+ return next;
+}
+function routeQuery(route){
+ if(!isBankRoute(route)){scope='';view='setup';current=null;routeState=null;return '';}
+ setup(route);
+ const query=encodeFilter(route,filter);
+ routeState={route,query};
+ return query?'?'+query:'';
+}
+function readRoute(route,query){
+ if(!isBankRoute(route)){routeQuery(route);return;}
+ if(routeState?.route===route&&routeState.query===query)return;
+ scope=route;
+ filter=decodeFilter(query);
+ view='setup';
+ current=null;
+ routeState={route,query};
+}
+function saveRoute(){
+ if(!isBankRoute(scope)||typeof location==='undefined'||location.hash.split('?')[0]!=='#'+scope)return;
+ const hash='#'+scope+routeQuery(scope);
+ if(location.hash!==hash)window.history.replaceState(window.history.state,'',hash);
+}
+function renderFocused(id=document.activeElement?.id){
+ render();
+ if(id)document.getElementById(id)?.focus({preventScroll:true});
+}
 const activeKey=kind=>kind==='exam'?'activeQuestionExamId':'activeQuestionPracticeId';
 const bank=()=>{
  const root=store.study||(store.study={version:1,reviews:{},steps:{}});
@@ -21,17 +76,29 @@ const bank=()=>{
 };
 const persist=()=>{try{stateSave();}catch(e){console.warn('Falha ao salvar Urgência',e);}};
 const title=id=>E()?.titleFor(id)||id;
-const pool=()=>[
- ...(window.EmergencyMastery?.questions()||[]).map(q=>({...q,stage:DATA().find(m=>m.id===q.t)?.stage})),
- ...DATA().flatMap(m=>m.quiz.map((q,i)=>({id:'ue-fix-'+m.id+'-'+i,t:m.id,stage:m.stage,kind:'fixacao',
-  level:q.editorialLevel??null,q:q.q,o:[...q.o],a:q.a,why:q.why,revision:'base-2026',origin:'Curso Clínica Master',extra:m.sections.find(x=>x.p?.length)?.p?.[0]||''}))),
- ...ADD().map(q=>{const m=DATA().find(x=>x.id===q.t),deep=m?.sections?.[4]||m?.sections?.[2]||m?.sections?.[0];return {...q,level:q.editorialLevel??null,stage:m?.stage,
-  extra:(q.kind==='prova'?'Adaptação de prova pública; consulte o PDF para o enunciado original. ':'')+
-   (deep?.h?deep.h+': ':'')+(Array.isArray(deep?.p)?deep.p.join(' '):'')};})
-];
+function pool(){
+ const modules=DATA(),byId=new Map(modules.map(m=>[m.id,m]));
+ return [
+  ...(window.EmergencyMastery?.questions()||[]).map(q=>({...q,stage:byId.get(q.t)?.stage})),
+  ...modules.flatMap(m=>m.quiz.map((q,i)=>({id:'ue-fix-'+m.id+'-'+i,t:m.id,stage:m.stage,kind:'fixacao',
+   level:q.editorialLevel??null,q:q.q,o:[...q.o],a:q.a,why:q.why,revision:'base-2026',origin:'Curso Clínica Master',extra:m.sections.find(x=>x.p?.length)?.p?.[0]||''}))),
+  ...ADD().map(q=>{const m=byId.get(q.t),deep=m?.sections?.[4]||m?.sections?.[2]||m?.sections?.[0];return {...q,level:q.editorialLevel??null,stage:m?.stage,
+   extra:(q.kind==='prova'?'Adaptação de prova pública; consulte o PDF para o enunciado original. ':'')+
+    (deep?.h?deep.h+': ':'')+(Array.isArray(deep?.p)?deep.p.join(' '):'')};})
+ ];
+}
 let catalog;
 const questions=()=>catalog||(catalog=pool());
-const get=id=>questions().find(q=>q.id===id);
+let catalogById;
+function get(id){
+ if(!catalogById){
+  const archived=window.EmergencyMastery?.archivedQuestions()||[];
+  catalogById=new Map([...questions(),...archived].map(q=>[q.id,q]));
+ }
+ return catalogById.get(id);
+}
+const totalQuestions=()=>questions().length;
+const questionCount=total=>total===1?'1 questão':total+' questões';
 const kindLabels={mastery:'Mastery · autoral',fixacao:'Fixação da aula',modelo:'Modelo residência',prova:'Provas reais · adaptadas'};
 const randomize=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
 const formatTime=ms=>{let v=Math.max(0,Math.floor(ms/1000));return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');};
@@ -49,33 +116,46 @@ const metrics=()=>{
  const b=bank(),qs=questions(),answered=qs.filter(q=>b.results[q.id]),correct=answered.filter(q=>b.results[q.id].correct);
  return {total:qs.length,answered:answered.length,correct:correct.length,sessions:b.questionSessions.length};
 };
-function selected(button,val,chosen){return '<button type="button" class="ue-choice '+(chosen?'active':'')+'" aria-pressed="'+chosen+'" onclick="'+esc(button)+'">'+esc(val)+'</button>';}
+function selected(id,button,val,chosen){return '<button type="button" id="'+id+'" class="ue-choice '+(chosen?'active':'')+'" aria-pressed="'+chosen+'" onclick="'+esc(button)+'">'+esc(val)+'</button>';}
+function refreshFilters(){
+ saveRoute();
+ renderFocused();
+}
 function setFilter(name,value){
- if(name==='count')filter.count=Math.min(MAX,Math.max(1,Math.trunc(Number(value))||20));
- else if(name==='minutes')filter.minutes=Math.min(300,Math.max(0,Math.trunc(Number(value))||0));
- else if(name==='status'&&['all','wrong','correct','new','favorite'].includes(value))filter.status=value;
- else return;
- render();
+ if(name==='count'||name==='minutes'){
+  filter[name]=name==='count'?countValue(value):minutesValue(value);
+  saveRoute();
+  return filter[name];
+ }
+ if(name==='status'&&STATUSES.includes(value)){
+  filter.status=value;
+  refreshFilters();
+ }
+}
+function quantity(input){
+ setFilter('count',input.value);
+ const total=document.getElementById('ue-bank-start-total');
+ if(total)total.textContent=questionCount(Math.min(filter.count,filtered().length));
 }
 function selectStage(value){
  if(!['P1','P2','all'].includes(value))return;
- filter.stages=value==='all'?[...STAGES]:[value];render();
+ filter.stages=value==='all'?[...STAGES]:[value];refreshFilters();
 }
-function allThemes(){filter.themes=DATA().map(x=>x.id);render();}
-function noThemes(){filter.themes=[];render();}
+function allThemes(){filter.themes=DATA().map(x=>x.id);refreshFilters();}
+function noThemes(){filter.themes=[];refreshFilters();}
 function toggleTheme(id){
  if(!DATA().some(x=>x.id===id))return;
  filter.themes=filter.themes.includes(id)?filter.themes.filter(x=>x!==id):[...filter.themes,id];
- render();
+ refreshFilters();
 }
 function toggleValue(key,v){
  if(!['types','levels','stages'].includes(key))return;
  const a=filter[key],value=key==='levels'&&v!==null?Number(v):v;
  filter[key]=a.includes(value)?a.filter(x=>x!==value):[...a,value];
- render();
+ refreshFilters();
 }
-function setMode(v){view=v;render();}
-function favorite(id){if(!get(id))return;const b=bank();const map=b.favorites||(b.favorites={});map[id]=!map[id];persist();render();}
+function setMode(v){view=v;render();if(v==='setup')goGenerator();}
+function favorite(id){if(!get(id))return;const b=bank();const map=b.favorites||(b.favorites={});map[id]=!map[id];persist();renderFocused();}
 function active(){
  if(!current)return null;
  return QuestionHistory.restore(bank(),current.kind,current.id);
@@ -139,7 +219,7 @@ function retest(id){
 function flag(){
  const r=active();if(!r||r.kind!=='exam'||r.done)return;
  const flags=r.flags||(r.flags={}),id=r.ids[r.step];flags[id]=!flags[id];
- QuestionHistory.touch(bank(),r.kind,r);persist();render();
+ QuestionHistory.touch(bank(),r.kind,r);persist();renderFocused();
 }
 function jump(i){
  const r=active();if(!r||!r.ids?.length)return;
@@ -165,7 +245,7 @@ function answer(choice){
   if(timerActive(r)&&remain(r)<=0){finish(false,true);return;}
   r.ans[id]=choice;
  }
- QuestionHistory.touch(bank(),r.kind,r);persist();render();
+ QuestionHistory.touch(bank(),r.kind,r);persist();renderFocused(r.kind==='practice'?'ue-bank-feedback':undefined);
 }
 function finish(confirmUnanswered=true,expired=false){
  const r=active();if(!r||r.done===true)return;
@@ -186,7 +266,7 @@ function finish(confirmUnanswered=true,expired=false){
  }
  bank().exams.push({at:new Date().toISOString(),score:r.score,total:r.ids.length,id:r.sessionId,minutes:r.minutes,expired});
  QuestionHistory.touch(bank(),'exam',r,true);
- persist();render();
+ persist();renderFocused('ue-bank-feedback');
 }
 function resume(id){
  const b=bank(),session=b.questionSessions.find(x=>x.id===id);if(!session)return;
@@ -194,6 +274,10 @@ function resume(id){
  const r=QuestionHistory.restore(b,session.kind,id);
  if(!r)return;
  current={kind:session.kind,id};view='run';scope=session.kind==='exam'?'emergency-simulado':'emergency-questions';
+ const savedFilters=r.filters;
+ if(savedFilters&&['types','levels','themes','stages'].every(key=>Array.isArray(savedFilters[key]))){
+  filter={...defaultFilter(),...savedFilters};
+ }else filter=defaultFilter();
  b[activeKey(session.kind)]=id;
  persist();navigate(session.kind==='exam'?'emergency-simulado':'emergency-questions');
 }
@@ -222,10 +306,11 @@ function progressDots(r){
 function details(q,answer,show){
  if(!show)return '';
  const ok=answer===q.a,explanation=esc(q.why||'');
- if(q.rationales)return '<div class="ue-bank-feedback '+(ok?'right':'wrong')+'" role="status"><strong>'+(ok?'Você acertou.':answer===undefined?'Questão sem resposta.':'Você errou.')+'</strong><p>Gabarito: '+esc(q.o[q.a])+'</p></div>'+window.EmergencyMastery.explanation(q);
+ const feedback='<div id="ue-bank-feedback" tabindex="-1" class="ue-bank-feedback '+(ok?'right':'wrong')+'">';
+ if(q.rationales)return feedback+'<strong>'+(ok?'Você acertou.':answer===undefined?'Questão sem resposta.':'Você errou.')+'</strong><p>Gabarito: '+esc(q.o[q.a])+'</p></div>'+window.EmergencyMastery.explanation(q);
  const source=q.sourceLink?'<p><a href="'+esc(q.sourceLink)+'" target="_blank" rel="noopener noreferrer">Abrir questão original no PDF ↗</a>'+(q.verifiedKey?' · Gabarito publicado da original: <b>'+esc(q.verifiedKey)+'</b>':'')+'</p>':'';
- const addition=q.extra?'<details class="ue-bank-deep"><summary>Aprofundamento resumido</summary><p>'+esc(q.extra)+'</p><button class="btn secondary" onclick="navigate('+(q.stage==='P1'? "'emergency-p1'":"'emergency-p2'")+');Emergency.'+(q.stage==='P1'?'p1':'p2')+'.open('+DATA().filter(m=>m.stage===q.stage).findIndex(m=>m.id===q.t)+')">Estudar aula completa →</button></details>':'';
- return '<div class="ue-bank-feedback '+(ok?'right':'wrong')+'"><strong>'+(ok?'Resposta correta.':'Revise esta questão.')+'</strong><p>Gabarito: <b>'+esc(q.o[q.a])+'</b></p><p>'+explanation+'</p>'+source+addition+'</div>';
+ const addition=q.extra?'<details class="ue-bank-deep"><summary>Aprofundamento resumido</summary><p>'+esc(q.extra)+'</p><button class="btn secondary" onclick="Emergency.openLesson('+esc(JSON.stringify(q.t))+')">Estudar aula completa →</button></details>':'';
+ return feedback+'<strong>'+(ok?'Resposta correta.':'Revise esta questão.')+'</strong><p>Gabarito: <b>'+esc(q.o[q.a])+'</b></p><p>'+explanation+'</p>'+source+addition+'</div>';
 }
 function sessionView(){
  const r=active();if(!r){view='setup';return setupView();}
@@ -236,7 +321,7 @@ function sessionView(){
  return '<section class="emergency-page ue-bank-page ue-master" '+(r.kind==='exam'&&!submitted?'data-posology-suppressed':'')+'><nav class="pocus-crumb"><button class="btn" onclick="UEQuestions.setMode(\'setup\')">← Configurações</button><span>'+(r.kind==='exam'?'Simulado':'Treino')+' · '+answered+'/'+r.ids.length+' respondidas</span></nav>'+
  '<div class="ue-bank-heading"><div><span class="kicker">'+(r.kind==='exam'?'MODO PROVA':'ESTUDO COM FEEDBACK')+'</span><h1>'+(r.done===true?'Correção do simulado':'Questão '+(r.step+1)+' de '+r.ids.length)+'</h1><p>'+(submitted?'Resultado: '+r.score+' / '+r.ids.length+' acertos':'Respostas registradas automaticamente após cada seleção.')+'</p></div>'+
  (r.kind==='exam'&&r.minutes>0?'<div class="ue-bank-clock" aria-live="off"><span>Tempo restante</span><strong id="ue-bank-timer">'+(submitted?'Finalizado':formatTime(remain(r)))+'</strong></div>':'')+'</div>'+
- progressDots(r)+'<article class="card pad ue-bank-question"><div class="ue-bank-meta"><span>'+esc(title(q.t))+'</span><span>'+esc(kindLabels[q.kind])+'</span><span>'+(q.level?'N'+q.level:'Nível não auditado')+'</span><button type="button" class="btn ghost" aria-pressed="'+!!bank().favorites?.[id]+'" onclick="UEQuestions.favorite(\''+esc(id)+'\')">'+(bank().favorites?.[id]?'★ Favorita':'☆ Favoritar')+'</button></div>'+
+ progressDots(r)+'<article class="card pad ue-bank-question"><div class="ue-bank-meta"><span>'+esc(title(q.t))+'</span><span>'+esc(kindLabels[q.kind])+'</span><span>'+(q.level?'N'+q.level:'Nível não auditado')+'</span><button type="button" id="ue-bank-favorite" class="btn ghost" aria-pressed="'+!!bank().favorites?.[id]+'" onclick="UEQuestions.favorite(\''+esc(id)+'\')">'+(bank().favorites?.[id]?'★ Favorita':'☆ Favoritar')+'</button></div>'+
  '<h2 tabindex="-1" id="ue-question-title">'+esc(q.q)+'</h2>'+(q.sourceLink?'<p class="ue-bank-provenance">Adaptação didática, não transcrição literal. <a href="'+esc(q.sourceLink)+'" target="_blank" rel="noopener noreferrer">Ver a questão original no PDF ↗</a></p>':'')+
  (!show&&r.kind==='practice'&&q.kind==='mastery'?'<label class="ue-answer-confidence">Confiança antes de responder <select id="ue-answer-confidence"><option value="">Escolher (opcional)</option><option value="seguro">Tenho segurança</option><option value="duvida">Tenho dúvida</option><option value="tentativa">Vou tentar</option></select></label>':'')+
  '<div class="ue-bank-options">'+r.orders[id].map((orig,i)=>{
@@ -245,11 +330,11 @@ function sessionView(){
   const content='<b>'+letter+'</b><span>'+esc(q.o[orig])+(show?'<small class="ue-option-verdict">'+(correct?'Correta':'Incorreta')+(picked?' · Sua resposta':'')+'</small>':'')+'</span>';
   const cls='ue-bank-option '+(picked?'picked ':'')+(correct?'right ':wrong?'wrong ':'');
   return show?'<div class="'+cls+'">'+content+(q.rationales?'<p class="ue-option-why">'+esc(q.rationales[orig])+'</p>':'')+'</div>':
-   '<button type="button" class="'+cls+'" aria-pressed="'+picked+'" onclick="UEQuestions.answer('+orig+')">'+content+'</button>';
+   '<button type="button" id="ue-bank-option-'+orig+'" class="'+cls+'" aria-pressed="'+picked+'" onclick="UEQuestions.answer('+orig+')">'+content+'</button>';
  }).join('')+'</div>'+
  details(q,answer,show)+'<div class="ue-bank-actions"><button class="btn" onclick="UEQuestions.jump('+(r.step-1)+')" '+(r.step===0?'disabled':'')+'>← Anterior</button>'+
  '<button class="btn primary" onclick="UEQuestions.jump('+(r.step+1)+')" '+(r.step===r.ids.length-1?'disabled':'')+'>Próxima →</button>'+
- (r.kind==='exam'&&!r.done?'<button class="btn secondary" aria-pressed="'+!!r.flags?.[id]+'" onclick="UEQuestions.flag()">'+(r.flags?.[id]?'Remover marcação':'Marcar para revisão')+'</button><button class="btn secondary" onclick="UEQuestions.finish()">Entregar simulado</button>':r.kind==='practice'?'<button class="btn secondary" onclick="UEQuestions.finish(false)">Encerrar treino</button>':'')+'</div></article>'+
+ (r.kind==='exam'&&!r.done?'<button class="btn secondary" id="ue-bank-flag" aria-pressed="'+!!r.flags?.[id]+'" onclick="UEQuestions.flag()">'+(r.flags?.[id]?'Remover marcação':'Marcar para revisão')+'</button><button class="btn secondary" onclick="UEQuestions.finish()">Entregar simulado</button>':r.kind==='practice'?'<button class="btn secondary" onclick="UEQuestions.finish(false)">Encerrar treino</button>':'')+'</div></article>'+
  (submitted?summary(r):'')+history()+'</section>';
 }
 function refazerErros(){
@@ -275,8 +360,10 @@ function summary(r){
 function setupView(){
  const s=metrics(),available=filtered(),expected=kindForRoute(),exam=expected==='exam';
  const b=bank(),session=b.questionSessions.find(item=>item.id===b[activeKey(expected)]&&item.status==='active');
- const group=(name,label,values,fn)=>'<div class="ue-bank-filter-group"><strong>'+label+'</strong><div class="ue-bank-choices">'+values.map(([value,text])=>selected(fn+'('+JSON.stringify(value)+')',text,filter[name].includes(value))).join('')+'</div></div>';
- const types=Object.entries(kindLabels).map(([key,label])=>[key,label+' · '+questions().filter(q=>q.kind===key).length]);
+ const group=(name,label,values,fn)=>'<div class="ue-bank-filter-group" role="group" aria-labelledby="ue-bank-label-'+name+'"><strong id="ue-bank-label-'+name+'">'+label+'</strong><div class="ue-bank-choices">'+values.map(([value,text])=>selected('ue-bank-'+name+'-'+value,fn+'('+JSON.stringify(value)+')',text,filter[name].includes(value))).join('')+'</div></div>';
+ const groupCount=(key,value)=>eligible({...filter,[key]:[value]}).filter(q=>filter.themes.includes(q.t)).length;
+ const types=Object.entries(kindLabels).map(([key,label])=>[key,label+' · '+groupCount('types',key)]);
+ const levels=[[1,'N1 · Essencial'],[2,'N2 · Aplicação'],[3,'N3 · Decisão'],[null,'Não auditada']].map(([key,label])=>[key,label+' · '+groupCount('levels',key)]);
  const selectedStage=filter.stages.length===2?'all':filter.stages[0];
  const shown=DATA().filter(m=>filter.stages.includes(m.stage));
  const legacy=store.study?.ueExam?.active;
@@ -289,15 +376,15 @@ function setupView(){
  readyOptions()+
  (legacy?'<p><button class="btn secondary" onclick="Emergency.startExam(true)">Abrir sessão P2 anterior</button></p>':'')+'</section>':'')+
  '<div class="ue-bank-stats"><div><strong>'+s.total+'</strong><span>Questões avaliáveis</span></div><div><strong>'+s.answered+'</strong><span>Respondidas</span></div><div><strong>'+s.correct+'</strong><span>Acertos</span></div><div><strong>'+s.sessions+'</strong><span>Sessões</span></div></div>'+
- '<section class="card pad ue-bank-config" id="ue-bank-config"><div class="ue-bank-heading"><div><h2 tabindex="-1">'+(exam?'Gerar simulado':'Montar treino')+'</h2><p>Filtre por prova, tema, origem, nível e histórico.</p></div><span role="status">'+available.length+' questões disponíveis</span></div>'+
- '<div class="ue-bank-filter-group"><strong>Período</strong><div class="ue-bank-choices">'+[['P1','P1'],['P2','P2'],['all','Cumulativa']].map(([key,label])=>selected('UEQuestions.selectStage('+JSON.stringify(key)+')',label,selectedStage===key)).join('')+'</div></div>'+
+ '<section class="card pad ue-bank-config" id="ue-bank-config"><div class="ue-bank-heading"><div><h2 tabindex="-1">'+(exam?'Gerar simulado':'Montar treino')+'</h2><p>Filtre por prova, tema, origem, nível e histórico.</p></div><span role="status">'+questionCount(available.length)+(available.length===1?' disponível':' disponíveis')+'</span></div>'+
+ '<div class="ue-bank-filter-group" role="group" aria-labelledby="ue-bank-label-period"><strong id="ue-bank-label-period">Período</strong><div class="ue-bank-choices">'+[['P1','P1'],['P2','P2'],['all','Cumulativa']].map(([key,label])=>selected('ue-bank-period-'+key,'UEQuestions.selectStage('+JSON.stringify(key)+')',label,selectedStage===key)).join('')+'</div></div>'+
  group('types','Origem das questões',types,'UEQuestions.toggleType')+
- group('levels','Dificuldade editorial',[[1,'N1 · Essencial'],[2,'N2 · Aplicação'],[3,'N3 · Decisão'],[null,'Não auditada']],'UEQuestions.toggleLevel')+
- '<div class="ue-bank-filter-group"><div class="ue-bank-heading"><strong>Temas ('+shown.filter(m=>filter.themes.includes(m.id)).length+' de '+shown.length+')</strong><div class="btn-row"><button type="button" class="btn ghost" onclick="UEQuestions.allThemes()">Todos</button><button type="button" class="btn ghost" onclick="UEQuestions.noThemes()">Nenhum</button></div></div><div class="ue-bank-themes">'+shown.map(m=>'<label><input type="checkbox" '+(filter.themes.includes(m.id)?'checked':'')+' onchange="UEQuestions.toggleTheme(\''+m.id+'\')"><span>'+esc(title(m.id))+' <strong>· '+(countByTheme[m.id]||0)+'</strong></span></label>').join('')+'</div></div>'+
- '<div class="ue-bank-filter-group"><strong>Histórico</strong><div class="ue-bank-choices">'+[['all','Todas'],['new','Inéditas'],['wrong','Erradas'],['correct','Acertadas'],['favorite','Favoritas']].map(([key,label])=>selected('UEQuestions.setFilter("status",'+JSON.stringify(key)+')',label,filter.status===key)).join('')+'</div></div>'+
- '<div class="ue-bank-parameters"><label>Quantidade de questões<input type="number" min="1" max="'+MAX+'" value="'+filter.count+'" onchange="UEQuestions.setFilter(\'count\',this.value)"></label>'+
- (exam?'<label>Tempo do simulado (min; 0 = sem limite)<input type="number" min="0" max="300" value="'+filter.minutes+'" onchange="UEQuestions.setFilter(\'minutes\',this.value)"></label>':'')+'</div>'+
- '<div class="ue-bank-buttons"><button class="btn primary" '+(!available.length?'disabled':'')+' onclick="UEQuestions.create(\''+expected+'\')">'+(exam?'Gerar simulado':'Iniciar exercícios')+' · '+Math.min(filter.count,available.length)+' questões</button></div></section>'+
+ group('levels','Dificuldade editorial',levels,'UEQuestions.toggleLevel')+
+ '<div class="ue-bank-filter-group" role="group" aria-labelledby="ue-bank-label-themes"><div class="ue-bank-heading"><strong id="ue-bank-label-themes">Temas ('+shown.filter(m=>filter.themes.includes(m.id)).length+' de '+shown.length+')</strong><div class="btn-row"><button id="ue-bank-all-themes" type="button" class="btn ghost" onclick="UEQuestions.allThemes()">Todos</button><button id="ue-bank-no-themes" type="button" class="btn ghost" onclick="UEQuestions.noThemes()">Nenhum</button></div></div><div class="ue-bank-themes">'+shown.map(m=>'<label><input id="ue-bank-theme-'+esc(m.id)+'" type="checkbox" '+(filter.themes.includes(m.id)?'checked':'')+' onchange="UEQuestions.toggleTheme(\''+m.id+'\')"><span>'+esc(title(m.id))+' <strong>· '+(countByTheme[m.id]||0)+'</strong></span></label>').join('')+'</div></div>'+
+ '<div class="ue-bank-filter-group" role="group" aria-labelledby="ue-bank-label-status"><strong id="ue-bank-label-status">Histórico</strong><div class="ue-bank-choices">'+[['all','Todas'],['new','Inéditas'],['wrong','Erradas'],['correct','Acertadas'],['favorite','Favoritas']].map(([key,label])=>selected('ue-bank-status-'+key,'UEQuestions.setFilter("status",'+JSON.stringify(key)+')',label,filter.status===key)).join('')+'</div></div>'+
+ '<form novalidate onsubmit="event.preventDefault();UEQuestions.create(\''+expected+'\')"><div class="ue-bank-parameters"><label>Quantidade de questões<input type="number" min="1" max="'+MAX+'" value="'+filter.count+'" oninput="UEQuestions.quantity(this)" onchange="this.value=UEQuestions.setFilter(\'count\',this.value)"></label>'+
+ (exam?'<label>Tempo do simulado (min; 0 = sem limite)<input type="number" min="0" max="300" value="'+filter.minutes+'" oninput="UEQuestions.setFilter(\'minutes\',this.value)" onchange="this.value=UEQuestions.setFilter(\'minutes\',this.value)"></label>':'')+'</div>'+
+ '<div class="ue-bank-buttons"><button type="submit" class="btn primary" '+(!available.length?'disabled':'')+'>'+(exam?'Gerar simulado':'Iniciar exercícios')+' · <span id="ue-bank-start-total">'+questionCount(Math.min(filter.count,available.length))+'</span></button></div></form></section>'+
  history()+externalSources()+'</section>';
 }
 function goGenerator(){
@@ -324,10 +411,10 @@ const openQuestions=id=>open('emergency-questions',id);
 function setup(route){
  if(scope!==route){filter=defaultFilter();scope=route;}
 }
-const exposed={page,openExam,openQuestions,create,answer,jump,finish,setMode,setFilter,allThemes,noThemes,toggleTheme,selectStage,ready,goGenerator,favorite,flag,retest,refazerErros,
+const exposed={page,openExam,openQuestions,readRoute,routeQuery,create,answer,jump,finish,setMode,setFilter,quantity,allThemes,noThemes,toggleTheme,selectStage,ready,goGenerator,favorite,flag,retest,refazerErros,
  toggleType:v=>toggleValue('types',v),toggleStage:v=>toggleValue('stages',v),toggleLevel:v=>toggleValue('levels',v),
- openQuestionSession:resume,clearQuestionHistory,metrics,pool,filtered,originals:ORIGINALS,history};
+ openQuestionSession:resume,clearQuestionHistory,metrics,pool,filtered,totalQuestions,originals:ORIGINALS,history};
 window.UEQuestions=exposed;
-window.addEventListener?.('master-auth-ended',()=>{filter=defaultFilter();view='setup';current=null;scope='';});
+window.addEventListener?.('master-auth-ended',()=>{filter=defaultFilter();view='setup';current=null;scope='';routeState=null;});
 setInterval(()=>{if(typeof ui==='undefined'||ui.route!=='emergency-simulado')return;const r=active();if(!timerActive(r))return;const ms=remain(r),el=document.getElementById('ue-bank-timer');if(el)el.textContent=formatTime(ms);if(ms<=0)finish(false,true);},1000);
 })();

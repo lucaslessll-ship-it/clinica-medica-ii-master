@@ -68,8 +68,9 @@ test('ultrassons dinâmicos usam instruções sem marcação fixa que poderia de
 test('POCUS fetal rotulado continua oculto antes da tentativa e anotado depois',()=>{
  const {P}=setup();
  P.start('essencial',null,88);
- assert.match(P.page(),/Imagem de referência com a resposta sinalizada/);
+ assert.match(P.page(),/class="osce-pocus-image-locked"><strong>Imagem de referência<\/strong><p>Revelada depois da tentativa/);
  assert.doesNotMatch(P.page(),/Pleural_effusion_2.jpg/);
+ assert.doesNotMatch(P.page(),/class="osce-visual-pin"|um feto de 22 semanas/i);
  P.answer('não sei');P.conf(1);P.reveal();
  const html=P.page();
  assert.match(html,/Pleural_effusion_2.jpg/);
@@ -80,8 +81,9 @@ test('diagramas SVG autorais têm três pontos explicativos mas só após a tent
  const {P}=setup();
  P.start('essencial',null,75);
  let html=P.page();
- assert.match(html,/Esquema com sinais, exames e condutas/);
+ assert.match(html,/class="osce-pocus-image-locked"><strong>Esquema didático<\/strong><p>Disponível depois da tentativa/);
  assert.doesNotMatch(html,/data:image\/svg\+xml/);
+ assert.doesNotMatch(html,/class="osce-visual-pin"/);
  P.answer('não sei');P.conf(1);P.reveal();html=P.page();
  assert.match(html,/data:image\/svg\+xml/);
  assert.equal((html.match(/class="osce-visual-pin"/g)||[]).length,3);

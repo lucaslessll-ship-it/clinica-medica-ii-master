@@ -3,7 +3,13 @@
    (tabela cir_bank) e só é entregue à conta autorizada; nada dele vive no repositório. */
 const CIR=(()=>{
 'use strict';
-const data=window.MASTER_CIR_DATA,topics=data.topics,own=(window.MASTER_CIR_QUESTIONS||[]).map(q=>({...q,src:'Autoral',shuffle:true}));
+const data=window.MASTER_CIR_DATA,topics=data.topics;
+let ownSource,ownQuestions=[];
+function authorQuestions(){
+ const source=window.MASTER_CIR_QUESTIONS;
+ if(source!==ownSource){ownSource=source;ownQuestions=(source||[]).map(q=>({...q,src:'Autoral',shuffle:true}));}
+ return ownQuestions;
+}
 const KEY='master_cir_lucas_v1',LADDER=[1,3,7,14,30]; // Chave de armazenamento preservada.
 const def=()=>({completed:{},doneAt:{},results:{},notes:{},lastTopic:'ciraa',lastChapter:0,exams:[],questionSessions:[]});
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')return {...def(),...o};}catch(e){}return def();}
@@ -15,7 +21,13 @@ const topic=id=>topics.find(t=>t.id===id)||topics[0];
 /* Seleção editorial sem migração destrutiva: usuários que responderam
    continuam no item original; sessões em andamento e encerradas resolvem
    o ID original mesmo quando o banco padrão já oferece a nova versão. */
-const originalPool=()=>own.concat(bank);
+const originalPool=()=>authorQuestions().concat(bank);
+function planQuestions(){
+ const index=window.CIR_QUESTION_INDEX;
+ if(!index||window.MASTER_CIR_QUESTIONS&&quality())return pool().filter(q=>!q.bank);
+ const answered=answeredFamilies();
+ return index.map(([id,t,revised])=>({id:revised&&!answered.has(id)?revised:id,t}));
+}
 const quality=()=>window.CIR_QUALITY_V2;
 function familyId(q){return q?.originalId||q?.id;}
 function makeV2(base){
@@ -65,11 +77,13 @@ function daysTo(iso){return Math.ceil((Date.parse(iso)-Date.now())/86400000);}
 function sec(title,html,extra=''){return `<section class="section-spaced"><div class="section-header"><h2 class="section-title">${title}</h2>${extra}</div>${html}</section>`;}
 function dayKey(date=new Date()){return CirPlan.dayKey(date);}
 
-function studyPlan(now=new Date()){const key=CirPlan.dayKey(now),activity={...(state.plan?.days||{})},day=activity[key]||{};activity[key]={...day,lessons:[...new Set([...(day.lessons||[]),...Object.keys(state.doneAt||{}).filter(id=>state.doneAt[id]===key)])]};return CirPlan.build({topics,completed:state.completed,questions:pool().filter(q=>!q.bank),results:state.results,activity,now});}
+function studyPlan(now=new Date()){const key=CirPlan.dayKey(now),activity={...(state.plan?.days||{})},day=activity[key]||{};activity[key]={...day,lessons:[...new Set([...(day.lessons||[]),...Object.keys(state.doneAt||{}).filter(id=>state.doneAt[id]===key)])]};return CirPlan.build({topics,completed:state.completed,questions:planQuestions(),results:state.results,activity,now});}
 function planActivity(){if(!state.plan||typeof state.plan!=='object')state.plan={version:1,days:{}};state.plan.days=state.plan.days||{};const key=CirPlan.dayKey(new Date());return state.plan.days[key]||(state.plan.days[key]={lessons:[],questions:[]});}
 function openPlannedLesson(){const next=studyPlan().next;if(next)openTopic(next.topic,next.index);}
-function startPlannedQuestions(){const ids=studyPlan().days[0]?.questions||[];if(ids.length)startPractice({t:'all',src:'own',mode:'all',ids});}
+function startPlannedQuestions(){const ids=studyPlan().days[0]?.questions||[];if(ids.length)return startPractice({t:'all',src:'own',mode:'all',ids});}
 function planPanel(){
+ const todayKey=CirPlan.dayKey(new Date());
+ if(todayKey<CirPlan.firstDay||todayKey>CirPlan.examDay)return '';
  const plan=studyPlan();if(!plan.active)return '';
  const today=plan.days[0],format=key=>{const [year,month,day]=key.split('-');return day+'/'+month;};
  const dayRows=plan.days.map(day=>`<li data-plan-date="${day.date}"><details><summary>${format(day.date)}: ${day.review?'revisão e simulado':day.lessons.length+' aulas pendentes e '+day.questions.length+' questões novas'}</summary>${day.review?'<p>Rever erros e assuntos de maior dificuldade. Fazer um simulado e conferir os comentários.</p>':`<p>${day.completedLessons} aulas concluídas neste dia; ${day.completedQuestions} questões novas respondidas neste dia.</p><ul>${day.lessons.map(lesson=>`<li><button class="btn ghost" type="button" onclick="CIR.openTopic('${lesson.topic}',${lesson.index})">${esc(lesson.topicTitle)}: ${esc(lesson.title)}</button></li>`).join('')}</ul>`}</details></li>`).join('');
@@ -92,20 +106,45 @@ function performance(){
 }
 
 /* Banco privado */
-async function loadBank(){
+let bankOwner=null,bankRequest=null;
+function clearBank(){
+ bank=[];
+ bankOwner=null;
+ bankRequest=null;
+ bankStatus='signed-out';
+}
+function loadBank(){
  const auth=window.MASTER_AUTH,client=auth?.client?.(),user=auth?.user?.();
- if(!client||!user){bankStatus='signed-out';return;}
+ if(!client||!user){clearBank();return Promise.resolve();}
+ if(bankRequest?.owner===user.id)return bankRequest.promise;
+ if(bankOwner!==user.id){bank=[];bankOwner=user.id;}
+ const request={owner:user.id};
+ const current=()=>bankRequest===request&&window.MASTER_AUTH?.user?.()?.id===request.owner;
+ bankRequest=request;
  bankStatus='loading';
- try{
-  let rows=[],from=0;
-  for(;;){const {data:part,error}=await client.from('cir_bank').select('id,topic,source,year,stem,options,answer,comment,image_url').order('id').range(from,from+999);if(error)throw error;rows=rows.concat(part||[]);if(!part||part.length<1000)break;from+=1000;}
-  bank=rows.filter(r=>!String(r.id).startsWith('l120-')||r.source==='Questão de prova').map(r=>({id:'b:'+r.id,t:r.topic,q:r.stem,o:Array.isArray(r.options)?r.options:[],a:r.answer,why:r.comment||'',src:String(r.id).startsWith('l120-')?'Questão de prova':([r.source,r.year].filter(Boolean).join(' · ')||'Banco de questões'),img:r.image_url||'',shuffle:String(r.id).startsWith('l120-')||String(r.source||'').startsWith('Revisão didática · '),revision:String(r.id).startsWith('l120-')?'cir-20261117':String(r.source||'').startsWith('Revisão didática · ')?'cir-20261116':undefined,bank:true}));
-  bankStatus=rows.length?'ready':'empty';
- }catch(e){bank=[];bankStatus='error';}
- if(ui.route==='dashboard'||ui.route.startsWith('cir'))render();
+ request.promise=(async()=>{
+  try{
+   let rows=[],from=0;
+   for(;;){
+    const {data:part,error}=await client.from('cir_bank').select('id,topic,source,year,stem,options,answer,comment,image_url').order('id').range(from,from+999);
+    if(!current())return;
+    if(error)throw error;
+    rows=rows.concat(part||[]);
+    if(!part||part.length<1000)break;
+    from+=1000;
+   }
+   bank=rows.filter(r=>!String(r.id).startsWith('l120-')||r.source==='Questão de prova').map(r=>({id:'b:'+r.id,t:r.topic,q:r.stem,o:Array.isArray(r.options)?r.options:[],a:r.answer,why:r.comment||'',src:String(r.id).startsWith('l120-')?'Questão de prova':([r.source,r.year].filter(Boolean).join(' · ')||'Banco de questões'),img:r.image_url||'',shuffle:String(r.id).startsWith('l120-')||String(r.source||'').startsWith('Revisão didática · '),revision:String(r.id).startsWith('l120-')?'cir-20261117':String(r.source||'').startsWith('Revisão didática · ')?'cir-20261116':undefined,bank:true}));
+   bankStatus=rows.length?'ready':'empty';
+  }catch{
+   if(!current())return;
+   bank=[];bankStatus='error';
+  }
+  if(ui.route==='dashboard'||ui.route.startsWith('cir'))render();
+ })().finally(()=>{if(bankRequest===request)bankRequest=null;});
+ return request.promise;
 }
 window.addEventListener('master-auth-ready',()=>loadBank());
-window.addEventListener('master-auth-ended',()=>{bank=[];bankStatus='signed-out';});
+window.addEventListener('master-auth-ended',clearBank);
 function bankLine(){
  const n=bank.length;
  const msg={idle:'Banco de questões: aguardando login.','signed-out':'Entre na sua conta para carregar o banco de questões privado.',loading:'Carregando o banco de questões…',ready:`Banco de questões carregado: ${n} ${n===1?'questão':'questões'} disponíveis para treino e simulado, só para a sua conta.`,empty:'Banco de questões privado ainda vazio. As questões autorais já estão disponíveis.',error:'Não foi possível carregar o banco privado agora. As questões autorais seguem disponíveis.'}[bankStatus];
@@ -148,10 +187,20 @@ function topicView(){window.MasterActivity?.setContext('cir:'+sel+':'+chap);
 const shuffle=a=>{const o=[...a];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o;};
 const orderOf=q=>q.shuffle?shuffle(q.o.map((_,i)=>i)):q.o.map((_,i)=>i);
 function select(f){return pool().filter(q=>(f.t==='all'||q.t===f.t)&&(f.src==='all'||(f.src==='bank'?q.bank:!q.bank))&&(f.mode==='all'||(f.mode==='new'&&!isCurrent(q))||(f.mode==='wrong'&&state.results[q.id]&&!state.results[q.id].correct)||(f.mode==='due'&&isDue(q.id))));}
-function startPractice(f){const {ids:plannedIds,...filters}=f||{},allowed=Array.isArray(plannedIds)?new Set(plannedIds):null;filt={...filt,...filters};const ids=shuffle(select(filt).filter(q=>!allowed||allowed.has(q.id)||allowed.has(familyId(q))).map(q=>q.id));practice={ids,step:0,chosen:null,revealed:false,order:ids.length?orderOf(byId(ids[0])):[],hits:0,done:{},filters:{...filt}};window.QuestionReview?.begin('cir','Treino de Cirurgia');QuestionHistory.begin(state,'cir','practice',practice,filt.t==='all'?'Todos os temas':topic(filt.t).short);save();go('cirpractice');}
+function startPractice(f){
+ const assets=window.RouteAssets;
+ if(assets&&!assets.ready('cirpractice')){
+  const owner=window.MASTER_AUTH?.user?.()?.id;
+  const route=ui.route;
+  return assets.ensure('cirpractice').then(()=>{
+   if(owner===window.MASTER_AUTH?.user?.()?.id&&route===ui.route)return startPractice(f);
+  },()=>toast('Não foi possível carregar as questões de Cirurgia. Tente novamente.'));
+ }
+ const {ids:plannedIds,...filters}=f||{},allowed=Array.isArray(plannedIds)?new Set(plannedIds):null;filt={...filt,...filters};const ids=shuffle(select(filt).filter(q=>!allowed||allowed.has(q.id)||allowed.has(familyId(q))).map(q=>q.id));practice={ids,step:0,chosen:null,revealed:false,order:ids.length?orderOf(byId(ids[0])):[],hits:0,done:{},filters:{...filt}};window.QuestionReview?.begin('cir','Treino de Cirurgia');QuestionHistory.begin(state,'cir','practice',practice,filt.t==='all'?'Todos os temas':topic(filt.t).short);save();go('cirpractice');
+}
 function record(q,a){
  const prev=state.results[q.id],ok=a===q.a,current=isCurrent(q,prev);let box=ok?Math.min(((current?prev?.box:undefined)??-1)+1,LADDER.length-1):0;
- if(!prev&&own.some(item=>item.id===familyId(q))){const day=planActivity();day.questions=day.questions||[];const planned=q.id;if(!day.questions.includes(planned))day.questions.push(planned);}
+ if(!prev&&authorQuestions().some(item=>item.id===familyId(q))){const day=planActivity();day.questions=day.questions||[];const planned=q.id;if(!day.questions.includes(planned))day.questions.push(planned);}
  const next=new Date();next.setDate(next.getDate()+(ok?LADDER[box]:1));
  state.results[q.id]={revision:q.revision,correct:ok,answer:a,attempts:(prev?.attempts||0)+1,date:new Date().toISOString(),box,next:ok?null:next.toISOString()};
 }
@@ -224,21 +273,30 @@ function examView(){
 
 /* Navegação e integração */
 function go(r){navigate(r);}
-function openTopic(id,i=0){sel=id;chap=i;state.lastTopic=id;state.lastChapter=i;save();go('cirtopic');}
-function setChapter(i){chap=i;state.lastChapter=i;save();render();window.scrollTo({top:160,behavior:'smooth'});}
-function nextChapter(){const t=topic(sel);if(chap<t.chapters.length-1)chap++;else{const k=topics.findIndex(x=>x.id===sel);sel=topics[(k+1)%topics.length].id;chap=0;}state.lastTopic=sel;state.lastChapter=chap;save();render();window.scrollTo({top:160,behavior:'smooth'});}
+function routeLesson(id,index){const t=topics.find(item=>item.id===id);if(t){sel=t.id;chap=chapterIndex(index,t);}}
+function currentLesson(){const t=topic(sel);return {id:t.id,chapter:chap,title:t.title,name:t.chapters[chap].name};}
+function openTopic(id,i=0){navigate('cirtopic',id,i);}
+function setChapter(i){studyChapter('cirtopic',sel,chapterIndex(i,topic(sel)),160);}
+function nextChapter(){const t=topic(sel);if(chap<t.chapters.length-1)setChapter(chap+1);else{const k=topics.findIndex(x=>x.id===sel);studyChapter('cirtopic',topics[(k+1)%topics.length].id,0,160);}}
 function toggleDone(){const k=sel+'_'+chap;state.completed[k]=!state.completed[k];if(state.completed[k])window.MasterActivity?.track('lesson_complete','cir:'+k);state.doneAt=state.doneAt||{};if(state.completed[k]){state.doneAt[k]=dayKey();const day=planActivity();day.lessons=day.lessons||[];if(!day.lessons.includes(k))day.lessons.push(k);}else{delete state.doneAt[k];for(const day of Object.values(state.plan?.days||{}))day.lessons=(day.lessons||[]).filter(key=>key!==k);}save();render();}
 function saveExternalNote(key,value){state.notes[key]=String(value);save();}
  function saveNote(){state.notes[sel+'_'+chap]=document.getElementById('cir-note')?.value||'';save();toast('Anotação salva.');}
 function resume(){openTopic(topics.some(t=>t.id===state.lastTopic)?state.lastTopic:'ciraa',state.lastChapter||0);}
 function view(r){switch(r){case 'cirtopic':return topicView();case 'cirpractice':return practiceView();case 'cirexam':return examView();case 'cirp1':return hub('P1');case 'cirp2':return hub('P2');default:return hub();}}
-function afterRender(r){if(r==='cirexam'&&exam&&!exam.done)clock();else clearInterval(tick);}
+function afterRender(r){if(r==='cirtopic'&&(sel!==state.lastTopic||chap!==state.lastChapter)){state.lastTopic=sel;state.lastChapter=chap;save();}if(r==='cirexam'&&exam&&!exam.done)clock();else clearInterval(tick);}
 function searchItems(){return topics.flatMap(t=>[{type:'Cirurgia',label:t.title,sub:'Cirurgia · '+t.focus,icon:'✂',action:()=>openTopic(t.id),text:[t.title,t.focus]},...t.chapters.map((c,i)=>({type:'Aula de cirurgia',label:c.name,sub:t.title,icon:'✂',action:()=>openTopic(t.id,i),text:[c.name,c.hy]}))]);}
-function reload(){clearInterval(tick);state=load();QuestionHistory.ensure(state,'cir');practice=QuestionHistory.restore(state,'practice');exam=QuestionHistory.restore(state,'exam');if(practice?.filters)filt=practice.filters;if(window.MASTER_AUTH?.user?.())save();sel=state.lastTopic;chap=state.lastChapter||0;}
+function reload(){clearInterval(tick);state=load();QuestionHistory.ensure(state,'cir');practice=QuestionHistory.restore(state,'practice');exam=QuestionHistory.restore(state,'exam');if(practice?.filters)filt=practice.filters;if(window.MASTER_AUTH?.user?.())save();sel=topic(state.lastTopic).id;chap=chapterIndex(state.lastChapter,topic(sel));}
 window.addEventListener('storage',e=>{if(e.key===KEY)state=load();});
-function dueCount(){return pool().filter(q=>isDue(q.id)).length;}
+function dueCount(){
+ if(!Object.keys(state.results||{}).some(isDue))return 0;
+ if(!window.CIR_QUESTION_INDEX||window.MASTER_CIR_QUESTIONS&&quality())return pool().filter(q=>isDue(q.id)).length;
+ return planQuestions().concat(bank).filter(q=>isDue(q.id)).length;
+}
+function needsQuestionAssets(){
+ return Object.values(state.results||{}).some(result=>result?.correct===false);
+}
 function completed(){return state.completed;}
 if(window.QNav)QNav.registrarBanco('cir',{iniciar:ids=>startPractice({t:'all',src:'all',mode:'all',ids}),tema:tid=>startPractice({t:tid,src:'all',mode:'all'}),rotulo:'Cirurgia',original:tid=>openTopic(tid),items:()=>pool().map(q=>({...q,tema:topic(q.t).short,result:state.results[q.id],stale:!!state.results[q.id]&&!isCurrent(q)})),answer:(id,a)=>{const q=byId(id);if(q){record(q,a);save();}},load:loadBank});
-return {jump,plan,homeCard,view,afterRender,go,openTopic,chapter:setChapter,nextChapter,toggleDone,saveNote,saveExternalNote,resume,startPractice,applyFilters,openQuestionSession,clearQuestionHistory,retryHistoricalPractice,answer,nextQ,startExam,exAnswer,exGo,finishExam,searchItems,reload,loadBank,dueCount,completed,topics,own,pool,KEY,studyPlan,planPanel,openPlannedLesson,startPlannedQuestions};
+return {jump,plan,homeCard,view,afterRender,go,routeLesson,currentLesson,openTopic,chapter:setChapter,nextChapter,toggleDone,saveNote,saveExternalNote,resume,startPractice,applyFilters,openQuestionSession,clearQuestionHistory,retryHistoricalPractice,answer,nextQ,startExam,exAnswer,exGo,finishExam,searchItems,reload,loadBank,dueCount,needsQuestionAssets,completed,topics,get own(){return authorQuestions();},pool,KEY,studyPlan,planPanel,openPlannedLesson,startPlannedQuestions};
 })();
 window.CIR=CIR;

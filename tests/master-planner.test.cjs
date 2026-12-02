@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {assetPosition}=require('./helpers/app-assets.cjs');
 const ROOT=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const CODE=fs.readFileSync(path.join(ROOT,'master-planner.js'),'utf8');
 const pad=n=>String(n).padStart(2,'0');
@@ -141,6 +142,6 @@ test('CSS mobile e integração da home e rotas possuem os pontos de entrada esp
  assert.match(css,/\.mp-heat-grid/);assert.match(css,/@media\(max-width:430px\)/);
  assert.match(app,/case 'planner':/);assert.match(app,/dashboard','planner','today/);
  assert.match(editorial,/MasterPlanner\?\.homeCard/);
- assert.match(html,/master-planner\.js\?v=20261122-planner-v2/);
+ assetPosition(html,'master-planner.js');
  assert.match(auth,/master_study_planner_v1/);
 });

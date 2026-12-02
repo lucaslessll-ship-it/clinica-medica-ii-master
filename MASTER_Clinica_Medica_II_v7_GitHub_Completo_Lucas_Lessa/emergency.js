@@ -52,7 +52,7 @@ function topicList(stage){
   const p=priorityById[m.id],done=!!store.study?.[key]?.done?.[m.id];
   return '<li><button class="ue-topic-link" onclick="Emergency.openLesson(\''+m.id+'\')">'+(p?'<span class="ue-rank">'+String(p.order).padStart(2,'0')+'</span>':'')+
    '<strong>'+esc(titleFor(m.id))+'</strong>'+(p?'<span class="ue-tier ue-tier-'+p.tier.toLowerCase()+'">'+p.tier+' · '+p.score+'/100</span>':'')+'</button>'+
-   '<label class="ue-topic-check"><input type="checkbox" '+(done?'checked':'')+' onchange="Emergency.markStudied(\''+m.id+'\',this.checked)" aria-label="Marcar '+esc(titleFor(m.id))+' como estudado"> Estudei</label></li>';
+   '<label class="ue-topic-check"><input id="ue-studied-'+esc(m.id)+'" type="checkbox" '+(done?'checked':'')+' onchange="Emergency.markStudied(\''+m.id+'\',this.checked)" aria-label="Marcar '+esc(titleFor(m.id))+' como estudado"> Estudei</label></li>';
  }).join('')+'</ol></section>';
 }
 function openCards(id){
@@ -63,6 +63,7 @@ function markStudied(id,value){
  const module=all.find(m=>m.id===id);if(!module)return;
  (module.stage==='P1'?p1:p2).complete(id,value);
  render();
+ document.getElementById('ue-studied-'+id)?.focus({preventScroll:true});
 }
 function sidebar(){
  const expanded=['emergency-p2','emergency-arritmias','emergency-lesson'].includes(ui.route);
@@ -245,7 +246,8 @@ function page(){
  return landing();
 }
 function card(){
- return '<section class="emergency-preview"><div class="emergency-preview-symbol">'+(window.StudyIcons?StudyIcons.emergency():'✚')+'</div><div><span class="kicker">CURSO COMPLETO · 8º PERÍODO</span><h3>Urgência e Emergência</h3><p>'+all.length+' aulas, '+all.reduce((s,m)=>s+m.quiz.length,0)+' questões e '+all.length+' casos clínicos. P1 + P2 cumulativa.</p></div><button class="btn secondary" type="button" onclick="navigate(\'emergency\')">Abrir curso ↗</button></section>';
+ const total=window.UEQuestions?.totalQuestions()??all.reduce((sum,module)=>sum+module.quiz.length,0);
+ return '<section class="emergency-preview"><div class="emergency-preview-symbol">'+(window.StudyIcons?StudyIcons.emergency():'✚')+'</div><div><span class="kicker">CURSO COMPLETO · 8º PERÍODO</span><h3>Urgência e Emergência</h3><p>'+all.length+' aulas, '+total+' questões e '+all.length+' casos clínicos. P1 + P2 cumulativa.</p></div><button class="btn secondary" type="button" onclick="navigate(\'emergency\')">Abrir curso ↗</button></section>';
 }
 window.Emergency={page,card,p1,p2,startExam,examAnswer,finishExam,exitExam,refs:REFS,all,priorities,ordered,titleFor,moduleFor,priorityFor,routeTopic,openLesson,openCourse,openCards,markStudied,sidebar,toggleSidebarOrder};
 })();
