@@ -1,7 +1,7 @@
 /* Estudo aprofundado · Doenças da tireoide I e II (P1). Texto original; referências ao final de cada aula. */
 LessonDeep.add({
 'p1tir1_0':{
- updated:'2026-11',
+ updated:'2026-12',
  pretest:['Qual a diferença entre tireotoxicose e hipertireoidismo?','Como a captação de iodo separa as causas?','Qual o efeito adverso mais temido das tionamidas e como orientar o paciente?','Qual antitireoidiano usar no primeiro trimestre da gestação?'],
  sections:[
   {h:'Dois conceitos',p:[
@@ -38,7 +38,8 @@ LessonDeep.add({
    'Metimazol no primeiro trimestre associa-se a malformações (aplasia cutis, atresia de coanas).',
    'Vasculite associada ao ANCA com propiltiouracil.']},
   {h:'Situações especiais',list:[
-   '<strong>Gestação:</strong> propiltiouracil no primeiro trimestre e metimazol depois. Usar a menor dose que mantenha o T4 livre no limite superior do normal. Dosar TRAb no fim da gestação, pois atravessa a placenta.',
+   '<strong>Gestação:</strong> quando a tionamida é necessária, preferir propiltiouracil até 16 semanas e usar a menor dose eficaz. A partir daí, individualizar a continuidade do propiltiouracil ou a troca por metimazol.',
+   '<strong>TRAb e risco fetal:</strong> dosar TRAb ou TSI no primeiro trimestre em gestantes com Graves, inclusive após radioiodo ou tireoidectomia. Se o valor inicial superar três vezes o limite superior da normalidade, repetir entre 18 e 22 e entre 30 e 34 semanas. A persistência do título elevado orienta a vigilância fetal.',
    '<strong>Orbitopatia:</strong> parar de fumar é a medida mais importante. Formas moderadas a graves e ativas: corticoide intravenoso. Evitar iodo radioativo na doença ocular ativa ou associar corticoide.',
    '<strong>Hipertireoidismo subclínico</strong> (TSH baixo com hormônios normais): tratar quando o TSH está persistentemente abaixo de 0,1 em pessoas de 65 anos ou mais, cardiopatas, com osteoporose ou sintomas.']}
  ],
@@ -72,7 +73,7 @@ LessonDeep.add({
   {q:'Mulher de 30 anos, perda de peso, tremor, bócio difuso, proptose, TSH indetectável, T4 livre alto. Qual exame confirma e qual o tratamento inicial?',a:'TRAb positivo confirma doença de Graves. Betabloqueador e metimazol por 12 a 18 meses, com orientação sobre agranulocitose e sobre tabagismo.'},
   {q:'Paciente em metimazol há 3 semanas apresenta febre e odinofagia. Conduta?',a:'Suspender o fármaco e fazer hemograma imediatamente pela suspeita de agranulocitose. Se confirmada, internar, antibiótico de amplo espectro e não reintroduzir tionamida.'},
   {q:'Tireotoxicose com captação baixa e dor cervical. Diagnóstico e tratamento?',a:'Tireoidite subaguda. Betabloqueador e anti-inflamatório ou corticoide; tionamidas não têm papel.'},
-  {q:'Gestante de 8 semanas com doença de Graves em uso de metimazol. O que fazer?',a:'Trocar por propiltiouracil durante o primeiro trimestre, na menor dose eficaz, e voltar ao metimazol a partir do segundo.'},
+  {q:'Gestante de 8 semanas com doença de Graves que ainda precisa de metimazol para controlar o hipertireoidismo. O que fazer?',a:'Preferir propiltiouracil até 16 semanas quando disponível, com monitorização da função tireoidiana e dosagem de TRAb ou TSI no primeiro trimestre. A partir de 16 semanas, individualizar a continuidade ou a troca por metimazol.'},
   {q:'Quando tratar o hipertireoidismo subclínico?',a:'Com TSH persistentemente abaixo de 0,1 em pessoas de 65 anos ou mais, cardiopatas, com osteoporose ou sintomas.'}],
  practice:[
   'Entregue por escrito a orientação sobre febre e dor de garganta.',
@@ -80,11 +81,12 @@ LessonDeep.add({
   'Antes de iodo radioativo, confirme que a paciente não está grávida.'],
  refs:[
   {t:'Ross DS, et al. 2016 American Thyroid Association guidelines for diagnosis and management of hyperthyroidism and other causes of thyrotoxicosis. Thyroid. 2016.',q:'2016 American Thyroid Association Guidelines Diagnosis Management Hyperthyroidism other causes of Thyrotoxicosis Ross'},
-  {t:'Kahaly GJ, et al. 2018 European Thyroid Association guideline for the management of Graves hyperthyroidism. Eur Thyroid J. 2018.',q:'2018 European Thyroid Association Guideline Management of Graves Hyperthyroidism Kahaly'}],
+  {t:'Kahaly GJ, et al. 2018 European Thyroid Association guideline for the management of Graves hyperthyroidism. Eur Thyroid J. 2018.',q:'2018 European Thyroid Association Guideline Management of Graves Hyperthyroidism Kahaly'},
+  {t:'American Thyroid Association. Diretriz de doença tireoidiana antes, durante e após a gestação. Thyroid. 2026.',u:'https://doi.org/10.1177/10507256261445624'}],
  note:'Síntese das diretrizes norte-americana e europeia.'
 },
 'p1tir1_1':{
- updated:'2026-11',
+ updated:'2026-12',
  pretest:['Qual a dose plena de levotiroxina por quilo e em quem começar com menos?','Com que TSH tratar o hipotireoidismo subclínico?','O que fazer com a dose de levotiroxina ao confirmar a gestação?','No coma mixedematoso, o que se dá antes do hormônio tireoidiano?'],
  sections:[
   {h:'Classificar pelo TSH',table:{head:['Tipo','TSH','T4 livre','Causas'],rows:[
@@ -113,7 +115,8 @@ LessonDeep.add({
   {h:'Gestação',list:[
    'O feto depende do hormônio materno no primeiro trimestre, e a necessidade materna aumenta.',
    'Mulher já em tratamento: ao confirmar a gravidez, aumentar a dose em cerca de 25 a 30% (na prática, dois comprimidos a mais por semana) e dosar TSH a cada 4 semanas até a metade da gestação.',
-   'Hipotireoidismo manifesto na gestação: tratar sempre, em dose plena.',
+   'Hipotireoidismo manifesto recém-identificado na gestação, com TSH abaixo de 6 mUI/L: a ATA 2026 admite confirmar TSH e T4 livre em até três semanas, com decisão compartilhada e retorno assegurado. Iniciar levotiroxina se o padrão manifesto persistir ou se o TSH inicial for de 6 mUI/L ou mais no quadro manifesto.',
+   'O posicionamento Febrasgo/SBEM de 2022 orienta iniciar reposição quando o TSH está acima de 4 e até 10 mUI/L com T4 livre baixo. Em questões de prova, observe a diretriz indicada.',
    'Meta: TSH na metade inferior da referência para o trimestre.',
    'Depois do parto, voltar à dose anterior e dosar TSH em 6 semanas.']},
   {h:'Coma mixedematoso',p:[
@@ -125,12 +128,12 @@ LessonDeep.add({
    'Levotiroxina intravenosa em dose de ataque, seguida de dose diária; liotironina pode ser associada.',
    'Aquecimento passivo (o ativo causa vasodilatação e choque), suporte ventilatório, correção cuidadosa do sódio e tratamento do fator desencadeante.']}
  ],
- flow:{title:'TSH elevado',nodes:[
+ flow:{title:'TSH elevado fora da gestação',nodes:[
   {k:'start',t:'TSH acima da referência'},
   {k:'do',t:'Dosar T4 livre e anti-TPO'},
   {k:'ask',t:'T4 livre baixo?',yes:'Hipotireoidismo manifesto: levotiroxina',no:'Subclínico: repetir em 2 a 3 meses'},
   {k:'ask',t:'Idoso ou coronariopata?',yes:'Iniciar com dose baixa e subir devagar',no:'Dose plena por peso'},
-  {k:'ask',t:'Subclínico confirmado com TSH de 10 ou mais, gestante ou planejando gestação?',yes:'Tratar',no:'Individualizar; em idoso com TSH abaixo de 10, observar'},
+  {k:'ask',t:'Subclínico confirmado com TSH de 10 mUI/L ou mais?',yes:'Tratar',no:'Individualizar a conduta segundo sintomas, comorbidades e idade'},
   {k:'do',t:'TSH em 6 a 8 semanas; rever como o paciente toma o comprimido'},
   {k:'end',t:'Meta de TSH normal; reavaliar a cada 6 a 12 meses'}]},
  reasoning:[
@@ -141,7 +144,7 @@ LessonDeep.add({
   'Toda mulher em levotiroxina deve saber o que fazer ao engravidar.'],
  mnemonics:[
   {n:'1,6 por quilo',t:'Dose plena de levotiroxina.'},
-  {n:'TSH 10: trata',t:'Limiar do subclínico.'},
+  {n:'TSH ≥10',t:'Limiar do subclínico fora da gestação.'},
   {n:'Grávida: mais 2 por semana',t:'Aumento de dose ao confirmar a gestação.'},
   {n:'Cortisol antes do T4',t:'Ordem no coma mixedematoso e no hipopituitarismo.'}],
  pitfalls:[
@@ -164,8 +167,9 @@ LessonDeep.add({
  refs:[
   {t:'Jonklaas J, et al. Guidelines for the treatment of hypothyroidism: prepared by the American Thyroid Association task force on thyroid hormone replacement. Thyroid. 2014.',q:'Guidelines for the treatment of hypothyroidism American Thyroid Association task force Jonklaas 2014'},
   {t:'Stott DJ, et al. Thyroid hormone therapy for older adults with subclinical hypothyroidism (TRUST). N Engl J Med. 2017.',q:'Thyroid Hormone Therapy for Older Adults with Subclinical Hypothyroidism Stott 2017'},
-  {t:'Alexander EK, et al. 2017 guidelines of the American Thyroid Association for the diagnosis and management of thyroid disease during pregnancy and the postpartum. Thyroid. 2017.',q:'2017 Guidelines American Thyroid Association Thyroid Disease During Pregnancy and the Postpartum Alexander'}],
- note:'Síntese das diretrizes norte-americanas e do estudo TRUST.'
+  {t:'American Thyroid Association. Diretriz de doença tireoidiana antes, durante e após a gestação. Thyroid. 2026.',u:'https://doi.org/10.1177/10507256261445624'},
+  {t:'Febrasgo e Sociedade Brasileira de Endocrinologia e Metabologia. Diagnóstico e manejo do hipotireoidismo na gestação. 2022.',u:'https://www.scielo.br/j/rbgo/a/k6sc3tSFWg6KqJSGNVzyXvQ/?lang=en'}],
+ note:'Síntese das recomendações da ATA, do posicionamento Febrasgo/SBEM e do estudo TRUST.'
 },
 'p1tir1_2':{
  updated:'2026-11',
