@@ -1,3 +1,285 @@
+window.MASTER_ECG_QUESTION_REVISIONS = {
+  "m1_1": {
+    "version": 2,
+    "q": "Na velocidade de 25 mm/s, o pulso de calibração de 1 mV mede 5 mm. Como isso afeta as medidas no traçado?",
+    "o": [
+      "Interpretar voltagens e tempos como se o traçado tivesse o ganho convencional.",
+      "Ajustar a interpretação das voltagens e manter a medida dos tempos.",
+      "Ajustar a interpretação dos tempos e manter a medida das voltagens.",
+      "Ajustar a interpretação das voltagens e dos tempos pelo mesmo fator."
+    ],
+    "a": 1,
+    "rationales": [
+      "Os critérios em milímetros pressupõem ganho de 10 mm/mV. Neste traçado, 1 mV é representado por 5 mm.",
+      "O ganho de 5 mm/mV reduz a dimensão vertical à metade. A base horizontal segue a velocidade de 25 mm/s.",
+      "O ganho atua na altura das ondas. Para mudar a conversão dos intervalos, seria preciso mudar a velocidade.",
+      "O ganho vertical e a velocidade horizontal são controles independentes. Apenas o primeiro difere do padrão descrito."
+    ],
+    "why": "A conversão vertical é 5 mm por mV. Para aplicar critérios em milímetros definidos em 10 mm/mV, converta a voltagem ou ajuste a amplitude aparente. Os intervalos permanecem interpretáveis na escala de tempo impressa.",
+    "sourceUrl": "https://doi.org/10.1161/CIRCULATIONAHA.106.180200"
+  },
+  "m2_2": {
+    "version": 2,
+    "o": [
+      "Usar a estabilidade de uma alteração para afastar uma síndrome coronariana aguda.",
+      "Identificar alterações novas ao compará-las com o padrão basal do paciente.",
+      "Usar a frequência prévia para corrigir a medida dos intervalos no exame atual.",
+      "Classificar a gravidade de um achado pelo intervalo de tempo entre os exames."
+    ],
+    "a": 1,
+    "rationales": [
+      "A cronicidade de um achado ajuda a interpretá-lo, mas sintomas novos podem ter causa aguda mesmo com ECG semelhante.",
+      "A comparação esclarece se alterações de condução ou repolarização já eram conhecidas ou apareceram no contexto atual.",
+      "Intervalos dependentes da frequência devem ser avaliados com a frequência do traçado atual.",
+      "A distância entre exames não define gravidade. Integre o tipo de alteração, sintomas e evolução."
+    ],
+    "why": "Um ECG anterior é particularmente útil quando bloqueios ou alterações de repolarização dificultam interpretar o exame atual. A comparação complementa a avaliação clínica e não deve retardar atendimento urgente.",
+    "sourceUrl": "https://www.jacc.org/doi/full/10.1016/j.jacc.2022.08.750"
+  },
+  "m3_2": {
+    "version": 2,
+    "q": "O ECG mostra taquicardia regular de QRS estreito a 150 bpm. Ao examinar as derivações inferiores, observam-se ondas atriais contínuas em serrilha a aproximadamente 300/min. Qual ritmo explica o traçado?",
+    "o": [
+      "Taquicardia atrial focal com condução atrioventricular em proporção fixa.",
+      "Flutter atrial com condução atrioventricular em proporção de 2 para 1.",
+      "Taquicardia por reentrada nodal atrioventricular com ativação atrial retrógrada.",
+      "Fibrilação atrial com transmissão ventricular regular em frequência elevada."
+    ],
+    "a": 1,
+    "rationales": [
+      "Taquicardia focal pode ter bloqueio AV. A atividade atrial contínua, sem linha isoelétrica clara e com serrilha inferior, favorece flutter.",
+      "Atividade atrial regular próxima de 300/min e ventricular de 150/min descreve duas ondas atriais para cada QRS, no padrão de flutter.",
+      "Na reentrada nodal típica, a ativação atrial retrógrada se relaciona a cada ciclo da reentrada. Serrilha atrial sustentada a 300/min sugere outro mecanismo.",
+      "A fibrilação atrial tem atividade atrial desorganizada. As ondas regulares e repetitivas deste exame sustentam flutter."
+    ],
+    "why": "Uma taquicardia estreita regular a 150/min deve levantar suspeita de flutter, mas a frequência isolada não o diagnostica. A morfologia e a relação da atividade atrial com os QRS resolvem o caso.",
+    "sourceUrl": "https://doi.org/10.1093/eurheartj/ehz467"
+  },
+  "m4_0": {
+    "version": 2,
+    "q": "Onda P, QRS e onda T são predominantemente negativos em DI. aVR é globalmente positivo e a progressão de R nas precordiais esquerdas está preservada. Qual explicação é mais provável?",
+    "o": [
+      "Dextrocardia com orientação direita do coração no plano torácico.",
+      "Troca entre os eletrodos do braço direito e do braço esquerdo.",
+      "Troca entre o eletrodo do braço esquerdo e o da perna esquerda.",
+      "Ritmo atrial ectópico com ativação atrial dirigida para a direita."
+    ],
+    "a": 1,
+    "rationales": [
+      "A dextrocardia também pode tornar DI negativo e aVR positivo. Em precordiais esquerdas, a progressão de R costuma estar invertida ou atenuada.",
+      "A troca entre os braços inverte DI e permuta aVR com aVL sem alterar as precordiais.",
+      "A troca do braço com a perna altera outro conjunto de derivações dos membros. Ela não produz a inversão típica de DI com permuta esperada de aVR e aVL.",
+      "Ritmo ectópico pode mudar a onda P, mas não explica a inversão simultânea das polaridades de P, QRS e T em DI."
+    ],
+    "why": "A polaridade invertida de DI com precordiais preservadas sugere reversão dos eletrodos dos braços. Confirme o posicionamento e repita o ECG.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10685096/"
+  },
+  "m7_0": {
+    "version": 2,
+    "o": [
+      "A soma é de 37 mm e fica abaixo do limiar de 40 mm.",
+      "A soma é de 37 mm e ultrapassa o limiar de 35 mm.",
+      "A diferença é de 7 mm e fica abaixo do limiar de 35 mm.",
+      "O resultado é inconclusivo até obter a altura de R em V6."
+    ],
+    "a": 1,
+    "rationales": [
+      "O corte clássico para Sokolow–Lyon é 35 mm no ganho padrão, portanto 37 mm o ultrapassam.",
+      "Some a profundidade de S em V1 à maior R entre V5 e V6. A soma disponível de 37 mm já atinge o critério.",
+      "O método soma a magnitude de duas deflexões. Subtrair a profundidade da onda S altera o cálculo.",
+      "V6 pode oferecer uma onda R maior, mas não torna negativa uma soma que já passa do limiar usando V5."
+    ],
+    "why": "S em V1 mais a maior R de V5 ou V6 é o índice de Sokolow–Lyon. A soma atinge o critério eletrocardiográfico de voltagem, que não confirma isoladamente hipertrofia anatômica.",
+    "sourceUrl": "https://doi.org/10.1161/CIRCULATIONAHA.108.191097"
+  },
+  "m8_2": {
+    "version": 2,
+    "o": [
+      "Inversão da onda T em V5 e V6, com QRS predominantemente positivo.",
+      "Alargamento do QRS para 150 ms, com onda R entalhada em DI.",
+      "Supradesnivelamento do ST de 2 mm na mesma direção do QRS.",
+      "Ausência de onda q em V6, acompanhada de onda R alargada."
+    ],
+    "a": 2,
+    "rationales": [
+      "Onda T em direção oposta ao QRS pode ser alteração secundária do bloqueio.",
+      "QRS alargado e entalhes fazem parte da morfologia do BRE. Eles não demonstram oclusão aguda.",
+      "O supra concordante de pelo menos 1 mm integra os critérios de Sgarbossa. Com sintomas compatíveis, ele reforça fortemente a suspeita de infarto agudo.",
+      "Ausência de q lateral é esperada pela sequência de ativação septal no BRE."
+    ],
+    "why": "No bloqueio de ramo esquerdo é comum haver discordância secundária de ST e T. Supra concordante favorece lesão coronariana aguda e deve ser valorizado no contexto clínico.",
+    "sourceUrl": "https://doi.org/10.1056/NEJM199602223340801"
+  },
+  "m9_0": {
+    "version": 2,
+    "q": "Em ECG de repouso com linha de base estável e segmento TP bem visível, onde medir o desvio de ST para aplicar o critério de supra na suspeita de oclusão coronariana?",
+    "o": [
+      "Medir no pico de R e usar o segmento TP como referência.",
+      "Medir no ponto J e usar o segmento TP como referência.",
+      "Medir 80 ms após o ponto J e usar o segmento TP como referência.",
+      "Medir no início da onda T e usar o segmento TP como referência."
+    ],
+    "a": 1,
+    "rationales": [
+      "O pico de R ainda pertence ao QRS e mede uma deflexão de despolarização ventricular.",
+      "O ponto J é a junção entre o fim do QRS e o início do ST. Com TP bem visível, compare com essa linha isoelétrica.",
+      "Tempos fixos após J podem ser usados em outros protocolos. Os limiares de supra para o ECG inicial de síndrome coronariana são definidos no ponto J.",
+      "O início de T varia com a forma do traçado. Ele não é o instante de medição padronizado para o critério perguntado."
+    ],
+    "why": "Na avaliação inicial de oclusão coronariana, a elevação de ST é quantificada no ponto J em relação à linha de base. Um segmento TP bem definido ajuda a reconhecê-la.",
+    "sourceUrl": "https://doi.org/10.1161/CIR.0000000000000617"
+  },
+  "m9_1": {
+    "version": 2,
+    "o": [
+      "Isquemia subendocárdica anterior, com alterações primárias nas precordiais direitas.",
+      "Infarto de parede posterior, registrado em imagem de espelho nas precordiais anteriores.",
+      "Sobrecarga ventricular direita, com alterações secundárias nas precordiais direitas.",
+      "Bloqueio de ramo direito, com alteração secundária do ST em V1 a V3."
+    ],
+    "a": 1,
+    "rationales": [
+      "Infradesnivelamento anterior pode ocorrer por isquemia subendocárdica. A combinação com R proeminente e T positiva torna importante pesquisar acometimento posterior.",
+      "As derivações anteriores podem registrar a lesão posterior em espelho. V7–V9 acrescentam uma observação direta do território.",
+      "Sobrecarga direita pode dar onda R proeminente, mas o padrão de repolarização secundária frequentemente inclui T negativa. Integre eixo e demais derivações.",
+      "Bloqueio de ramo direito teria alteração de condução compatível, como QRS largo e R terminal proeminente. O conjunto descrito favorece pesquisar lesão posterior."
+    ],
+    "why": "Infra de ST em V1–V3 com T positiva e R proeminente deve levantar a hipótese de oclusão com acometimento posterior. As derivações V7–V9 podem demonstrar supra nesse território.",
+    "sourceUrl": "https://doi.org/10.1093/eurheartj/ehad191"
+  },
+  "m10_0": {
+    "version": 2,
+    "q": "Homem de 35 anos com dor torácica tem elevação de ST de 2,0 mm no ponto J em V2 e V3, sem bloqueio de ramo ou hipertrofia ventricular esquerda. Como interpretar esse valor pelo limiar eletrocardiográfico convencional?",
+    "o": [
+      "Preenche o critério por atingir o limiar de 1,0 mm em V2 e V3.",
+      "Fica abaixo do limiar de 2,5 mm aplicável às derivações V2 e V3.",
+      "Preenche o critério por atingir o limiar de 2,0 mm em V2 e V3.",
+      "Fica abaixo do limiar de 3,0 mm aplicável às derivações V2 e V3."
+    ],
+    "a": 1,
+    "rationales": [
+      "O corte geral de 1,0 mm não se aplica a V2–V3, que têm limiares específicos por idade e sexo.",
+      "Para homens com menos de 40 anos, o limiar convencional em V2–V3 é 2,5 mm. Dois milímetros ficam abaixo dele.",
+      "O valor de 2,0 mm em V2–V3 aplica-se a homens a partir de 40 anos.",
+      "O caso fica abaixo do limiar correto, mas 3,0 mm não é o ponto de corte adotado para essa faixa."
+    ],
+    "why": "Em homem de 35 anos, 2,0 mm em V2 e V3 não preenchem o limiar isolado de 2,5 mm. A ausência desse critério não exclui oclusão. Integre o quadro e repita a avaliação conforme necessidade.",
+    "sourceUrl": "https://doi.org/10.1161/CIR.0000000000000617"
+  },
+  "m10_1": {
+    "version": 2,
+    "q": "Em paciente com supradesnivelamento de ST em DII, DIII e aVF, qual complemento do ECG ajuda a pesquisar extensão direita sem atrasar o fluxo de reperfusão?",
+    "o": [
+      "Registrar V7–V9 e avaliar se há extensão da lesão para a parede posterior.",
+      "Registrar V3R e V4R para avaliar possível acometimento do ventrículo direito.",
+      "Registrar V1 e V2 em espaços mais altos para investigar padrão precordial alto.",
+      "Registrar V5 e V6 e investigar se há extensão da lesão para a parede lateral."
+    ],
+    "a": 1,
+    "rationales": [
+      "V7–V9 podem identificar extensão posterior, mas não são as derivações direitas que respondem à pergunta.",
+      "As derivações precordiais direitas, em especial V4R, avaliam infarto de ventrículo direito associado ao infarto inferior.",
+      "Precordiais direitas altas são usadas em contextos específicos, como investigação de padrão de Brugada. Não substituem V3R e V4R.",
+      "V5–V6 são precordiais laterais esquerdas. Elas não foram desenhadas para pesquisar diretamente acometimento do ventrículo direito."
+    ],
+    "why": "Infarto inferior pode se estender ao ventrículo direito. Registre as derivações direitas em paralelo ao atendimento, sem atrasar o fluxo de reperfusão.",
+    "sourceUrl": "https://doi.org/10.1093/eurheartj/ehad191"
+  },
+  "m10_2": {
+    "version": 2,
+    "o": [
+      "Injúria epicárdica difusa, como na pericardite com elevação difusa de ST.",
+      "Isquemia subendocárdica extensa, possível em doença multiarterial ou de tronco.",
+      "Injúria inferior focal, como na oclusão associada a supra em DII, DIII e aVF.",
+      "Lesão posterior localizada, registrada por imagem de espelho apenas em V1–V3."
+    ],
+    "a": 1,
+    "rationales": [
+      "Na pericardite típica o supra é difuso e aVR tende a mostrar infra. A combinação perguntada tem outro significado.",
+      "O padrão sugere isquemia subendocárdica global. Pode ocorrer em doença multiarterial ou de tronco, sem localizar sozinho a anatomia.",
+      "Lesão aguda inferior costuma ter elevação nas derivações inferiores, diferente do infra disseminado.",
+      "Lesão posterior pode causar infra anterior localizado. A distribuição difusa aponta para outro padrão."
+    ],
+    "why": "Infra difuso de ST com supra em aVR é um padrão de alto risco no contexto apropriado. Doença coronária extensa e desequilíbrio importante de oferta e consumo são causas possíveis. O traçado não estabelece, sozinho, oclusão aguda do tronco.",
+    "sourceUrl": "https://doi.org/10.1093/eurheartj/ehad191"
+  },
+  "m11_0": {
+    "version": 2,
+    "q": "Em uma mulher com ritmo regular a 60 bpm, o QT medido é de 480 ms. Qual QT corrigido se obtém pela fórmula de Bazett?",
+    "o": [
+      "440 ms.",
+      "480 ms.",
+      "500 ms.",
+      "530 ms."
+    ],
+    "a": 1,
+    "rationales": [
+      "O ajuste não encurta o QT a essa frequência. O RR é de um segundo.",
+      "QTc por Bazett é QT dividido pela raiz de RR em segundos. Para RR de um segundo, o divisor é um.",
+      "O valor de 500 ms é um marcador clínico de risco usado em outros contextos, mas não é o resultado do cálculo.",
+      "Esse valor exigiria um RR mais curto para o mesmo QT medido. O ritmo regular de 60 bpm fornece RR de um segundo."
+    ],
+    "why": "No ritmo regular a 60 bpm, RR = 1 s. Pela fórmula de Bazett, QTc = 480 ms. O valor requer interpretação com o contexto, a qualidade da medida e outras informações clínicas.",
+    "sourceUrl": "https://doi.org/10.1161/CIRCULATIONAHA.108.191096"
+  },
+  "m12_2": {
+    "version": 2,
+    "q": "Idosa com fibrilação atrial teve a dose do betabloqueador aumentada. O ECG mostra frequência ventricular de 35 bpm, intervalos RR irregularmente irregulares e ausência de ondas P organizadas. Como classificar o ritmo?",
+    "o": [
+      "Fibrilação atrial com bloqueio AV total e escape ventricular regular.",
+      "Fibrilação atrial com resposta ventricular lenta e intervalos irregulares.",
+      "Ritmo juncional de escape com ativação atrial retrógrada após os QRS.",
+      "Bradicardia sinusal com condução preservada entre ondas P sinusais e QRS."
+    ],
+    "a": 1,
+    "rationales": [
+      "Bloqueio AV completo durante FA costuma produzir escape regular, mesmo com atividade atrial fibrilatória.",
+      "Atividade atrial desorganizada e RR irregular mantêm o diagnóstico de FA. A frequência de 35 bpm caracteriza resposta lenta.",
+      "Escape juncional tende a ser regular e pode ter P retrógrada. Ele não explica o padrão irregular descrito.",
+      "Na bradicardia sinusal, esperam-se ondas P sinusais antes dos QRS. O traçado descrito não as apresenta."
+    ],
+    "why": "O aumento do betabloqueador pode contribuir para reduzir condução pelo nó AV, mas o traçado não estabelece sozinho a causa. Avalie medicações, sintomas e doença de condução conforme o quadro.",
+    "sourceUrl": "https://doi.org/10.1093/eurheartj/ehae176"
+  },
+  "m14_2": {
+    "version": 2,
+    "q": "Paciente com QT longo adquirido tem episódios recorrentes e autolimitados de taquicardia ventricular polimórfica, com QRS que gira em torno da linha de base. Entre os episódios mantém pulso e perfusão. Qual medida inicial ajuda a prevenir recorrências?",
+    "o": [
+      "Iniciar amiodarona intravenosa e corrigir o potássio, com monitorização do QT.",
+      "Administrar magnésio intravenoso e corrigir o potássio, removendo fatores do QT longo.",
+      "Iniciar betabloqueador intravenoso e corrigir o potássio, mantendo a frequência baixa.",
+      "Iniciar lidocaína intravenosa para isquemia e reservar magnésio para outra recorrência."
+    ],
+    "a": 1,
+    "rationales": [
+      "Amiodarona pode prolongar o QT e agravar torsades no contexto de QT longo adquirido.",
+      "Magnésio intravenoso, correção eletrolítica e retirada de gatilhos tratam recorrências de torsades com QT longo.",
+      "Bradicardia e pausas podem favorecer recorrências no QT longo adquirido. Betabloqueio agudo com bradicardia não é a estratégia do caso.",
+      "Lidocaína pode ter papel na TV polimórfica por isquemia com QT normal. O traçado basal com QT prolongado favorece magnésio."
+    ],
+    "why": "Trate recorrências de torsades associada a QT longo com magnésio e correção dos precipitantes. Se os episódios persistirem associados a pausas, discuta aumento da frequência. Uma TV polimórfica sustentada requer choque não sincronizado imediato.",
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support"
+  },
+  "m15_0": {
+    "version": 2,
+    "o": [
+      "Colher potássio sérico e iniciar tratamento após confirmação laboratorial.",
+      "Colher potássio em paralelo e administrar cálcio intravenoso sob monitorização.",
+      "Iniciar insulina com glicose e reservar cálcio para persistência do QRS largo.",
+      "Administrar bicarbonato como primeira medida e repetir o ECG antes do cálcio."
+    ],
+    "a": 1,
+    "rationales": [
+      "A confirmação é útil, mas o conjunto de insuficiência renal e alterações elétricas graves exige tratamento imediato.",
+      "O cálcio estabiliza a membrana miocárdica na suspeita de hipercalemia com alterações significativas de ECG. Colheita e tratamento podem andar em paralelo.",
+      "Insulina e glicose deslocam potássio para o intracelular. São complementares e não substituem a estabilização elétrica imediata com cálcio.",
+      "Bicarbonato pode ser adjuvante em contextos selecionados, especialmente em acidemia. Não substitui cálcio para proteger o miocárdio nesse ECG."
+    ],
+    "why": "QRS alargado, ondas T apiculadas e ondas P não identificáveis em insuficiência renal sugerem toxicidade elétrica por hipercalemia. O cálcio age sobre o miocárdio sem reduzir o potássio, e as medidas para reduzi-lo devem ser organizadas em paralelo.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7448835/"
+  }
+};
+/* Fim das revisões editoriais. */
 /* Curso de ECG em camadas. Texto autoral, com as referências de base em REFS.
    Progresso salvo dentro de store.study.ecg. Imagens reais vêm da base privada
    (LessonImages), nunca do repositório. */
@@ -347,16 +629,52 @@ const TRACINGS=[
 ];
 
 let view=null,tracing=null;
+const previousQuiz=new Map();
+const quizId=(m,index)=>m.id+'_'+index+(m.quiz[index].version?'-v'+m.quiz[index].version:'');
+const quizText=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+for(const m of MODULES){
+ m.quiz=m.quiz.map((question,index)=>{
+  const key=m.id+'_'+index;
+  const change=window.MASTER_ECG_QUESTION_REVISIONS?.[key];
+  if(!change)return question;
+  previousQuiz.set(key,question);
+  return {...question,...change};
+ });
+}
 
 function st(){const s=store.study||(store.study={version:1,since:new Date().toISOString(),reviews:{},steps:{},settings:{intervals:[1,3,7],dailyLimit:20}});const p=s.ecg||(s.ecg={});p.done=p.done||{};p.quiz=p.quiz||{};p.seen=p.seen||{};return p;}
 if(window.ReadingTime)MODULES.forEach(m=>{m.min=ReadingTime.minutes(m);});
 const doneCount=()=>MODULES.filter(m=>st().done[m.id]).length;
 const seenCount=()=>TRACINGS.filter(t=>st().seen[t.id]).length;
-function quizScore(m){const q=st().quiz;let right=0,answered=0;m.quiz.forEach((x,i)=>{const v=q[m.id+'_'+i];if(Number.isInteger(v)){answered++;if(v===x.a)right++;}});return {right,answered,total:m.quiz.length};}
+function quizScore(m){const q=st().quiz;let right=0,answered=0;m.quiz.forEach((x,i)=>{const v=q[quizId(m,i)];if(Number.isInteger(v)){answered++;if(v===x.a)right++;}});return {right,answered,total:m.quiz.length};}
 
+// Display positions are independent of the original numeric option IDs.
+const displayedAnswers=[1,0,3,2,0,2,1,3,1,3,0,2,3,2,1,0,3,1,2,0,1,2,0,3,0,1,2,3,2,0,3,1,0,2,3,1,2,1,0,3,2,1,3,0,2];
+function optionOrder(mi,qi,question){
+ const index=MODULES.slice(0,mi).reduce((sum,m)=>sum+m.quiz.length,0)+qi;
+ const target=displayedAnswers[index]%question.o.length;
+ const order=question.o.map((_,i)=>i);
+ if(Number.isInteger(target))[order[question.a],order[target]]=[order[target],order[question.a]];
+ return order;
+}
 function quizItem(mi,qi){
-  const m=MODULES[mi],x=m.quiz[qi],chosen=st().quiz[m.id+'_'+qi],answered=Number.isInteger(chosen);
-  return `<fieldset class="pocus-q" id="eq-${mi}-${qi}"><legend><span>Questão ${qi+1}</span>${x.q}</legend><div class="pocus-q-options">${x.o.map((o,oi)=>`<button type="button" class="pocus-q-opt${answered&&oi===x.a?' right':''}${answered&&oi===chosen&&oi!==x.a?' wrong':''}" aria-pressed="${chosen===oi}" onclick="ECGCourse.answer(${mi},${qi},${oi})"><b>${'ABCD'[oi]}</b><span>${o}</span></button>`).join('')}</div>${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[x.a]+'.'}</strong> ${x.why}</p>`:''}</fieldset>`;
+ const m=MODULES[mi],x=m.quiz[qi],oldKey=m.id+'_'+qi,chosen=st().quiz[quizId(m,qi)],answered=Number.isInteger(chosen);
+ const renderText=x.version?quizText:String;
+ const history=previousQuiz.get(oldKey),previousAnswer=st().quiz[oldKey];
+ const order=optionOrder(mi,qi,x);
+ const options=order.map((oi,visible)=>{
+  const o=x.o[oi];
+  const state=answered?(oi===x.a?' right':x.version||oi===chosen?' wrong':''):'';
+  const label=answered&&x.version?`<small class="pocus-quiz-verdict">${oi===x.a?'Correta':'Incorreta'}${oi===chosen?' · Sua escolha':''}</small>`:'';
+  const reason=answered&&x.rationales?.[oi]?`<p class="pocus-quiz-comment">${quizText(x.rationales[oi])}</p>`:'';
+  return `<div><button type="button" class="pocus-q-opt${state}" aria-pressed="${chosen===oi}" onclick="ECGCourse.answer(${mi},${qi},${oi})"><b>${'ABCD'[visible]}</b><span>${renderText(o)}${label}</span></button>${reason}</div>`;
+ }).join('');
+ const archive=history&&Number.isInteger(previousAnswer)?`<details class="pocus-quiz-history"><summary>Ver minha resposta anterior</summary><p>${history.q}</p><p><strong>Sua escolha:</strong> ${history.o[previousAnswer]||''}</p><p><strong>Gabarito anterior:</strong> ${history.o[history.a]}</p><p>${history.why}</p></details>`:'';
+ return `<fieldset class="pocus-q" id="eq-${mi}-${qi}">
+  <legend><span>Questão ${qi+1}</span>${renderText(x.q)}</legend>
+  ${archive}<div class="pocus-q-options">${options}</div>
+  ${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[order.indexOf(x.a)]+'.'}</strong> ${renderText(x.why)}</p>${x.sourceUrl?`<a href="${quizText(x.sourceUrl)}" target="_blank" rel="noopener noreferrer">Abrir referência desta questão ↗</a>`:''}`:''}
+ </fieldset>`;
 }
 function sectionMarkup(s){
   return `<section class="pocus-sec"><h3>${s.h}</h3>${(s.p||[]).map(t=>`<p>${t}</p>`).join('')}${s.list?`<ul>${s.list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${s.table?`<div class="pocus-table-wrap"><table class="pocus-table"><thead><tr>${s.table.head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}${s.after?`<p>${s.after}</p>`:''}</section>`;
@@ -411,14 +729,14 @@ function focusTop(){window.scrollTo({top:0,behavior:'instant'});const h=document
 function open(i){tracing=null;view=i===null?null:Math.max(0,Math.min(MODULES.length-1,Number(i)||0));render();focusTop();}
 function bank(){tracing=null;view='bank';render();focusTop();}
 function openTracing(i){tracing=Math.max(0,Math.min(TRACINGS.length-1,Number(i)||0));render();focusTop();}
-function answer(mi,qi,oi){const m=MODULES[mi];if(!m||!m.quiz[qi])return;st().quiz[m.id+'_'+qi]=oi;window.QNav?.registrar('ecg',m.id+'_'+qi,oi===m.quiz[qi].a,{tid:m.id,tema:m.title,q:m.quiz[qi].q,resource:'ecg'+':'+m.id+':'+qi});stateSave();const el=document.getElementById(`eq-${mi}-${qi}`);if(el)el.outerHTML=quizItem(mi,qi);}
+function answer(mi,qi,oi){const m=MODULES[mi],q=m?.quiz[qi];if(!q||!Number.isInteger(oi)||oi<0||oi>=q.o.length)return false;const id=quizId(m,qi);st().quiz[id]=oi;window.QNav?.registrar('ecg',id,oi===q.a,{tid:m.id,tema:m.title,q:q.q,resource:'ecg:'+m.id+':'+qi+(q.version?':v'+q.version:'')});stateSave();const el=document.getElementById(`eq-${mi}-${qi}`);if(el)el.outerHTML=quizItem(mi,qi);}
 function complete(id,value){st().done[id]=!!value;if(value)window.MasterActivity?.track('lesson_complete','ecg'+':'+id);stateSave();}
 function markSeen(id,value){st().seen[id]=!!value;stateSave();}
 function searchItems(){
   return MODULES.map((m,i)=>({type:'Módulo de ECG',label:m.title,sub:'Curso de ECG · '+m.layer,icon:'♡',action:()=>{navigate('ecg');open(i);},text:[m.title,m.summary,m.layer]}))
     .concat(TRACINGS.map((t,i)=>({type:'Traçado de ECG',label:'Traçado '+t.code,sub:t.focus,icon:'♡',action:()=>{navigate('ecg');openTracing(i);},text:[t.stem,t.focus,t.code]})));
 }
-window.QuestionReview?.registerCourse({bank:'ecg',label:'ECG',modules:MODULES,state:st,answer,open:mi=>{navigate('ecg');open(mi);} });
+window.QuestionReview?.registerCourse({bank:'ecg',label:'ECG',modules:MODULES,state:st,itemId:quizId,answer,open:mi=>{navigate('ecg');open(mi);} });
 return {page,open,bank,tracing:openTracing,answer,complete,markSeen,searchItems,modules:()=>MODULES.length,tracings:()=>TRACINGS.length,findId:id=>MODULES.findIndex(m=>m.id===id),titleOf:id=>MODULES.find(m=>m.id===id)?.title||''};
 })();
 window.ECGCourse=ECGCourse;

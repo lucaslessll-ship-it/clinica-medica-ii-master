@@ -2084,3 +2084,547 @@ window.MASTER_LAB_ACADEMY={
     }
   ]
 };
+
+/* Revisões editoriais de dezembro de 2026. As versões anteriores são preservadas. */
+window.MASTER_LAB_ACADEMY_REVISIONS = {
+  "fundamentos:case:0": {
+    "q": "Como agir enquanto se esclarece se o valor de potássio é confiável?",
+    "o": [
+      "Avaliar a gravidade e o ECG agora e repetir a dosagem em amostra adequada.",
+      "Esperar uma nova amostra para fazer o ECG e avaliar a gravidade.",
+      "Usar o ECG para decidir se o valor precisa de repetição laboratorial.",
+      "Usar o índice de hemólise para corrigir o valor e então avaliar a urgência."
+    ],
+    "a": 0,
+    "explanations": [
+      "Potássio de 6,4 mmol/L é potencialmente relevante. Avalie o risco logo e esclareça a interferência em paralelo.",
+      "Esperar confirmação pode atrasar a avaliação de hipercalemia verdadeira.",
+      "Um ECG normal não exclui hipercalemia. A nova amostra ainda tem valor para investigar artefato.",
+      "O grau de hemólise sinaliza interferência, mas não fornece correção clínica confiável do potássio."
+    ],
+    "why": "A hemólise libera potássio das células na amostra. Isso pode produzir elevação espúria, que precisa ser distinguida de hipercalemia verdadeira sem atrasar a avaliação.",
+    "sourceUrl": "https://guidelines.ukkidney.org/hyperkalaemia/6-summary-of-clinical-practice-guideline-for-hyperkalaemia/6-2-section-ii-hospital/"
+  },
+  "fundamentos:case:1": {
+    "q": "Qual interpretação da diferença é mais sustentada pelos dados das duas coletas?",
+    "o": [
+      "A segunda amostra favorece interferência pré-analítica na elevação inicial.",
+      "A primeira amostra favorece hipercalemia transitória já corrigida entre coletas.",
+      "A segunda amostra favorece erro das referências usadas para a primeira coleta.",
+      "A diferença favorece mudança de função renal no intervalo entre as coletas."
+    ],
+    "a": 0,
+    "explanations": [
+      "A coleta difícil com hemólise e a repetição adequada com potássio de 4,3 sustentam interferência na primeira amostra.",
+      "Hipercalemia transitória é possível em outros contextos, mas não houve dado de intervenção ou de mudança clínica que a sustente aqui.",
+      "O intervalo de referência não explica a diferença numérica entre amostras. A hemólise fornece explicação direta.",
+      "Não há dados de função renal que demonstrem essa mudança no intervalo."
+    ],
+    "why": "Comparar coletas sob condições descritas ajuda a identificar um problema pré-analítico. Documente as duas amostras e a interpretação feita para este episódio.",
+    "sourceUrl": "https://guidelines.ukkidney.org/hyperkalaemia/6-summary-of-clinical-practice-guideline-for-hyperkalaemia/6-2-section-ii-hospital/"
+  },
+  "fundamentos:quiz:0": {
+    "q": "O laudo marca um resultado como acima do intervalo de referência. O que se pode afirmar a partir dessa marca isolada?",
+    "o": [
+      "O resultado ultrapassou o intervalo informado pelo laboratório para aquele exame.",
+      "O resultado ultrapassou o limiar diagnóstico validado para a doença investigada.",
+      "O resultado ultrapassou o limite que define necessidade de intervenção imediata.",
+      "O resultado ultrapassou o limite a partir do qual o método perde precisão."
+    ],
+    "a": 0,
+    "explanations": [
+      "Essa é a informação contida no sinalizador do laudo. O significado exige a unidade, a hipótese e o contexto.",
+      "Intervalo de referência e ponto de decisão diagnóstica podem ser diferentes.",
+      "Uma marca fora da referência não é equivalente a um valor crítico ou a indicação de tratamento.",
+      "A faixa analítica do método precisa ser consultada separadamente do intervalo de referência."
+    ],
+    "why": "Um resultado fora do intervalo pode ocorrer sem doença. Valores dentro da referência também podem exigir investigação conforme a hipótese.",
+    "sourceUrl": "https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/"
+  },
+  "coagulacao:case:1": {
+    "q": "Que hipótese melhor explica a diferença entre o TTPa colhido no acesso e o TTPa da nova amostra periférica?",
+    "o": [
+      "Deficiência constitucional de fator, com normalização espontânea entre as coletas.",
+      "Contaminação da primeira amostra por heparina presente no acesso vascular.",
+      "Efeito sistêmico persistente da heparina igualmente presente nas duas amostras.",
+      "Excesso de citrato na nova amostra causando um TTPa falsamente normal."
+    ],
+    "a": 1,
+    "explanations": [
+      "Uma deficiência persistente é menos compatível com normalização na coleta periférica sem mudança clínica.",
+      "O uso de heparina no acesso, seguido de resultado periférico normal, sustenta contaminação da primeira coleta.",
+      "Um efeito sistêmico comparável tenderia a afetar a amostra periférica também. A diferença conforme o local da coleta favorece contaminação.",
+      "Citrato proporcionalmente excessivo tende a prolongar ensaios de coagulação. Não explica a normalização observada."
+    ],
+    "why": "Anticoagulante presente no local da coleta pode alterar o ensaio. Uma amostra periférica adequada permite reavaliar esse achado sem atribuí-lo a uma deficiência de fator.",
+    "sourceUrl": "https://arupconsult.com/content/prolonged-clotting-time-evaluation"
+  },
+  "coagulacao:quiz:0": {
+    "q": "Pessoa relata epistaxes recorrentes e sangramento prolongado após procedimento dentário. TP, TTPa e contagem plaquetária estão normais. Qual é a interpretação mais adequada?",
+    "o": [
+      "Resultados normais tornam desnecessária investigação específica de sangramento mucoso.",
+      "Resultados normais ainda permitem doença de von Willebrand ou disfunção plaquetária.",
+      "Resultados normais favorecem deficiência significativa de fatores da via extrínseca.",
+      "Resultados normais identificam uma causa local como explicação principal dos episódios."
+    ],
+    "a": 1,
+    "explanations": [
+      "A triagem avalia parte da coagulação plasmática. A história de sangramentos merece avaliação dirigida.",
+      "Algumas alterações da hemostasia primária preservam TP, TTPa e número de plaquetas. O fenótipo orienta testes específicos.",
+      "Deficiências relevantes da via extrínseca costumam alterar o TP. A história mucosa favorece avaliar a hemostasia primária.",
+      "Uma causa local pode contribuir para epistaxe, mas os exames não a identificam nem explicam outro local de sangramento."
+    ],
+    "why": "Antes de excluir uma coagulopatia, reúna a história pessoal ou familiar e o tipo de sangramento. Os testes de von Willebrand avaliam componentes que a triagem pode não detectar.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7805340/"
+  },
+  "coagulacao:quiz:1": {
+    "q": "Um paciente usa anticoagulante e fará avaliação laboratorial do efeito antes de um procedimento. Quais informações sobre o tratamento mais ajudam a escolher e interpretar o ensaio?",
+    "o": [
+      "Tempo total de tratamento e motivo original da anticoagulação.",
+      "Nome do fármaco e horário da última dose em relação à coleta.",
+      "Horário da próxima dose e duração prevista do tratamento.",
+      "Dose diária total e data em que começou a anticoagulação."
+    ],
+    "a": 1,
+    "explanations": [
+      "Indicação e duração ajudam a estimar risco trombótico, mas não informam qual ensaio responde ao fármaco ou em que fase ocorreu a coleta.",
+      "O ensaio adequado depende do fármaco. O momento desde a última dose influencia a concentração e a interpretação.",
+      "Conhecer a próxima dose facilita decisões futuras, mas não informa exposição na hora da coleta.",
+      "Dose e início são úteis, porém agentes com a mesma frequência de uso podem interferir em ensaios diferentes."
+    ],
+    "why": "Anticoagulantes variam em mecanismo e cinética. Informe fármaco, dose e tempo da coleta em relação à última administração, junto ao contexto clínico.",
+    "sourceUrl": "https://arupconsult.com/content/prolonged-clotting-time-evaluation"
+  },
+  "coagulacao:quiz:2": {
+    "q": "Em suspeita de tromboembolismo venoso, um paciente estável com probabilidade pré-teste baixa apresenta dímero D acima do ponto de corte aplicável. Como integrar o resultado?",
+    "o": [
+      "Interpretar o resultado como evidência suficiente para diagnosticar tromboembolismo.",
+      "Interpretar o resultado com a probabilidade clínica e avançar para a imagem indicada.",
+      "Interpretar a baixa probabilidade como suficiente para dispensar a próxima etapa.",
+      "Interpretar a elevação como indicação para confirmar o diagnóstico por repetição do dímero D."
+    ],
+    "a": 1,
+    "explanations": [
+      "Elevação é inespecífica e pode ocorrer em vários contextos. Ela não localiza um trombo nem confirma o diagnóstico.",
+      "No percurso que começa pelo dímero D, um resultado acima do ponto de corte leva a completar a investigação com a imagem apropriada.",
+      "A probabilidade baixa justifica a estratégia de triagem. Depois de um teste positivo, ela não encerra o percurso.",
+      "Um segundo dímero D também é inespecífico. A etapa confirmatória depende da hipótese e do método de imagem."
+    ],
+    "why": "O dímero D é útil sobretudo para exclusão quando negativo em um percurso validado. Após resultado positivo, a probabilidade e o quadro clínico orientam a imagem.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6258916/"
+  },
+  "glicemia:case:0": {
+    "q": "Que mecanismo pode explicar a HbA1c relativamente baixa em relação à glicemia de jejum neste caso?",
+    "o": [
+      "Maior sobrevida eritrocitária com redução do tempo de exposição à glicose.",
+      "Menor glicemia nas últimas horas com redução imediata da HbA1c medida.",
+      "Menor sobrevida eritrocitária com redução do tempo disponível para glicação.",
+      "Maior sobrevida eritrocitária com eliminação acelerada da hemoglobina glicada."
+    ],
+    "a": 2,
+    "explanations": [
+      "Maior sobrevida tende a aumentar o tempo de exposição à glicose e pode elevar a HbA1c.",
+      "A HbA1c reflete exposição ao longo da vida das hemácias. Uma oscilação imediata não explica sua redução por esse mecanismo.",
+      "Na hemólise, a sobrevida abreviada pode reduzir a HbA1c em relação à exposição glicêmica.",
+      "Maior sobrevida não causa eliminação acelerada de hemoglobina glicada. O descompasso esperado na hemólise envolve menor sobrevida."
+    ],
+    "why": "Em condições que alteram a relação entre HbA1c e glicemia, use critérios de glicose plasmática para o diagnóstico, conforme o contexto.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183/"
+  },
+  "glicemia:quiz:3": {
+    "q": "Adulto com diabetes apresenta vômitos, respiração profunda e glicose capilar elevada. Quais medidas iniciais melhor caracterizam possível cetoacidose?",
+    "o": [
+      "Glicose plasmática, HbA1c, osmolaridade e função renal.",
+      "Glicose plasmática, eletrólitos, osmolaridade e cetonúria.",
+      "Glicose plasmática, cetonemia, gasometria venosa e eletrólitos.",
+      "Glicose plasmática, gasometria venosa, lactato e HbA1c."
+    ],
+    "a": 2,
+    "explanations": [
+      "A osmolalidade e a função renal podem ser úteis, mas esse conjunto não identifica cetose e acidemia.",
+      "A cetonúria pode ajudar quando a cetonemia não está disponível. Falta avaliar diretamente o componente metabólico com pH e bicarbonato.",
+      "A glicose, os corpos cetônicos e o equilíbrio ácido-base identificam o padrão. Eletrólitos ajudam a orientar o tratamento.",
+      "A gasometria e o lactato podem esclarecer acidose, mas não medem cetose. A HbA1c não caracteriza a crise atual."
+    ],
+    "why": "Para avaliar cetoacidose, documente cetose e acidose além da glicose e do histórico de diabetes. Beta-hidroxibutirato é preferível quando disponível.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11272983/"
+  },
+  "lipidios:case:0": {
+    "q": "Com triglicerídeos de 620 mg/dL e LDL calculado suprimido pelo laboratório, como completar a avaliação sem produzir um valor enganoso?",
+    "o": [
+      "Aplicar a fórmula de Friedewald aos valores disponíveis e registrar o resultado estimado.",
+      "Usar colesterol não-HDL como valor de LDL para categorizar o risco de forma provisória.",
+      "Repetir o perfil em jejum e liberar o LDL calculado mesmo se persistir a limitação do método.",
+      "Confirmar a limitação com o laboratório e escolher um marcador ou método adequado."
+    ],
+    "a": 3,
+    "explanations": [
+      "A fórmula de Friedewald perde validade com triglicerídeos muito elevados. Calcular manualmente não resolve a limitação.",
+      "Não-HDL é um marcador útil, mas representa mais frações aterogênicas do que apenas LDL.",
+      "Repetir em jejum pode ser apropriado. O método continua precisando ser válido para os triglicerídeos obtidos.",
+      "Não-HDL ou ApoB podem complementar a avaliação, e uma medida de LDL exige método adequado ao perfil e verificado com o laboratório."
+    ],
+    "why": "O campo em branco sinaliza que a estimativa não foi liberada nas condições do laudo. Use alternativas com identificação própria, sem tratá-las como valores equivalentes de LDL.",
+    "sourceUrl": "https://arupconsult.com/content/cardiovascular-disease-traditional-risk-markers"
+  },
+  "hepatico:case:1": {
+    "q": "O que a bilirrubina conjugada elevada acrescenta ao padrão de fosfatase alcalina e GGT?",
+    "o": [
+      "Reforça a origem hepatobiliar e orienta investigação da causa da colestase.",
+      "Localiza a alteração nas vias biliares extra-hepáticas e define o nível da obstrução.",
+      "Reclassifica o padrão como hepatocelular porque a bilirrubina direta está elevada.",
+      "Quantifica a perda de função de síntese e determina o grau de insuficiência hepática."
+    ],
+    "a": 0,
+    "explanations": [
+      "Predomínio de fosfatase alcalina, GGT e bilirrubina conjugada reforçam a investigação hepatobiliar. Ainda há causas intra e extra-hepáticas possíveis.",
+      "O perfil apoia colestase, mas não localiza obstrução. História, exames e imagem ajudam a diferenciar.",
+      "A classificação do padrão depende da relação entre ALT e fosfatase alcalina. A bilirrubina direta também aumenta na colestase.",
+      "Bilirrubina diz respeito à excreção e à função hepatobiliar. A síntese exige outros dados, como tempo de protrombina e albumina no contexto."
+    ],
+    "why": "Integre as frações da bilirrubina com a magnitude relativa das enzimas. O conjunto orienta o caminho diagnóstico sem definir sozinho a etiologia.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/27995906/"
+  },
+  "proteinas:case:1": {
+    "q": "O que a confirmação de proteinúria importante e persistente muda na investigação da hipoalbuminemia?",
+    "o": [
+      "Prioriza baixa ingestão como explicação porque alterações nutricionais causam perda urinária importante.",
+      "Identifica perda urinária relevante e orienta quantificar e investigar sua origem.",
+      "Identifica doença glomerular específica pela magnitude da perda, sem avaliar sedimento.",
+      "Torna desnecessário considerar síntese hepática porque a perda urinária explica toda a albumina baixa."
+    ],
+    "a": 1,
+    "explanations": [
+      "A baixa ingestão pode coexistir, mas não explica por si só a proteinúria importante.",
+      "A perda urinária pode contribuir para a hipoalbuminemia. Sua magnitude, o sedimento e a função renal orientam investigação.",
+      "Grande quantidade de proteína pode sugerir perda glomerular. O resultado não distingue sozinho as doenças específicas.",
+      "A proteinúria estabelece um mecanismo plausível, sem excluir mecanismos concomitantes."
+    ],
+    "why": "Associe edema e albumina baixa à confirmação de perda de proteína, mas procure a origem renal e avalie outros mecanismos de hipoalbuminemia conforme a clínica.",
+    "sourceUrl": "https://www.niddk.nih.gov/health-information/kidney-disease/nephrotic-syndrome-adults"
+  },
+  "proteinas:quiz:1": {
+    "q": "Um pico estreito sugestivo de componente monoclonal aparece na eletroforese sérica. Qual é a interpretação inicial?",
+    "o": [
+      "O padrão confirma mieloma ativo e permite escolher o esquema terapêutico.",
+      "O padrão justifica caracterizar a proteína e investigar doenças clonais no contexto clínico.",
+      "O padrão define gamopatia de significado indeterminado se o hemograma estiver normal.",
+      "O padrão diferencia mieloma assintomático de doença ativa pela altura do pico isolada."
+    ],
+    "a": 1,
+    "explanations": [
+      "Mieloma ativo requer critérios adicionais, incluindo avaliação de eventos definidores e do clone.",
+      "Imunofixação, cadeias leves livres e avaliação de manifestações ajudam a caracterizar o achado.",
+      "Hemograma normal não é suficiente para classificar uma gamopatia. Outros marcadores e critérios podem mudar a conclusão.",
+      "A magnitude do pico ajuda na avaliação, mas não classifica sozinha o estágio ou a atividade."
+    ],
+    "why": "A eletroforese levanta uma hipótese. A classificação exige identificar a proteína, avaliar o clone quando indicado e procurar sinais de lesão orgânica.",
+    "sourceUrl": "https://arupconsult.com/content/plasma-cell-dyscrasias"
+  },
+  "fezes:case:1": {
+    "q": "Como o uso recente de anti-inflamatório deve influenciar a avaliação da diarreia persistente com perda de peso?",
+    "o": [
+      "Adiar a investigação até repetir a calprotectina após revisar o uso do anti-inflamatório.",
+      "Tratar presumivelmente uma doença inflamatória intestinal pela calprotectina e pela perda de peso.",
+      "Considerar efeito do anti-inflamatório e prosseguir a investigação dos sintomas de alarme.",
+      "Atribuir os sintomas a enteropatia medicamentosa e investigar causas infecciosas apenas se houver febre."
+    ],
+    "a": 2,
+    "explanations": [
+      "Repetir calprotectina pode ser útil em situações selecionadas. A perda de peso torna inadequado deixar a investigação depender apenas desse reteste.",
+      "Calprotectina apoia a presença de inflamação intestinal, mas não define a etiologia nem sustenta sozinha tratamento específico.",
+      "Anti-inflamatórios são uma possibilidade na interpretação do marcador. Diarreia persistente e emagrecimento continuam exigindo avaliação.",
+      "A exposição é relevante, mas não prova enteropatia medicamentosa. Algumas infecções persistentes também podem ocorrer sem febre."
+    ],
+    "why": "Calprotectina elevada não separa por si só inflamação por fármaco de outras causas. Os sintomas de alarme orientam a prioridade da investigação.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6204957/"
+  },
+  "fezes:quiz:3": {
+    "q": "Paciente tem diarreia persistente após exposição a água não tratada. Uma única pesquisa microscópica de parasitas foi negativa. Qual estratégia melhor avalia a hipótese de giardíase?",
+    "o": [
+      "Repetir a microscopia na mesma amostra para compensar a eliminação intermitente.",
+      "Considerar a giardíase improvável e suspender a investigação parasitológica.",
+      "Planejar amostras em dias separados e considerar teste dirigido ao agente.",
+      "Substituir a pesquisa em fezes por sorologia como teste confirmatório inicial."
+    ],
+    "a": 2,
+    "explanations": [
+      "Reler uma amostra pode corrigir uma falha de observação, mas não resolve a ausência do parasita naquela coleta.",
+      "Um exame isolado pode perder casos. Exposição, quadro clínico, coleta e método influenciam a sensibilidade.",
+      "Coletas em dias distintos aumentam o rendimento. Métodos específicos para Giardia podem ser usados de acordo com disponibilidade e protocolo.",
+      "Para suspeita de giardíase intestinal, métodos em fezes investigam o agente diretamente. Sorologia não é a confirmação inicial recomendada."
+    ],
+    "why": "A eliminação nas fezes pode variar. Interprete a amostra negativa à luz da suspeita e escolha nova coleta ou método adequado.",
+    "sourceUrl": "https://www.cdc.gov/giardia/hcp/diagnosis-testing/"
+  },
+  "endocrino:case:0": {
+    "q": "Qual é a melhor próxima etapa para esclarecer a discordância entre os testes tireoidianos e a avaliação clínica?",
+    "o": [
+      "Solicitar anticorpo contra o receptor de TSH para atribuir o padrão à doença de Graves.",
+      "Solicitar cintilografia para caracterizar a etiologia antes de confirmar o perfil hormonal.",
+      "Repetir a mesma dosagem na mesma amostra e interpretar qualquer repetição como confirmação.",
+      "Rever clínica e suplementos e discutir com o laboratório como confirmar o perfil hormonal."
+    ],
+    "a": 3,
+    "explanations": [
+      "O anticorpo pode ajudar após estabelecer tireotoxicose. O padrão isolado ainda pode refletir interferência.",
+      "Cintilografia pode ser útil para etiologia em casos selecionados. Primeiro esclareça a validade dos resultados.",
+      "Repetir a mesma amostra na mesma plataforma pode reproduzir a mesma interferência.",
+      "Explorar exposição a suplementos e consultar o laboratório ajuda a selecionar nova coleta ou método não suscetível."
+    ],
+    "why": "A ausência de sintomas não exclui doença, mas aumenta a importância de verificar a coerência da medida antes da investigação etiológica ou do tratamento.",
+    "sourceUrl": "https://arupconsult.com/content/analytical-considerations-evaluation-thyroid-function"
+  },
+  "endocrino:quiz:0": {
+    "q": "Um perfil com TSH baixo e T4 livre alto é incompatível com a evolução clínica. A pessoa usa suplemento de biotina e o laboratório confirma que o ensaio pode sofrer interferência. Qual estratégia ajuda a distinguir efeito analítico de doença?",
+    "o": [
+      "Repetir o perfil na mesma plataforma e confirmar tireotoxicose se o padrão se mantiver.",
+      "Usar apenas o TSH do mesmo ensaio para definir se há excesso de hormônio.",
+      "Aplicar um fator de correção ao T4 livre com base na dose de biotina informada.",
+      "Combinar com o laboratório nova coleta ou um método que evite a interferência."
+    ],
+    "a": 3,
+    "explanations": [
+      "Sem mudança nas condições, repetir o ensaio pode reproduzir a interferência.",
+      "O TSH também pode sofrer interferência. A direção e a magnitude dependem do método.",
+      "Não há correção universal pela dose ingerida. A exposição e os limiares variam por plataforma.",
+      "Confirme a plataforma, a exposição e as condições recomendadas pelo laboratório. Um ensaio alternativo pode ajudar a testar a hipótese."
+    ],
+    "why": "Ensaios dependentes de biotina podem mostrar TSH falsamente baixo e T4 livre falsamente alto. A confirmação depende do método e da história.",
+    "sourceUrl": "https://arupconsult.com/content/analytical-considerations-evaluation-thyroid-function"
+  },
+  "endocrino:quiz:1": {
+    "q": "Pessoa com antecedente de cirurgia hipofisária apresenta T4 livre baixo em duas coletas e TSH dentro da referência. Qual interpretação é mais adequada?",
+    "o": [
+      "O TSH normal demonstra resposta hipofisária preservada quando o T4 livre está baixo.",
+      "O padrão confirma hipotireoidismo primário porque o T4 livre está abaixo da referência.",
+      "O TSH dentro da referência torna a alteração do T4 livre incompatível com doença tireoidiana.",
+      "O TSH pode estar inapropriadamente normal para o T4 livre, sugerindo hipotireoidismo central."
+    ],
+    "a": 3,
+    "explanations": [
+      "Para compensar T4 livre baixo, seria esperado TSH mais elevado se o eixo estivesse íntegro.",
+      "Hipotireoidismo primário manifesto costuma combinar T4 livre baixo com elevação do TSH.",
+      "Na doença hipofisária, o valor dentro da faixa não garante resposta adequada. Também é preciso revisar doença intercorrente e método.",
+      "O antecedente hipofisário e a ausência de elevação compensatória tornam plausível o hipotireoidismo central."
+    ],
+    "why": "O TSH deve ser lido em relação ao T4 livre. Antes de concluir a causa e tratar, considere interferências, contexto clínico e outros eixos hipofisários.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6198777/"
+  },
+  "inflamacao:case:0": {
+    "q": "O que a PCR de 80 mg/L acrescenta à avaliação da dor articular antes de identificar o foco?",
+    "o": [
+      "Apoia presença de inflamação e orienta investigação da causa pelo quadro articular.",
+      "Favorece etiologia bacteriana o bastante para definir o foco articular como infeccioso.",
+      "Favorece etiologia autoimune o bastante para dispensar investigar outras causas.",
+      "Localiza a inflamação nas articulações porque a dor é o sintoma predominante."
+    ],
+    "a": 0,
+    "explanations": [
+      "PCR elevada apoia resposta inflamatória. O padrão da dor e os demais achados ajudam a formular hipóteses.",
+      "Infecção é possível, mas a PCR não define o agente nem o sítio.",
+      "Inflamação autoimune pode elevar PCR. O marcador não exclui infecção ou outras causas.",
+      "Dor e PCR devem ser interpretadas em conjunto. A concentração não localiza a fonte de inflamação."
+    ],
+    "why": "Use a PCR para contextualizar atividade inflamatória. A investigação do foco e da etiologia depende da história, do exame e de testes dirigidos.",
+    "sourceUrl": "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/"
+  },
+  "inflamacao:case:1": {
+    "q": "Como a sinovite e a rigidez matinal modificam a interpretação da PCR elevada?",
+    "o": [
+      "Favorecem um fenótipo articular inflamatório, com etiologia a esclarecer.",
+      "Favorecem etiologia autoimune a ponto de afastar investigação infecciosa.",
+      "Favorecem etiologia bacteriana porque a PCR e a sinovite estão presentes.",
+      "Favorecem etiologia degenerativa porque a PCR caiu no acompanhamento."
+    ],
+    "a": 0,
+    "explanations": [
+      "Sinovite e rigidez refinam o fenótipo, mas podem ter causas diferentes. A PCR segue inespecífica.",
+      "Uma doença autoimune ganha plausibilidade. O padrão articular e o contexto ainda orientam a avaliação de infecção quando pertinente.",
+      "Sinovite pode ter causa bacteriana, autoimune, por cristais ou outras. A PCR não distingue isoladamente.",
+      "Uma tendência de queda indica mudança na atividade inflamatória, mas não define origem degenerativa."
+    ],
+    "why": "O exame articular acrescenta informação de localização e padrão. A proteína C-reativa informa a resposta inflamatória sistêmica e não atribui uma causa às articulações.",
+    "sourceUrl": "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/"
+  },
+  "inflamacao:quiz:0": {
+    "q": "Uma pessoa tem tosse há uma semana, sinais vitais estáveis e PCR elevada. Qual é um uso adequado do marcador nesta avaliação?",
+    "o": [
+      "Usar a PCR para apoiar a avaliação inflamatória e investigar a causa conforme os demais achados.",
+      "Usar a PCR para distinguir pneumonia bacteriana de infecção viral antes do exame respiratório.",
+      "Usar a PCR para localizar a inflamação no pulmão se não houver febre naquele momento.",
+      "Usar a PCR como indicação de antibiótico quando ultrapassar a referência do laboratório."
+    ],
+    "a": 0,
+    "explanations": [
+      "O exame informa sobre resposta inflamatória. A avaliação clínica orienta a necessidade de investigação de pneumonia ou de outro foco.",
+      "Os valores podem se sobrepor entre causas bacterianas e virais. Exame e investigação dirigida continuam relevantes.",
+      "Uma PCR elevada não aponta o órgão acometido. A ausência de febre também não localiza o foco.",
+      "Um valor fora da referência não define indicação de antibiótico. Considere a hipótese, gravidade e evidências específicas."
+    ],
+    "why": "A utilidade da PCR depende da pergunta clínica. O marcador pode apoiar avaliação e evolução, mas não determina o sítio, o agente ou o tratamento isoladamente.",
+    "sourceUrl": "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/"
+  },
+  "inflamacao:quiz:1": {
+    "q": "Duas pessoas têm PCR de 120 mg/L. Uma tem achados compatíveis com infecção bacteriana e a outra tem manifestação inflamatória autoimune em avaliação. O que o valor comum permite concluir?",
+    "o": [
+      "Há resposta inflamatória importante em ambas, sem distinção etiológica pelo valor.",
+      "A causa bacteriana é mais provável em ambas porque a concentração passa de 100 mg/L.",
+      "A causa autoimune é mais provável em ambas porque os valores são iguais.",
+      "Há gravidade clínica equivalente em ambas porque a magnitude do marcador é a mesma."
+    ],
+    "a": 0,
+    "explanations": [
+      "Infecção e inflamação estéril podem elevar a PCR. A hipótese etiológica depende dos demais dados.",
+      "Valores muito altos podem aumentar suspeita de infecção em alguns contextos, mas não confirmam origem bacteriana.",
+      "Igualdade de concentração não define o mecanismo que elevou a PCR.",
+      "Um mesmo valor pode acompanhar quadros com disfunção orgânica e prognósticos distintos."
+    ],
+    "why": "A PCR descreve parte da resposta inflamatória. Para diferenciar as causas, combine fenótipo, dados de órgãos envolvidos e exames dirigidos.",
+    "sourceUrl": "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/"
+  },
+  "sorologias:case:1": {
+    "q": "Que característica do teste justifica repetir a avaliação depois de um resultado não reagente tão precoce?",
+    "o": [
+      "A quantidade de anticorpos do teste inicial permite calcular quando ocorrerá a soroconversão.",
+      "O alvo do ensaio pode ainda estar abaixo do nível detectável na coleta precoce.",
+      "O resultado não reagente indica ausência de vírus naquele dia, mas não nos dias seguintes.",
+      "A janela da exposição é definida pela presença de sintomas e independe do tipo de ensaio."
+    ],
+    "a": 1,
+    "explanations": [
+      "Um laudo não reagente não prevê o momento individual de soroconversão.",
+      "RNA, antígeno e anticorpos tornam-se detectáveis em momentos diferentes. A estratégia de seguimento depende do teste e da exposição.",
+      "Um teste pode ser não reagente apesar de infecção na fase inicial, quando o alvo ainda não é detectável.",
+      "Os intervalos de detecção dependem da tecnologia, da amostra e das circunstâncias. Sintomas não definem a janela."
+    ],
+    "why": "A coleta basal documenta a situação naquele momento, com limites para excluir uma infecção recente. Avalie medidas pós-exposição em tempo hábil e programe seguimento segundo o protocolo.",
+    "sourceUrl": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/aids-hiv/janela-e-sistema-imunologicos/janela-e-sistema-imunologico/"
+  },
+  "sorologias:quiz:3": {
+    "q": "Um laboratório obtém resultado reagente no primeiro ensaio de triagem de um algoritmo diagnóstico de HIV. Como deve descrever esse achado nesta etapa?",
+    "o": [
+      "Infecção confirmada pelo primeiro teste, com indicação de investigação para estadiar.",
+      "Primeiro teste reagente, com investigação a completar pelo algoritmo diagnóstico aplicável.",
+      "Resultado inválido por discordância com o exame clínico, com coleta repetida do mesmo teste.",
+      "Infecção provável apenas se a reatividade superar um limiar acima do ponto de corte."
+    ],
+    "a": 1,
+    "explanations": [
+      "O primeiro resultado pode iniciar a confirmação, mas não substitui as etapas do fluxo.",
+      "A redação comunica exatamente o passo concluído. O algoritmo orienta o ensaio seguinte conforme o método e o contexto.",
+      "Um teste pode ser válido em uma pessoa sem sintomas. A falta de manifestações não é motivo para invalidá-lo.",
+      "Uma reação acima do ponto de corte do ensaio não define diagnóstico pelo grau de reatividade isolado."
+    ],
+    "why": "Rastreio e conclusão diagnóstica são etapas distintas. Registre a reatividade no método usado e prossiga pelo fluxo validado.",
+    "sourceUrl": "https://linhasdecuidado.saude.gov.br/portal/hiv/unidade-de-atencao-primaria/planejamento-terapeutico/"
+  },
+  "autoimunidade:case:1": {
+    "q": "Qual conclusão documenta melhor o FAN reagente após a avaliação clínica dirigida?",
+    "o": [
+      "FAN reagente com diagnóstico de lúpus em fase anterior ao envolvimento de órgãos.",
+      "FAN reagente compatível com doença autoimune sistêmica em atividade laboratorial.",
+      "FAN reagente, com avaliação atual sem manifestações suficientes para diagnosticar lúpus.",
+      "FAN reagente de origem não autoimune pela ausência de alterações no exame de urina."
+    ],
+    "a": 2,
+    "explanations": [
+      "ANA positivo pode anteceder manifestações em alguns casos, mas esse dado não permite diagnosticar lúpus pré-clínico na pessoa descrita.",
+      "Atividade de doença pressupõe diagnóstico e avaliação dos órgãos. FAN isolado não estabelece nenhum dos dois.",
+      "Essa redação descreve o achado e o limite da avaliação. O contexto e a evolução orientam decisões posteriores.",
+      "Uma urina sem alterações descreve a avaliação renal daquele momento. Não identifica a origem da reatividade do FAN."
+    ],
+    "why": "FAN pode ser positivo em pessoas sem doença sistêmica. Título, padrão e achados clínicos orientam a investigação, sem transformar reatividade isolada em diagnóstico.",
+    "sourceUrl": "https://rheumatology.org/I-Am-A/Patient-Caregiver/Diseases-Conditions/Antinuclear-Antibodies-ANA"
+  },
+  "autoimunidade:quiz:3": {
+    "q": "Em pessoa com lúpus estabelecido, C3 e C4 estão dentro da referência, mas surge proteinúria persistente. Como interpretar os resultados?",
+    "o": [
+      "Usar complementos normais para atribuir a proteinúria a outra causa.",
+      "Usar complementos normais para classificar a doença como em remissão.",
+      "Investigar a proteinúria com sedimento urinário e função renal.",
+      "Aguardar queda dos complementos antes de quantificar a perda urinária."
+    ],
+    "a": 2,
+    "explanations": [
+      "Complemento normal não diferencia a etiologia da proteinúria. Procure causas relacionadas ou não ao lúpus.",
+      "Remissão exige avaliar manifestações e órgãos, além do acompanhamento laboratorial.",
+      "Proteinúria persistente é um dado próprio de possível lesão renal. A investigação combina urina, função renal e outros marcadores pertinentes.",
+      "Não é necessário esperar alteração de complemento para quantificar e investigar proteinúria."
+    ],
+    "why": "C3 e C4 podem ajudar na avaliação de atividade, mas a decisão depende de manifestações e órgãos envolvidos. Uma alteração renal nova merece avaliação própria.",
+    "sourceUrl": "https://arupconsult.com/content/systemic-lupus-erythematosus"
+  },
+  "cardiomuscular:case:0": {
+    "q": "Qual conclusão inicial a troponina acima do limite do ensaio permite registrar nesta apresentação?",
+    "o": [
+      "Infarto tipo 1, com investigação posterior do vaso coronário responsável.",
+      "Infarto tipo 2, com atribuição imediata à demanda durante a taquiarritmia.",
+      "Lesão miocárdica crônica, com investigação posterior de doença estrutural.",
+      "Lesão miocárdica, com avaliação de dinâmica, sintomas e sinais de isquemia."
+    ],
+    "a": 3,
+    "explanations": [
+      "Para infarto tipo 1, é preciso integrar evidências de isquemia e mecanismo compatível. Elevação isolada não estabelece isso.",
+      "Uma taquiarritmia pode causar desequilíbrio entre oferta e demanda. Para chamar de infarto tipo 2, também é preciso evidência de isquemia.",
+      "Lesão crônica costuma apresentar elevação persistente sem variação relevante. A avaliação inicial precisa esclarecer a dinâmica.",
+      "Troponina acima do percentil 99 específico para o sexo no ensaio de alta sensibilidade define lesão. A dinâmica e as evidências de isquemia ajudam a classificá-la."
+    ],
+    "why": "Troponina elevada identifica lesão miocárdica. A avaliação clínica e o ECG ajudam a distinguir lesão relacionada à isquemia de outros mecanismos.",
+    "sourceUrl": "https://www.acc.org/Latest-in-Cardiology/Journal-Scans/2026/08/25/13/59/Global-CV-Societies-Release-Updated-Universal-Definition-of-MI-esc-2026"
+  },
+  "cardiomuscular:case:1": {
+    "q": "O que a subida de 40 para 75 ng/L estabelece no caso, em que ainda faltam dados suficientes de isquemia?",
+    "o": [
+      "Infarto tipo 1 porque a magnitude da subida identifica instabilidade da placa.",
+      "Infarto tipo 2 porque a taquiarritmia identifica desequilíbrio isquêmico.",
+      "Lesão crônica porque os dois valores estão acima da mesma referência.",
+      "Lesão miocárdica aguda com necessidade de investigar isquemia e mecanismo."
+    ],
+    "a": 3,
+    "explanations": [
+      "Variação de troponina não indica a causa. Ruptura ou erosão de placa exige contexto compatível.",
+      "Taquiarritmia é um possível mecanismo associado, mas, sem evidência de isquemia, não confirma infarto tipo 2.",
+      "Ambos os resultados acima do limite indicam lesão. A subida significativa favorece caráter agudo.",
+      "Subida significativa acima do percentil 99 apoia lesão aguda. O mecanismo depende de avaliação clínica, ECG e outros achados."
+    ],
+    "why": "A dinâmica distingue lesão aguda de um padrão estável. Classificar infarto e seu tipo requer dados adicionais.",
+    "sourceUrl": "https://www.acc.org/Latest-in-Cardiology/Journal-Scans/2026/08/25/13/59/Global-CV-Societies-Release-Updated-Universal-Definition-of-MI-esc-2026"
+  },
+  "cardiomuscular:quiz:1": {
+    "q": "Em duas amostras do mesmo ensaio, a troponina passa de 18 para 58 ng/L, acima do percentil 99 de 14 ng/L. Ainda não há avaliação completa de isquemia. Que descrição é sustentada pelo resultado?",
+    "o": [
+      "Padrão de lesão crônica por ultrapassar o limite nas duas medidas.",
+      "Padrão já suficiente para classificar infarto por aterotrombose coronariana.",
+      "Padrão já suficiente para classificar infarto por desequilíbrio entre oferta e demanda.",
+      "Padrão de lesão aguda, a interpretar com os demais dados para definir a causa."
+    ],
+    "a": 3,
+    "explanations": [
+      "A diferença entre os resultados não é o comportamento estável típico da lesão crônica.",
+      "Os valores não caracterizam por si só uma placa instável nem demonstram isquemia.",
+      "Infarto tipo 2 requer evidência de isquemia e contexto de desequilíbrio oferta-demanda. A troponina isolada identifica lesão aguda.",
+      "Subida importante, com pelo menos um valor acima do percentil 99, indica lesão aguda nesse exemplo."
+    ],
+    "why": "A primeira distinção é entre lesão e ausência de lesão, seguida de aguda ou crônica. Para classificar infarto, avalie evidências clínicas, eletrocardiográficas ou por imagem de isquemia.",
+    "sourceUrl": "https://www.acc.org/Latest-in-Cardiology/Journal-Scans/2026/08/25/13/59/Global-CV-Societies-Release-Updated-Universal-Definition-of-MI-esc-2026"
+  },
+  "cardiomuscular:quiz:2": {
+    "q": "Uma pessoa internada com doença aguda tem troponina elevada em uma amostra, sem avaliação completa de sintomas e ECG. Qual limite do exame deve ser reconhecido?",
+    "o": [
+      "Uma única amostra permite classificar a lesão como crônica quando o valor está próximo do limite.",
+      "Uma única amostra permite identificar desequilíbrio entre oferta e demanda quando há doença aguda.",
+      "Uma única amostra permite confirmar infarto tipo 1 se a concentração for muitas vezes a referência.",
+      "Uma única amostra acima do limite indica lesão, mas não estabelece infarto tipo 1."
+    ],
+    "a": 3,
+    "explanations": [
+      "A classificação como crônica depende da estabilidade dos valores ou do contexto documentado.",
+      "Uma doença aguda pode favorecer lesão, mas não identifica sozinha a presença de isquemia ou seu mecanismo.",
+      "A magnitude pode informar a avaliação de risco, mas não substitui a pesquisa de dinâmica e de evidências de isquemia.",
+      "A elevação indica lesão miocárdica. Infarto tipo 1 envolve mecanismo aterotrombótico em um contexto compatível com isquemia aguda."
+    ],
+    "why": "Interprete a troponina pelo limite do método, pelas medidas seriadas e pelo contexto. Um valor alto permite reconhecer lesão e orientar investigação, sem identificar sozinho um evento aterotrombótico.",
+    "sourceUrl": "https://www.acc.org/Latest-in-Cardiology/Journal-Scans/2026/08/25/13/59/Global-CV-Societies-Release-Updated-Universal-Definition-of-MI-esc-2026"
+  }
+};

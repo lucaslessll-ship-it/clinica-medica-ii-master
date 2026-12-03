@@ -1,3 +1,620 @@
+window.MASTER_POCUS_QUESTION_REVISIONS = {
+  "m1_1": {
+    "version": 2,
+    "o": [
+      "O feixe sofre absorção gradual no trajeto pelos tecidos moles superficiais.",
+      "O feixe se refrata no plano pleural e atravessa o pulmão fora de eixo.",
+      "A sombra costal impede a entrada do feixe pelas janelas intercostais.",
+      "O feixe sofre reflexão intensa ao encontrar a interface entre tecido e ar."
+    ],
+    "a": 3,
+    "rationales": [
+      "A atenuação em tecidos moles limita a profundidade, mas não explica a barreira abrupta na superfície do pulmão aerado.",
+      "A refração muda a direção do feixe. A incompatibilidade de impedâncias na interface tecido–ar produz reflexão muito mais relevante aqui.",
+      "As costelas sombreiam seus próprios trajetos. A janela entre elas alcança a pleura, mas o ar limita a visualização direta abaixo dela.",
+      "Tecido e ar têm impedâncias acústicas muito diferentes. Pouca energia atravessa a interface para formar a imagem do parênquima."
+    ],
+    "why": "A grande diferença de impedância acústica entre tecido e ar torna a reflexão intensa. Em um pulmão bem aerado, a imagem abaixo da pleura é dominada por artefatos.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/ultrasound-physics-and-technical-facts-for-the-beginner"
+  },
+  "m1_4": {
+    "version": 2,
+    "o": [
+      "Classificar as estruturas pela nitidez de suas bordas em relação ao fundo.",
+      "Comparar o brilho de cada estrutura com o da faixa mais clara da tela.",
+      "Comparar o brilho de cada estrutura com o do tecido vizinho de referência.",
+      "Classificar as estruturas pela tonalidade absoluta em uma escala fixa de cinza."
+    ],
+    "a": 2,
+    "rationales": [
+      "A nitidez das bordas descreve delimitação. Ecogenicidade diz respeito à intensidade dos ecos em relação a uma referência.",
+      "A faixa mais clara pode ser outra interface ou até um artefato. Ela não é, por si, uma referência anatômica apropriada.",
+      "Termos como hipoecoico e hiperecoico expressam uma comparação explícita com um tecido de referência.",
+      "A tonalidade depende da regulagem e da aquisição. Uma escala absoluta não substitui a comparação anatômica indicada no esquema."
+    ],
+    "why": "O mesmo alvo pode parecer mais claro ou escuro com ajustes diferentes. Comunicar a referência torna a descrição comparável e interpretável.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/ultrasound-physics-and-technical-facts-for-the-beginner"
+  },
+  "m1_5": {
+    "version": 2,
+    "o": [
+      "Ecos múltiplos entre as interfaces atrasam sinais e formam bandas posteriores.",
+      "O refletor transmite pouca energia e reduz os ecos no trajeto posterior.",
+      "A regulação do ganho na profundidade reduz os ecos de toda aquela faixa.",
+      "A diferença angular na borda curva desvia o feixe para uma faixa lateral."
+    ],
+    "a": 1,
+    "rationales": [
+      "A reverberação gera repetições por trajetórias múltiplas. No painel, a faixa escura está alinhada atrás do refletor intenso.",
+      "A reflexão forte e a atenuação deixam pouca energia atingir e retornar do campo atrás do obstáculo.",
+      "Ganho insuficiente em uma profundidade escurece regiões dessa faixa também fora do trajeto do refletor.",
+      "Refração em uma borda curva pode formar sombra lateral de borda. A faixa central atrás do refletor aponta sombra posterior."
+    ],
+    "why": "A sombra acústica posterior acompanha o trajeto do feixe atrás de um obstáculo que reflete ou atenua intensamente o som.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/ultrasound-physics-and-technical-facts-for-the-beginner"
+  },
+  "m1_6": {
+    "version": 2,
+    "o": [
+      "A coleção reflete o feixe várias vezes e sobrepõe ecos na região abaixo.",
+      "O feixe perde menos energia no líquido do que nos tecidos adjacentes.",
+      "O feixe perde mais energia no líquido do que nos tecidos adjacentes.",
+      "O aparelho aumenta o ganho na faixa de profundidade ocupada pelo brilho."
+    ],
+    "a": 1,
+    "rationales": [
+      "Reverberação forma ecos repetidos. O reforço mostrado é um aumento relativo do brilho do tecido posterior à coleção.",
+      "O líquido simples atenua menos o feixe que trajetos de referência no tecido vizinho. Os ecos posteriores retornam relativamente mais intensos.",
+      "A perda maior de energia reduz os ecos posteriores e tende a formar sombra.",
+      "A compensação de ganho por profundidade muda o brilho da faixa em toda a largura. O reforço acompanha o caminho do feixe através do líquido."
+    ],
+    "why": "O brilho que aumenta é o dos tecidos atrás da coleção. Esse artefato resulta da menor atenuação no trajeto pelo líquido e pode coexistir com interior anecoico.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/ultrasound-physics-and-technical-facts-for-the-beginner"
+  },
+  "m1_7": {
+    "version": 2,
+    "o": [
+      "Reconhecer septos subpleurais pelas linhas horizontais paralelas ao transdutor.",
+      "Reconhecer deslizamento pleural pelo espaçamento regular das repetições horizontais.",
+      "Reconhecer pneumotórax pela repetição de linhas horizontais abaixo da pleura.",
+      "Reconhecer reverberações da linha pleural e reservar o movimento para exame dinâmico."
+    ],
+    "a": 3,
+    "rationales": [
+      "Linhas A refletem repetição de ecos da interface pleural. Não representam estruturas anatômicas subpleurais individuais.",
+      "O espaçamento reproduz a distância envolvida na reverberação. O deslizamento é uma informação de movimento.",
+      "Linhas A aparecem tanto em pulmão aerado com pleuras em contato quanto em certas apresentações de pneumotórax.",
+      "As linhas A podem ser reconhecidas pelo padrão de reverberação. Uma imagem estática não registra deslizamento."
+    ],
+    "why": "Linhas A são artefatos horizontais de reverberação. A avaliação de movimento exige modo B em tempo real ou modo M bem posicionado.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/lung"
+  },
+  "m2_5": {
+    "version": 2,
+    "o": [
+      "A faixa de alta frequência favorece detalhe em planos abdominais profundos.",
+      "A pequena face de contato favorece atravessar janelas estreitas entre costelas.",
+      "A frequência mais baixa e o campo amplo favorecem a visualização em profundidade.",
+      "A superfície curva produz feixes paralelos que mantêm o campo retangular."
+    ],
+    "a": 2,
+    "rationales": [
+      "Frequências altas favorecem resolução superficial e costumam perder mais energia com a profundidade.",
+      "A pequena face entre costelas é uma vantagem típica do setorial. O convexo possui face mais ampla e campo apropriado ao abdome.",
+      "A faixa de frequência do convexo dá penetração útil, e o campo que se alarga facilita explorar regiões abdominais amplas.",
+      "Feixes paralelos com campo retangular descrevem o transdutor linear. O campo do convexo se alarga em profundidade."
+    ],
+    "why": "A escolha do transdutor combina geometria e frequência. No abdome profundo, o convexo favorece penetração e campo amplo, com ajustes conforme a janela.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/ultrasound-physics-and-technical-facts-for-the-beginner"
+  },
+  "m2_6": {
+    "version": 2,
+    "o": [
+      "Identificar a costela anterior no modo B e centralizar o cursor no seu eixo.",
+      "Identificar uma linha A abaixo da pleura e orientar o cursor pelo seu brilho.",
+      "Identificar a margem de uma sombra costal e usar o cursor sobre a transição.",
+      "Identificar a linha pleural no modo B e posicionar o cursor sobre ela."
+    ],
+    "a": 3,
+    "rationales": [
+      "A costela e sua sombra podem impedir que o cursor amostre a pleura entre as costelas.",
+      "A linha A é uma reverberação da região pleural. Seu brilho não substitui a localização direta da linha pleural.",
+      "A margem da sombra costal não é o alvo. Ela pode produzir um traçado sem informação confiável sobre deslizamento.",
+      "O modo M representa o tempo ao longo de uma linha de amostragem. É preciso posicioná-la sobre a pleura identificada em modo B."
+    ],
+    "why": "As denominações praia e código de barras só são interpretáveis quando a linha do modo M amostra a pleura correta.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/lung"
+  },
+  "m3_2": {
+    "version": 2,
+    "o": [
+      "Não há derrame detectável, considerando a região visível na tentativa subxifoide.",
+      "Não há derrame volumoso, embora a definição das estruturas esteja limitada.",
+      "A janela subxifoide é insuficiente para avaliar derrame pericárdico.",
+      "Há suspeita de pequeno derrame, dada a baixa definição da janela subxifoide."
+    ],
+    "a": 2,
+    "rationales": [
+      "Uma região parcial sem referências confiáveis não sustenta um resultado negativo para a pergunta clínica.",
+      "Se a janela não permite avaliar o pericárdio, ela não exclui com segurança derrame volumoso.",
+      "O registro deve explicitar o que não foi possível responder. Outra janela ou método depende do contexto clínico.",
+      "Baixa qualidade da aquisição, sem visualização de líquido, não é um achado positivo para derrame."
+    ],
+    "why": "Janela inadequada é uma limitação do exame. A descrição deve diferenciá-la de um resultado negativo ou positivo.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/cardiac"
+  },
+  "m3_4": {
+    "version": 2,
+    "o": [
+      "Inclinar a sonda em torno da borda, sem alterar a direção do marcador.",
+      "Deslizar a sonda ao longo do vaso, mantendo a orientação do corte atual.",
+      "Rodar a sonda no ponto de contato, mantendo o vaso no centro da imagem.",
+      "Bascular a sonda para o lado oposto, sem mudar a orientação do marcador."
+    ],
+    "a": 2,
+    "rationales": [
+      "A inclinação muda a direção do feixe, mas não troca por si só o plano transversal pelo longitudinal.",
+      "Deslizar acompanha o vaso em outro nível. A orientação inalterada mantém o tipo de corte.",
+      "A rotação muda a orientação do corte. Manter o vaso centrado ajuda a confirmar o novo eixo no mesmo alvo.",
+      "Bascular pode otimizar o ângulo de incidência. Para trocar o eixo é preciso mudar a orientação no plano da pele."
+    ],
+    "why": "Da imagem transversal à longitudinal, rode a sonda em torno do contato e reconfirme o trajeto tubular.",
+    "sourceUrl": "https://www.acep.org/sonoguide/procedures/vascular-access"
+  },
+  "m3_5": {
+    "version": 2,
+    "o": [
+      "Deslizar a sonda lateralmente, mantendo o feixe orientado como antes.",
+      "Rodar a sonda no ponto de contato para inverter a orientação da imagem.",
+      "Inclinar a sonda em pequenos passos, sem mudar seu ponto de contato.",
+      "Aumentar a profundidade mantendo exatamente a angulação do feixe."
+    ],
+    "a": 2,
+    "rationales": [
+      "Deslizar procura outra janela. O esquema pede ajuste angular porque a sonda já está no ponto adequado.",
+      "A rotação muda a orientação do corte. Ela não é o primeiro ajuste para recuperar um alvo no plano ilustrado.",
+      "Pequenas inclinações mudam a direção do feixe de maneira controlada e ajudam a recuperar um alvo que saiu do plano.",
+      "A profundidade muda o enquadramento. Um alvo fora do feixe permanece fora mesmo com ajuste para maior profundidade."
+    ],
+    "why": "Quando o ponto de contato está adequado, mude um ângulo por vez e observe o retorno do alvo ao plano, sem perder a referência.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/ultrasound-physics-and-technical-facts-for-the-beginner"
+  },
+  "m3_8": {
+    "version": 2,
+    "o": [
+      "Registrar a janela como inconclusiva e considerar outro acesso ou método.",
+      "Registrar suspeita de derrame porque o contorno cardíaco ficou incompleto.",
+      "Registrar a aquisição como suficiente, com ressalva sobre a qualidade da imagem.",
+      "Registrar o pericárdio como normal porque não se viu uma faixa líquida."
+    ],
+    "a": 0,
+    "rationales": [
+      "Explicitar a limitação evita um falso negativo e permite planejar outra janela ou exame conforme a urgência.",
+      "Um contorno incompleto é uma limitação técnica. A suspeita clínica pode permanecer, mas a imagem não demonstra líquido.",
+      "A qualidade não é apenas um detalhe quando faltam as referências centrais. O resultado fica inconclusivo para a pergunta.",
+      "Para concluir ausência de líquido é preciso ter imagem que avalie o compartimento pericárdico."
+    ],
+    "why": "O esquema indica quais referências devem ser reconhecidas. Se faltam no exame real, comunique a pergunta que ficou sem resposta e escolha outra estratégia de avaliação.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/cardiac"
+  },
+  "m4_0": {
+    "version": 2,
+    "o": [
+      "A ventilação mantém o pulmão expandido e o achado representa um deslizamento discreto.",
+      "As pleuras estão em contato e o pulmão pode estar pouco ventilado naquele ponto.",
+      "As pleuras estão separadas por ar e a alteração é compatível com pneumotórax local.",
+      "As pleuras estão separadas por líquido e o pulso indica derrame com compressão pulmonar."
+    ],
+    "a": 1,
+    "rationales": [
+      "Pulso pulmonar acompanha o batimento cardíaco. Deslizamento acompanha a respiração, e os dois sinais são diferentes.",
+      "A transmissão do batimento indica contato pleural naquele ponto. Intubação seletiva e atelectasia podem reduzir a ventilação e o deslizamento.",
+      "A presença de pulso pulmonar contraria a separação por ar no ponto examinado. A avaliação de outros pontos segue aberta.",
+      "Derrame deve ser demonstrado como coleção pleural. O pulso observado decorre da transmissão do batimento à linha pleural."
+    ],
+    "why": "O pulso pulmonar é uma oscilação da linha pleural sincronizada com o coração. Sem deslizamento, esse achado favorece pleuras apostas com ventilação regional reduzida.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/lung"
+  },
+  "m4_3": {
+    "version": 2,
+    "o": [
+      "Não, o traço curto não reúne o padrão clássico de extensão profunda sem atenuar.",
+      "Sim, a origem na pleura basta, mesmo que o artefato termine perto da superfície.",
+      "Sim, a multiplicidade torna o traço uma linha B, mesmo com término superficial.",
+      "Não, a classificação depende de confirmar o artefato no modo M, em vez do modo B."
+    ],
+    "a": 0,
+    "rationales": [
+      "Na descrição clássica, a linha B se projeta em profundidade sem desvanecer e relaciona-se dinamicamente com a pleura. O traço descrito é curto.",
+      "A origem pleural é importante, mas artefatos verticais de término precoce também podem nascer na região pleural.",
+      "A quantidade não corrige a morfologia. O reconhecimento é feito de cada artefato, com técnica e profundidade adequadas.",
+      "Modo B em tempo real permite avaliar origem, extensão e movimento. Modo M não é condição para classificar uma linha B."
+    ],
+    "why": "Artefatos verticais variam com frequência, ajustes e profundidade. Um traço que termina cedo não deve ser contado como linha B pelo critério morfológico clássico.",
+    "sourceUrl": "https://doi.org/10.1002/jum.16088"
+  },
+  "m4_5": {
+    "version": 2,
+    "o": [
+      "Mostra separação das duas pleuras por ar no ponto escolhido para a amostragem.",
+      "Mostra a transmissão do batimento cardíaco à pleura no ponto amostrado.",
+      "Mostra a transição intermitente entre deslizamento presente e ausente no ponto.",
+      "Mostra ausência de deslizamento no ponto escolhido para a amostragem."
+    ],
+    "a": 3,
+    "rationales": [
+      "Pneumotórax pode produzir esse padrão. Intubação seletiva, apneia e aderências também podem abolir deslizamento.",
+      "A oscilação sincronizada ao batimento é o pulso pulmonar. Um padrão horizontal estático por si só não demonstra esse sinal.",
+      "Uma transição dinâmica entre padrões caracteriza a busca pelo ponto pulmonar. O código de barras isolado não descreve a transição.",
+      "As linhas paralelas se prolongam abaixo da pleura quando o ponto amostrado não se movimenta com a respiração."
+    ],
+    "why": "O modo M descreve movimento ao longo da linha selecionada. Antes de atribuir ausência de deslizamento a pneumotórax, confirme o alvo e integre sinais locais e contexto.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/lung"
+  },
+  "m4_6": {
+    "version": 2,
+    "o": [
+      "Artefato vertical de origem pleural, curto e com perda progressiva de intensidade.",
+      "Repetição horizontal da interface pleural que permanece em profundidades regulares.",
+      "Artefato vertical que nasce na pleura, segue fundo e acompanha seu movimento.",
+      "Linha vertical de origem cutânea que continua abaixo da pleura ao mover a sonda."
+    ],
+    "a": 2,
+    "rationales": [
+      "Um artefato vertical curto e que desvanece não reúne a descrição clássica da linha B.",
+      "Repetições horizontais regulares são linhas A. As linhas B são predominantemente verticais.",
+      "Origem pleural, extensão profunda e relação com movimento pleural sustentam o reconhecimento em modo B dinâmico.",
+      "A origem na pele não cumpre o critério pleural. Rever o ponto inicial evita confundir artefatos de outras interfaces."
+    ],
+    "why": "Ao avaliar uma linha B, combine origem, extensão sob ajustes apropriados e comportamento dinâmico. O desenho ilustra a morfologia sem documentar movimento real.",
+    "sourceUrl": "https://doi.org/10.1002/jum.16088"
+  },
+  "m4_8": {
+    "version": 2,
+    "o": [
+      "Registrar baixa aeração e confirmar consolidação com outra janela do mesmo hemitórax.",
+      "Registrar o ponto como normal e ampliar o exame se houver assimetria das linhas A.",
+      "Registrar o padrão como evidência de ar pleural e buscar confirmação em outro ponto.",
+      "Registrar o padrão de reverberação e examinar deslizamento antes de interpretar o ponto."
+    ],
+    "a": 3,
+    "rationales": [
+      "A consolidação subpleural tem padrão tecidual. Linhas A não demonstram redução da aeração por consolidação naquele ponto.",
+      "Um padrão horizontal local não documenta deslizamento nem normalidade. A assimetria de linhas A não é pré-requisito para examinar outras janelas.",
+      "Linhas A aparecem quando há interface com ar em pulmão aerado e também podem acompanhar pneumotórax. A localização do ar exige outros sinais.",
+      "As linhas A representam reverberações. A avaliação dinâmica e o motivo do exame determinam o significado do padrão no ponto."
+    ],
+    "why": "Linhas A são um elemento da leitura. Combine-as com deslizamento, distribuição do padrão e sinais adicionais conforme a hipótese clínica.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/lung"
+  },
+  "m5_0": {
+    "version": 2,
+    "q": "Após trauma abdominal contuso de alta energia, o paciente está estável, com dor abdominal persistente à palpação e sem sinais de peritonite. O FAST não demonstra líquido. Qual é o próximo passo?",
+    "o": [
+      "Observar e usar um segundo FAST negativo como critério para dispensar a tomografia.",
+      "Fazer observação com exame seriado e pedir tomografia se houver instabilidade tardia.",
+      "Solicitar avaliação cirúrgica para laparotomia inicial pela energia do mecanismo.",
+      "Prosseguir com tomografia contrastada pelo risco persistente de lesão intra-abdominal."
+    ],
+    "a": 3,
+    "rationales": [
+      "O FAST seriado pode demonstrar líquido que se acumulou, mas dois resultados negativos ainda não excluem lesões sem líquido detectável.",
+      "A reavaliação seriada é útil, mas aguardar instabilidade neste cenário pode retardar o diagnóstico. A estabilidade viabiliza tomografia agora.",
+      "O mecanismo aumenta a suspeita, mas, sem instabilidade ou sinais peritoneais, não basta para indicar laparotomia antes da caracterização.",
+      "Paciente estável com dor persistente e mecanismo de alta energia continua sob suspeita. A tomografia avalia lesões que o FAST pode omitir."
+    ],
+    "why": "O FAST procura líquido livre, com sensibilidade limitada para lesões que não o produzem em quantidade detectável. No paciente estável e com suspeita persistente, a avaliação pode avançar com tomografia.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/fast"
+  },
+  "m5_7": {
+    "version": 2,
+    "o": [
+      "Identificar líquido no espaço pericárdico e correlacionar com a hemodinâmica.",
+      "Estimar a contratilidade global para graduar alteração ventricular no FAST.",
+      "Medir o calibre da veia cava para estimar a pressão atrial pelo esquema.",
+      "Localizar líquido abdominal para dispensar a avaliação das demais janelas."
+    ],
+    "a": 0,
+    "rationales": [
+      "A janela subxifoide no FAST tem foco no espaço pericárdico. O achado deve ser interpretado junto ao estado circulatório.",
+      "A função ventricular pode fazer parte de avaliação cardíaca focada, mas não é a pergunta central dessa janela no FAST.",
+      "Avaliação da cava exige janela e técnica próprias. O esquema pericárdico isolado não estima pressão atrial.",
+      "Líquido pericárdico e abdominal pertencem a compartimentos diferentes. Explore as janelas abdominais separadamente."
+    ],
+    "why": "O FAST responde a perguntas focadas por compartimento. A janela cardíaca procura líquido pericárdico e não substitui a avaliação abdominal.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/fast"
+  },
+  "m5_8": {
+    "version": 2,
+    "o": [
+      "O exame torna improvável lesão visceral relevante, mesmo sem queda da suspeita clínica.",
+      "O exame não mostra líquido nas janelas avaliadas e a suspeita clínica ainda orienta investigação.",
+      "O exame afasta sangramento retroperitoneal, mas não afasta lesão de víscera oca.",
+      "O exame classifica a lesão como não hemorrágica, e a conduta pode seguir essa classificação."
+    ],
+    "a": 1,
+    "rationales": [
+      "Lesões de vísceras ocas ou sólidas podem não produzir líquido em volume detectável nas janelas examinadas.",
+      "O resultado negativo se refere ao que foi procurado nas janelas e não exclui lesão. O contexto define a investigação complementar.",
+      "O FAST habitual não avalia adequadamente o retroperitônio. Hemorragia nesse compartimento pode não contaminar as janelas pesquisadas.",
+      "O FAST negativo não caracteriza a natureza de uma lesão ainda não identificada e não exclui sangramento oculto."
+    ],
+    "why": "Registre a pergunta respondida e o limite do exame. A ausência de líquido detectável não encerra a investigação de trauma com suspeita persistente.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/fast"
+  },
+  "m6_2": {
+    "version": 2,
+    "o": [
+      "O achado sugere sobrecarga direita e, nesse contexto, reforça a hipótese de embolia pulmonar.",
+      "O achado diferencia hipertensão pulmonar crônica de sobrecarga aguda pelo tamanho das câmaras.",
+      "O achado identifica embolia pulmonar aguda como a causa da dilatação do ventrículo direito.",
+      "O achado torna tamponamento a causa mais provável por mostrar compressão do ventrículo esquerdo."
+    ],
+    "a": 0,
+    "rationales": [
+      "Dispneia súbita e hipotensão tornam sobrecarga direita clinicamente relevante para embolia. Investigue outras causas e use confirmação quando viável.",
+      "O tamanho isolado não distingue sobrecarga aguda de crônica. História clínica, espessura da parede e outros achados ajudam na interpretação.",
+      "A dilatação do ventrículo direito é inespecífica. Ela ajuda a avaliar o cenário, mas não caracteriza sozinha a causa.",
+      "Tamponamento exige integração clínica com derrame e alterações compatíveis de enchimento. O tamanho relativo sem esses sinais não o estabelece."
+    ],
+    "why": "Dilatação direita em apresentação aguda apoia, mas não confirma, embolia pulmonar. Hipertensão pulmonar crônica e infarto do ventrículo direito são causas alternativas.",
+    "sourceUrl": "https://www.asecho.org/guideline/right-heart-in-adults-pulmonary-hypertension/"
+  },
+  "m6_4": {
+    "version": 2,
+    "o": [
+      "A referência permite separar o líquido pericárdico do líquido intracavitário no átrio.",
+      "A referência permite diferenciar coleções no espaço pericárdico e no espaço pleural.",
+      "A referência permite separar o líquido pleural da gordura epicárdica pela intensidade do eco.",
+      "A referência permite localizar o líquido abdominal em relação ao diafragma no mesmo corte."
+    ],
+    "a": 1,
+    "rationales": [
+      "O líquido atrial está dentro da cavidade. A aorta descendente é particularmente útil para diferenciar compartimentos extracardíacos próximos.",
+      "No eixo longo paraesternal, líquido pericárdico costuma ficar anterior à aorta descendente. Líquido pleural esquerdo pode ser visto posteriormente a ela.",
+      "Gordura epicárdica pode simular líquido, mas distribuição, textura e movimento ajudam a distingui-la. A relação com a aorta orienta principalmente a localização do líquido.",
+      "O diafragma é uma referência para diferenciar coleções acima e abaixo dele em outra janela. A aorta descendente, aqui, organiza o campo torácico."
+    ],
+    "why": "No corte paraesternal longitudinal, a relação da coleção com a aorta descendente ajuda a identificar o compartimento. Confirme a localização em imagens adequadas.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/cardiac"
+  },
+  "m6_7": {
+    "version": 2,
+    "o": [
+      "Seguir o vaso até o átrio direito e reconhecer nele as veias que chegam do fígado.",
+      "Seguir o vaso até o hilo hepático e reconhecer ramos que acompanham os ductos biliares.",
+      "Seguir o vaso para a esquerda da coluna e reconhecer o tronco celíaco em seu trajeto.",
+      "Seguir o vaso sob o fígado e reconhecer uma parede ecogênica isolada no corte longo."
+    ],
+    "a": 0,
+    "rationales": [
+      "A continuidade com o átrio direito e a entrada das veias hepáticas são referências anatômicas para identificar a cava inferior.",
+      "Esse trajeto lembra a veia porta e seus ramos. O ponto decisivo para a cava é sua continuidade com o átrio direito.",
+      "Tronco celíaco e posição mais à esquerda são referências da aorta, não da cava inferior.",
+      "Um trajeto sub-hepático isolado ou a ecogenicidade da parede não distingue todos os vasos que aparecem em eixo longo."
+    ],
+    "why": "Identifique a cava pelo trajeto e pelas conexões. Em exame real, siga o vaso para confirmar a chegada ao átrio direito e a relação com as veias hepáticas.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/cardiac"
+  },
+  "m6_9": {
+    "version": 2,
+    "o": [
+      "Como variam o movimento e o espessamento das paredes durante o ciclo?",
+      "Como se localiza a aorta descendente em relação ao átrio esquerdo?",
+      "Como se localiza a cavidade ventricular esquerda em relação ao septo?",
+      "Como se localiza a valva mitral entre as duas cavidades esquerdas?"
+    ],
+    "a": 0,
+    "rationales": [
+      "Movimento e espessamento são variações no tempo. Eles exigem uma aquisição dinâmica de qualidade ao longo do ciclo.",
+      "A posição da aorta descendente em relação ao átrio esquerdo é uma referência anatômica que pode ser desenhada.",
+      "A relação entre septo e cavidade é anatômica e pode ser reconhecida em um corte estático.",
+      "A valva mitral é identificável pela posição e pelas referências do esquema. Avaliar sua abertura e fechamento já exigiria imagem dinâmica."
+    ],
+    "why": "O corte estático serve para reconhecer anatomia e orientação. A avaliação da função exige observar a sequência de imagens de um ou mais ciclos cardíacos.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/cardiac"
+  },
+  "m9_2": {
+    "version": 2,
+    "o": [
+      "Acionar a cirurgia vascular imediatamente pela suspeita de ruptura do aneurisma.",
+      "Tratar como cólica renal e repetir a ultrassonografia após a estabilização da pressão.",
+      "Priorizar angiotomografia e aguardar a confirmação antes de chamar a cirurgia vascular.",
+      "Repetir o FAST para procurar líquido novo antes de indicar avaliação vascular urgente."
+    ],
+    "a": 0,
+    "rationales": [
+      "Dor súbita, choque e aneurisma grande sustentam suspeita de ruptura. A equipe vascular deve participar imediatamente do manejo.",
+      "Dor lombar pode ter origem urológica, mas aneurisma importante com hipotensão exige priorizar a hipótese vascular.",
+      "A angiotomografia pode orientar o tratamento conforme estabilidade e fluxo. Ela não deve atrasar o acionamento da equipe diante de alta suspeita.",
+      "Sangramento de ruptura da aorta pode ser retroperitoneal e passar despercebido no FAST. Um exame repetido não deve atrasar o controle da fonte."
+    ],
+    "why": "A ultrassonografia reconhece o aneurisma, mas pode não mostrar sua ruptura. Com dor súbita e choque, acione o fluxo vascular e integre imagem adicional conforme viabilidade e urgência.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/38307694/"
+  },
+  "m12_1": {
+    "version": 2,
+    "q": "Paciente com dor e edema de panturrilha tem alta probabilidade clínica de trombose. A ultrassonografia de compressão de dois pontos é negativa. Qual deve ser a próxima etapa diagnóstica?",
+    "o": [
+      "Usar o exame negativo para encerrar a investigação se a técnica de compressão foi adequada.",
+      "Priorizar venografia com contraste para investigar os segmentos venosos que ficaram sem exame.",
+      "Solicitar D-dímero para definir se a ultrassonografia precisa ser repetida neste quadro.",
+      "Completar o estudo venoso ou programar ultrassonografia proximal seriada."
+    ],
+    "a": 3,
+    "rationales": [
+      "A técnica adequada melhora o valor do exame nos pontos pesquisados. A cobertura limitada e a probabilidade alta ainda exigem investigação.",
+      "Venografia invasiva ou imagem alternativa pode ser necessária em cenários selecionados. Ela não é o próximo exame padrão para suspeita de TVP da perna.",
+      "A probabilidade clínica alta não deve ser descartada por D-dímero isolado após um exame limitado negativo. A estratégia se apoia na ultrassonografia complementar ou seriada.",
+      "Uma ultrassonografia completa avalia segmentos adicionais. Se a estratégia é proximal, repetir em cerca de uma semana pode detectar extensão do trombo."
+    ],
+    "why": "Um exame de dois pontos negativo não avalia todos os segmentos proximais ou distais. Quando a suspeita permanece alta, complete a investigação ou organize repetição conforme o protocolo.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6258916/"
+  },
+  "m7_1": {
+    "version": 2,
+    "o": [
+      "O ponto ecogênico pode corresponder à haste em vez da ponta da agulha.",
+      "O eixo curto favorece perder o contorno do vaso ao manter o transdutor imóvel.",
+      "O plano pode não mostrar a relação entre a agulha e os vasos vizinhos.",
+      "O feixe em eixo curto impede reconhecer o momento em que a agulha cruza a pele."
+    ],
+    "a": 0,
+    "rationales": [
+      "Fora de plano, o feixe cruza a agulha em secção. Deslocar o feixe e acompanhar pequenos avanços ajuda a confirmar a localização real da ponta.",
+      "O contorno do vaso pode permanecer visível. O erro crítico é interpretar um ponto de interseção como a ponta sem acompanhar sua trajetória.",
+      "Em eixo curto é possível ver estruturas vizinhas no mesmo corte. A dificuldade principal é saber que parte da agulha aparece nesse plano.",
+      "A travessia da pele pode ser visualizada quando está no plano. Ver o início da punção não garante que a ponta permanece visível junto ao vaso."
+    ],
+    "why": "A agulha aparece como um ponto no corte transversal. Antes de avançar, confirme que esse ponto representa a ponta e não um segmento proximal da haste.",
+    "sourceUrl": "https://www.acep.org/sonoguide/procedures/vascular-access"
+  },
+  "m7_2": {
+    "version": 2,
+    "o": [
+      "Reavaliar o vaso no eixo longo e selecionar o segmento com ecos de menor intensidade.",
+      "Reduzir a pressão da sonda e usar o vaso se o seu calibre aumentar.",
+      "Ajustar o ganho e avançar se o conteúdo ecogênico ficar pouco evidente.",
+      "Suspeitar de trombose e escolher outro sítio com patência confirmada."
+    ],
+    "a": 3,
+    "rationales": [
+      "A visão longitudinal pode complementar a avaliação. Um trecho de conteúdo menos brilhante não comprova patência se persistem achados suspeitos.",
+      "O calibre varia com força aplicada, posição e pressão venosa. Aumentar o calibre ao aliviar a sonda não exclui um trombo.",
+      "O ganho muda a representação dos ecos. Ele não corrige a não compressibilidade e não deve ser usado para validar o vaso.",
+      "Veia que não colaba e tem material no lúmen pode estar trombosada. Escolha sítio alternativo que tenha avaliação anatômica e patência adequadas."
+    ],
+    "why": "A escolha do sítio exige confirmar patência e relações com estruturas vizinhas. Se a jugular parece trombosada, evite puncioná-la e encaminhe a investigação conforme o contexto.",
+    "sourceUrl": "https://www.acep.org/sonoguide/procedures/vascular-access"
+  },
+  "m7_3": {
+    "version": 2,
+    "o": [
+      "Manter o calibre sob pressão leve e apresentar pulsação própria no esquema.",
+      "Manter o formato com pressão leve e ocupar posição lateral no corte transversal.",
+      "Reduzir o lúmen só sob pressão alta e recuperar o formato após soltá-la.",
+      "Reduzir o lúmen sob compressão leve e ter trajeto compatível com a anatomia venosa."
+    ],
+    "a": 3,
+    "rationales": [
+      "Calibre preservado à pressão leve e pulsação favorecem a artéria no esquema. Pulsatilidade isolada, porém, pode ocorrer em algumas veias.",
+      "A posição relativa varia entre pessoas. Manter o formato não é a resposta compressiva típica da veia patente no esquema.",
+      "Pressão excessiva pode deformar ambos os vasos. Compare a resposta sob pressão gradual e reconheça o trajeto.",
+      "Veia patente costuma colabar com compressão leve. A identificação também considera referência anatômica e relação com o vaso arterial."
+    ],
+    "why": "Compressibilidade ajuda a distinguir veia de artéria em técnica adequada. Integre trajeto e anatomia, pois posição e pulsatilidade podem se sobrepor.",
+    "sourceUrl": "https://www.acep.org/sonoguide/procedures/vascular-access"
+  },
+  "m8_2": {
+    "version": 2,
+    "o": [
+      "Completa o diagnóstico da síndrome ao reunir vários achados em um protocolo padronizado.",
+      "Seleciona o exame confirmatório a partir das imagens, antes de considerar os sinais clínicos.",
+      "Realiza triagem por um conjunto fixo de janelas para cada categoria clínica selecionada.",
+      "Testa perguntas clínicas focadas e atualiza as hipóteses em conjunto com o exame físico."
+    ],
+    "a": 3,
+    "rationales": [
+      "Protocolos ajudam na organização. Um conjunto focado de imagens pode não responder, sozinho, por toda a causa de uma síndrome.",
+      "A imagem orienta exames adicionais, mas sua relevância depende das hipóteses e dos dados clínicos existentes.",
+      "Padronização melhora a aquisição. A prioridade das janelas muda conforme a hipótese, a gravidade e os resultados que aparecem.",
+      "O ultrassom focal é uma extensão da avaliação clínica. À medida que responde perguntas específicas, ele muda probabilidade e decisões."
+    ],
+    "why": "O POCUS atua dentro de um escopo definido. Integre achados e limitações com exame físico, evolução e exames complementares.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/41236566/"
+  },
+  "m8_3": {
+    "version": 2,
+    "o": [
+      "Associar o líquido à lesão do órgão vizinho e priorizar a identificação do órgão pela mesma janela.",
+      "Confirmar a origem do sangramento por tomografia antes de ativar o fluxo de controle hemorrágico.",
+      "Integrar o líquido livre à hipoperfusão e priorizar avaliação para controle da hemorragia.",
+      "Quantificar o líquido em exames seriados antes de considerar uma fonte abdominal de hemorragia."
+    ],
+    "a": 2,
+    "rationales": [
+      "O líquido pode se acumular longe da lesão. A janela não estabelece o órgão que sangrou.",
+      "A tomografia pode localizar lesões no paciente apropriado. Hipoperfusão persistente com suspeita de hemorragia pode tornar perigoso atrasar controle da fonte.",
+      "No trauma com hipoperfusão, líquido livre reforça a suspeita de hemoperitônio e pode mudar prioridades. A equipe integra outros focos e a resposta à ressuscitação.",
+      "Exames seriados podem ajudar em situações selecionadas. A associação de líquido e hipoperfusão já é relevante para agir antes de uma estimativa de volume."
+    ],
+    "why": "O FAST aponta líquido em um compartimento. Em trauma com instabilidade persistente, o achado ajuda a direcionar decisões de controle hemorrágico e não deve prolongar a avaliação.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/fast"
+  },
+  "m8_4": {
+    "version": 2,
+    "o": [
+      "Priorizar edema entre as hipóteses, avaliando distribuição das linhas e dados cardíacos.",
+      "Priorizar fibrose pela presença das linhas e classificar a extensão pelo esquema apresentado.",
+      "Priorizar pneumonia multifocal pela presença das linhas e investigar a fonte infecciosa.",
+      "Priorizar derrame pleural pela extensão das linhas e localizar a maior coleção para punção."
+    ],
+    "a": 0,
+    "rationales": [
+      "Dispneia com sinais de congestão torna edema plausível. Distribuição das linhas, pleura e avaliação cardíaca ajudam a refinar a causa.",
+      "Fibrose pode produzir artefatos verticais. Sua presença isolada não define a etiologia nem permite quantificar extensão pelo esquema.",
+      "Pneumonia também pode gerar linhas B focais. A apresentação congestiva exige integrar distribuição, consolidações e dados de infecção antes de priorizá-la.",
+      "Derrame é líquido demonstrável no espaço pleural. Linhas B são artefatos pulmonares e não localizam uma coleção a drenar."
+    ],
+    "why": "Linhas B sugerem perda de aeração relacionada a processos intersticiais ou alveolares. A distribuição e o contexto ajudam a priorizar edema, infecção ou outras causas sem atribuir uma etiologia pelo artefato isolado.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/42257880/"
+  },
+  "m8_5": {
+    "version": 2,
+    "o": [
+      "Usar o diâmetro máximo da cava para estimar a necessidade de volume e orientar o primeiro bolus.",
+      "Usar a variação respiratória da cava como critério principal para prever resposta à expansão volêmica.",
+      "Usar o calibre basal da cava e a pressão arterial para estimar a quantidade de volume a administrar.",
+      "Integrar a cava à ventilação, à perfusão e à avaliação cardiopulmonar antes de decidir sobre volume."
+    ],
+    "a": 3,
+    "rationales": [
+      "Diâmetro isolado depende de condições de aquisição e pressões intratorácicas e abdominais. Não estabelece sozinho necessidade de volume.",
+      "A variação muda com o esforço respiratório, a ventilação mecânica e a pressão atrial. Interpretá-la sem essas condições pode induzir erro.",
+      "Nem a pressão arterial nem a medida da cava calculam a quantidade de volume que vai beneficiar o paciente. É necessário avaliar resposta e tolerância.",
+      "A cava é um componente da avaliação. Em choque, reavalie a perfusão e use métodos dinâmicos adequados para investigar resposta a fluidos quando indicados."
+    ],
+    "why": "O esquema ensina anatomia, não resposta a fluidos. A decisão clínica usa a causa do choque, o tipo de ventilação, o estado de perfusão e o risco de congestão.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/41236566/"
+  },
+  "m8_7": {
+    "version": 2,
+    "o": [
+      "Dar menor peso ao achado venoso quando não houver sintomas em membro inferior.",
+      "Usar a dificuldade de compressão para estimar a carga de trombo nos ramos pulmonares.",
+      "Confirmar a técnica no segmento venoso e incorporar eventual TVP à investigação de embolia.",
+      "Comprimir outro segmento e descartar o primeiro se a nova região colabar normalmente."
+    ],
+    "a": 2,
+    "rationales": [
+      "A TVP pode ser pouco sintomática. Ausência de dor ou edema não invalida uma alteração venosa tecnicamente confirmada.",
+      "O ultrassom de compressão avalia veias periféricas. Não quantifica trombo nas artérias pulmonares.",
+      "Antes de confirmar TVP, reconheça o vaso e verifique se a compressão foi apropriada. TVP proximal demonstrada é relevante para o manejo de suspeita de embolia.",
+      "A compressibilidade de um segmento não exclui trombo em outro. Repita o plano suspeito e complete a avaliação conforme o protocolo."
+    ],
+    "why": "A não compressibilidade é relevante quando a veia e a técnica estão corretas. TVP proximal demonstrada pode orientar a conduta na suspeita de embolia, sem definir sua anatomia pulmonar ou repercussão.",
+    "sourceUrl": "https://www.jacc.org/doi/full/10.1016/j.jacc.2025.11.005"
+  },
+  "m8_8": {
+    "version": 2,
+    "o": [
+      "O conjunto rebaixa a suspeita de embolia porque documenta ventilação da região explorada.",
+      "O conjunto aumenta a suspeita de pneumotórax pela presença de reverberações horizontais.",
+      "O conjunto favorece obstrução brônquica como diagnóstico final, sem avaliar outros órgãos.",
+      "O conjunto descreve a região e a investigação deve prosseguir conforme as hipóteses clínicas."
+    ],
+    "a": 3,
+    "rationales": [
+      "Deslizamento local mostra movimento pleural. Não avalia perfusão pulmonar e não afasta embolia.",
+      "Linhas A são reverberações associadas ao ar. Deslizamento presente torna pneumotórax improvável naquele ponto, em vez de reforçá-lo.",
+      "Doença obstrutiva pode apresentar esse padrão, mas ele não é específico. História, exame e outras janelas ou métodos ajudam a diferenciar as causas.",
+      "Linhas A com deslizamento são compatíveis com superfície aerada e pleuras em contato. Dispneia persistente ainda requer avaliar hipóteses como obstrução brônquica ou embolia."
+    ],
+    "why": "Ultrassom descreve o ponto observado. Linhas A com deslizamento não encerram a investigação da dispneia nem substituem a avaliação de outras regiões conforme indicação.",
+    "sourceUrl": "https://www.acep.org/sonoguide/basic/lung"
+  }
+};
+/* Fim das revisões editoriais de POCUS. */
 /* Curso POCCUS em camadas. Texto original, com referências de base listadas em REFS.
    Progresso salvo dentro de store.study.pocus (mesma carga P2 já sincronizada; sem chaves novas). */
 const PocusCourse=(()=>{
@@ -327,9 +944,22 @@ if(window.ReadingTime)MODULES.forEach(m=>{m.min=ReadingTime.minutes(m);});
 for(const module of MODULES){const extra=PRACTICAL[module.id];if(!extra)continue;module.practical={exam:extra.exam,errors:extra.errors,script:extra.script};module.quiz.push(...extra.questions);}
 
 let view=null;
+const previousQuiz=new Map();
+const quizId=(m,index)=>m.id+'_'+index+(m.quiz[index].version?'-v'+m.quiz[index].version:'');
+const quizText=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+for(const m of MODULES){
+ m.quiz=m.quiz.map((question,index)=>{
+  const key=m.id+'_'+index;
+  const change=window.MASTER_POCUS_QUESTION_REVISIONS?.[key];
+  if(!change)return question;
+  previousQuiz.set(key,question);
+  return {...question,...change};
+ });
+}
+
 function st(){const s=store.study||(store.study={version:1,since:new Date().toISOString(),reviews:{},steps:{},settings:{intervals:[1,3,7],dailyLimit:20}});const p=s.pocus||(s.pocus={});p.done=p.done||{};p.quiz=p.quiz||{};return p;}
 const doneCount=()=>MODULES.filter(m=>st().done[m.id]).length;
-function quizScore(m){const q=st().quiz;let right=0,answered=0;m.quiz.forEach((x,i)=>{const v=q[m.id+'_'+i];if(Number.isInteger(v)){answered++;if(v===x.a)right++;}});return {right,answered,total:m.quiz.length};}
+function quizScore(m){const q=st().quiz;let right=0,answered=0;m.quiz.forEach((x,i)=>{const v=q[quizId(m,i)];if(Number.isInteger(v)){answered++;if(v===x.a)right++;}});return {right,answered,total:m.quiz.length};}
 function moduleProgress(m){
  const q=quizScore(m),done=!!st().done[m.id],percent=q.total?Math.round(q.answered/q.total*100):done?100:0;
  const label=done?(q.answered<q.total?'Estudado · questões pendentes':q.right<q.total?'Estudado · revisar erros':'Concluído'):q.answered?'Em andamento':'Não iniciado';
@@ -345,8 +975,22 @@ function moduleProgressBar(m){
 }
 
 function quizItem(mi,qi){
-  const m=MODULES[mi],x=m.quiz[qi],chosen=st().quiz[m.id+'_'+qi],answered=Number.isInteger(chosen);
-  return `<fieldset class="pocus-q${x.fig?' pocus-q-image':''}" id="pq-${mi}-${qi}"><legend><span>Questão ${qi+1}</span>${x.q}</legend>${x.fig?`<div class="pocus-q-visual"><p class="pocus-q-kind">Exame real de referência e mapa de apoio comparativo.</p>${PocusFigures.render(x.fig)}</div>`:''}<div class="pocus-q-options">${x.o.map((o,oi)=>`<button type="button" class="pocus-q-opt${answered&&oi===x.a?' right':''}${answered&&oi===chosen&&oi!==x.a?' wrong':''}" aria-pressed="${chosen===oi}" onclick="PocusCourse.answer(${mi},${qi},${oi})"><b>${'ABCD'[oi]}</b><span>${o}</span></button>`).join('')}</div>${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[x.a]+'.'}</strong> ${x.why}</p>`:''}</fieldset>`;
+ const m=MODULES[mi],x=m.quiz[qi],oldKey=m.id+'_'+qi,chosen=st().quiz[quizId(m,qi)],answered=Number.isInteger(chosen);
+ const renderText=x.version?quizText:String;
+ const history=previousQuiz.get(oldKey),previousAnswer=st().quiz[oldKey];
+ const options=x.o.map((o,oi)=>{
+  const state=answered?(oi===x.a?' right':x.version||oi===chosen?' wrong':''):'';
+  const label=answered&&x.version?`<small class="pocus-quiz-verdict">${oi===x.a?'Correta':'Incorreta'}${oi===chosen?' · Sua escolha':''}</small>`:'';
+  const reason=answered&&x.rationales?.[oi]?`<p class="pocus-quiz-comment">${quizText(x.rationales[oi])}</p>`:'';
+  return `<div><button type="button" class="pocus-q-opt${state}" aria-pressed="${chosen===oi}" onclick="PocusCourse.answer(${mi},${qi},${oi})"><b>${'ABCD'[oi]}</b><span>${renderText(o)}${label}</span></button>${reason}</div>`;
+ }).join('');
+ const archive=history&&Number.isInteger(previousAnswer)?`<details class="pocus-quiz-history"><summary>Ver minha resposta anterior</summary><p>${history.q}</p><p><strong>Sua escolha:</strong> ${history.o[previousAnswer]||''}</p><p><strong>Gabarito anterior:</strong> ${history.o[history.a]}</p><p>${history.why}</p></details>`:'';
+ return `<fieldset class="pocus-q${x.fig?' pocus-q-image':''}" id="pq-${mi}-${qi}">
+  <legend><span>Questão ${qi+1}</span>${renderText(x.q)}</legend>
+  ${x.fig?`<div class="pocus-q-visual"><p class="pocus-q-kind">Exame real de referência e mapa de apoio comparativo.</p>${PocusFigures.render(x.fig)}</div>`:''}
+  ${archive}<div class="pocus-q-options">${options}</div>
+  ${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[x.a]+'.'}</strong> ${renderText(x.why)}</p>${x.sourceUrl?`<a href="${quizText(x.sourceUrl)}" target="_blank" rel="noopener noreferrer">Abrir referência desta questão ↗</a>`:''}`:''}
+ </fieldset>`;
 }
 // O material principal usa o catálogo autenticado. Desenhos ficam somente no treino complementar.
 function sectionVisuals(s){return (s.figs||[s.fig]).filter(Boolean).map(name=>PocusFigures.render(name)).join('');}
@@ -394,9 +1038,9 @@ function page(){
    +contents+MasterQuestionBank.section('qb-bank','pocus');
 }
 function open(i){view=i===null?null:Math.max(0,Math.min(MODULES.length-1,Number(i)||0));render();window.scrollTo({top:0,behavior:'instant'});const h=document.querySelector('#main-content h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
-function answer(mi,qi,oi){const m=MODULES[mi];if(!m||!m.quiz[qi])return;st().quiz[m.id+'_'+qi]=oi;window.QNav?.registrar('pocus',m.id+'_'+qi,oi===m.quiz[qi].a,{tid:m.id,tema:m.title,q:m.quiz[qi].q,resource:'pocus'+':'+m.id+':'+qi});stateSave();const el=document.getElementById(`pq-${mi}-${qi}`);if(el)el.outerHTML=quizItem(mi,qi);document.querySelectorAll('.poccus-topic-progress').forEach(el=>{const fresh=document.createElement('div');fresh.innerHTML=moduleProgressBar(m);el.replaceWith(fresh.firstElementChild);});}
+function answer(mi,qi,oi){const m=MODULES[mi],item=m?.quiz[qi];if(!item||!Number.isInteger(oi)||oi<0||oi>=item.o.length)return false;const key=quizId(m,qi);st().quiz[key]=oi;window.QNav?.registrar('pocus',key,oi===item.a,{tid:m.id,tema:m.title,q:item.q,resource:'pocus:'+m.id+':'+qi+(item.version?':v'+item.version:'')});stateSave();const el=document.getElementById(`pq-${mi}-${qi}`);if(el)el.outerHTML=quizItem(mi,qi);document.querySelectorAll('.poccus-topic-progress').forEach(el=>{const fresh=document.createElement('div');fresh.innerHTML=moduleProgressBar(m);el.replaceWith(fresh.firstElementChild);});}
 function complete(id,value){st().done[id]=!!value;if(value)window.MasterActivity?.track('lesson_complete','pocus'+':'+id);stateSave();render();}
-window.QuestionReview?.registerCourse({bank:'pocus',label:'POCCUS',modules:MODULES,state:st,answer,open:mi=>{navigate('pocus');open(mi);} ,visual:x=>x.fig&&window.PocusFigures?PocusFigures.render(x.fig):''});
+window.QuestionReview?.registerCourse({bank:'pocus',label:'POCCUS',modules:MODULES,state:st,itemId:quizId,answer,open:mi=>{navigate('pocus');open(mi);} ,visual:x=>x.fig&&window.PocusFigures?PocusFigures.render(x.fig):''});
 return {page,open,answer,complete,modules:()=>MODULES.length,findId:id=>MODULES.findIndex(m=>m.id===id),titleOf:id=>MODULES.find(m=>m.id===id)?.title||''};
 })();
 window.PocusCourse=PocusCourse;

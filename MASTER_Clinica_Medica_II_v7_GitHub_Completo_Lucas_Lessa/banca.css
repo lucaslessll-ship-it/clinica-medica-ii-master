@@ -59,7 +59,7 @@ body[data-theme="dark"]{--banca-ink:#eff7f5;--banca-muted:#c2d5d3;--banca-border
 .banca-case-question{font-weight:750;font-size:14px;margin:17px 0 12px;color:var(--banca-ink)}
 .banca-case-options{display:flex;flex-direction:column;gap:9px}
 .banca-answer{width:100%;text-align:left;display:flex;align-items:start;gap:12px;border:1px solid var(--banca-border);border-radius:12px;padding:12px;background:var(--banca-surface);color:var(--banca-ink);line-height:1.5}
-.banca-answer>span{flex:none;display:grid;place-items:center;background:var(--banca-bg);width:25px;height:25px;border-radius:8px;font-weight:800;color:var(--banca-deep)}
+.banca-answer>.banca-answer-letter{flex:none;display:grid;place-items:center;background:var(--banca-bg);width:25px;height:25px;border-radius:8px;font-weight:800;color:var(--banca-deep)}
 .banca-answer:hover:not(:disabled){border-color:var(--banca-accent);background:var(--banca-soft)}
 .banca-answer:disabled{opacity:1;cursor:default}.banca-answer.right{border-color:#1d956e;background:rgba(40,151,103,.11);color:var(--banca-ink)}.banca-answer.wrong{border-color:#db867b;background:rgba(204,91,77,.1);color:var(--banca-ink)}
 .banca-explain{margin:16px 0;padding:15px 17px;background:var(--banca-soft);border-radius:12px;border:1px solid #9fd1bf;color:var(--banca-ink)}
@@ -90,3 +90,5 @@ body[data-theme="dark"] .stage.active,body[data-theme="dark"] .stage.active span
 @media (max-width:760px){.banca-source-grid{grid-template-columns:1fr}.banca-case-grid{grid-template-columns:1fr}.banca-case-list{display:flex;overflow-x:auto;flex-direction:row;padding-bottom:5px;scroll-snap-type:x mandatory}.banca-case-tab{min-width:155px;scroll-snap-align:start}.banca-rubric-items{grid-template-columns:1fr}.banca-adaptive-head,.banca-lab-top{flex-direction:column}.banca-case-progress{white-space:normal}.banca-visual{min-height:175px}}
 @media (max-width:430px){.banca-hero{padding:18px}.banca-hero h2{font-size:25px}.banca-mini-kpis>span{flex:1}.banca-case-stage{flex-wrap:wrap}.banca-rubric-head{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.banca-adaptive-row{transition:none}.banca-adaptive-row:hover{transform:none}}
+
+.banca-answer-verdict{display:block;margin-top:3px;font-size:.75rem}.banca-alternative-comment{font-size:.875rem;line-height:1.55;margin:6px 10px;color:var(--banca-ink)}

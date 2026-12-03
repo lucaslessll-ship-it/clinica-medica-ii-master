@@ -4,3 +4,190 @@ window.MASTER_MICRO_COURSE={'id':'urocultura_piloto_v1','version':'2026.11.16.1'
 Object.assign(window.MASTER_MICRO_COURSE.REFS,{'coleta':{'t':'NICE NG113. Coleta em cateter e manejo, 2018. Recomendações 1.1.3 a 1.1.5 consultadas em 16/11/2026.','u':'https://www.nice.org.uk/guidance/ng113/chapter/Recommendations','year':'2018','status':'texto consultado em 16/11/2026','scope':'Coleta asséptica pela porta; do cateter novo quando trocado; jato médio após retirada. Não atrasar tratamento urgente.'},'contagens':{'t':'Hooton e colaboradores. Voided Midstream Urine Culture and Acute Cystitis in Premenopausal Women. NEJM, 2013. Texto integral consultado em 16/11/2026.','u':'https://pmc.ncbi.nlm.nih.gov/articles/PMC4041367/','year':'2013','status':'estudo primário consultado em 16/11/2026','scope':'Mulheres pré-menopáusicas com cistite; baixas contagens de E. coli podem ser relevantes. Não extrapolar a todo organismo, síndrome ou método.'},'bacteriuria':{'t':'NICE NG109. ITU baixa e bacteriúria assintomática, 2018. Página vigente consultada em 16/11/2026.','u':'https://www.nice.org.uk/guidance/ng109/chapter/Recommendations','year':'2018','status':'texto consultado em 16/11/2026','scope':'Definição com contagem significativa sem sintomas; manejo específico na gestação.'}});
 window.MASTER_MICRO_COURSE.MODULES.push({'id':'uro04','layer':'Coleta e integração clínica','title':'Da coleta ao EAS, Gram e contagem de colônias','summary':'Qualidade da amostra, síndrome e limites do número antes de escolher tratamento.','min':0,'goals':['Executar e justificar uma coleta apropriada.','Separar piúria, Gram, UFC/mL e suscetibilidade.','Identificar quando a cultura não indica antibiótico.'],'pretest':['Uma cultura da bolsa equivale à coleta do cateter?','Toda contagem abaixo de 10⁵ UFC/mL exclui cistite?','Piúria isolada significa indicação de antibiótico?'],'sections':[{'h':'Antes da coleta: a pergunta clínica','p':['Escreva quais sintomas e riscos motivam o exame. Disúria, urgência, dor suprapúbica, febre, dor lombar e sinais sistêmicos não são equivalentes. Informe uso de antibiótico, gestação, cateter e procedimento recente. Cultura positiva sem síndrome compatível não resolve a pergunta de tratar.']},{'h':'Jato médio: qualidade começa antes da placa','list':['Usar frasco estéril, identificar o paciente e registrar o tipo de amostra e horário.','Seguir a higiene e a técnica de jato médio orientadas pelo laboratório, sem tocar a face interna do frasco ou da tampa.','Evitar colher urina de recipiente intermediário ou misturar coletas.','Enviar e conservar conforme o procedimento do laboratório. Prazo e temperatura exatos: a confirmar no protocolo local, sem inventar um limite universal.','Colher antes de iniciar antibiótico quando possível, sem atrasar cuidado de quadro grave.']},{'h':'Cateter: amostra não vem da bolsa','table':{'head':['Situação','Como obter','O que evitar'],'rows':[['Cateter mantido','Porta de coleta, com técnica asséptica.','Urina da bolsa coletora.'],['Cateter trocado','Colher do novo cateter.','Tratar biofilme do cateter antigo como diagnóstico automático.'],['Cateter removido','Jato médio quando viável.','Atrasar tratamento urgente por esperar uma coleta ideal.']]},'after':'NICE NG113 orienta considerar remover ou trocar o cateter quando instalado há mais de 7 dias em infecção associada; isso não deve atrasar antibiótico necessário.'},{'h':'EAS e Gram: cada exame responde uma pergunta','table':{'head':['Achado','O que sugere','O que não prova'],'rows':[['Piúria ou esterase leucocitária','Inflamação no trato ou na amostra, a interpretar no contexto.','Infecção bacteriana que precise de antibiótico em pessoa sem sintomas.'],['Nitrito','Metabolismo de determinados organismos sob condições adequadas.','Ausência de infecção se negativo.'],['Bactérias ao exame direto','Organismos visíveis na preparação e carga da amostra.','Espécie, suscetibilidade ou indicação de tratar.'],['Gram de amostra urinária','Pista inicial de morfologia e coloração quando o laboratório utiliza o método.','Antibiograma definitivo ou identificação completa.'],['Flora mista e sinais de coleta inadequada','Necessidade de revisar qualidade e contexto.','Regra absoluta de contaminação em qualquer pessoa com dispositivo.']]},'after':'Valores de referência de leucócitos por campo, por microlitro e desempenho de cada método: a confirmar no laboratório. Não converter unidades por memória.'},{'h':'UFC/mL por síndrome, sem limiar universal','table':{'head':['Contexto','Como ler a contagem','Limite da evidência'],'rows':[['Sem sintomas','NICE NG109 descreve bacteriúria assintomática com crescimento significativo acima de 10⁵ UFC/mL sem sintomas de ITU.','Tipo e repetição de amostra e situações especiais dependem da definição usada.'],['Cistite em mulher pré-menopáusica, jato médio, E. coli','No estudo de Hooton, contagens de pelo menos 10² UFC/mL foram preditivas de bacteriúria vesical nessa população.','Não é um ponto de corte universal para qualquer bactéria ou paciente.'],['Suspeita de infecção alta, sepse ou uso prévio de antibiótico','Integrar síndrome, coleta, agente e exposição prévia; não excluir quadro grave só por contagem menor.','Limiar quantitativo específico por método e síndrome: a confirmar.'],['Cateter','Tipo da amostra e sintomas são fundamentais; crescimento isolado pode refletir colonização.','Limiar específico da norma e do método locais: a confirmar.']]},'after':'UFC/mL mede crescimento em cultura. Não confundir com leucócitos do EAS, número de bactérias do equipamento ou CIM do antibiograma.'},{'h':'Bacteriúria assintomática: separar indicação de teste e de tratamento','p':['As situações clássicas que mudam a decisão são gestação e procedimento endourológico com trauma de mucosa. Não estender essa indicação a toda instrumentação ou a qualquer exame urológico. A seleção e o momento do tratamento devem seguir cultura e protocolo do procedimento.','Em idosos, diabetes ou cateter sem síndrome compatível, cultura positiva, odor, turbidez e piúria isolada não bastam para tratar. Condições especiais, como fases específicas de transplante ou imunossupressão, precisam de orientação própria. Acesso direto à IDSA 2019 para confirmar todos esses subgrupos e a versão mais recente: a confirmar nesta rodada.']},{'h':'Antibiograma em texto e tabela','table':{'head':['Linha do laudo','Pergunta antes da decisão'],'rows':[['Espécie','É um isolado que explica o quadro?'],['Amostra e contagem','Coleta, unidade e padrão de crescimento são coerentes?'],['Método e versão','CIM ou halo? Qual norma, ano e contexto?'],['S','Há indicação clínica, exposição e penetração adequadas?'],['I','Qual regime de exposição aumentada foi validado para o agente e foco?'],['R','Quais alternativas ativas e adequadas ao sítio existem?']]},'after':'S e I não são receitas. As fichas de nitrofurantoína, ciprofloxacino e outros agentes mostram doses por indicação e apresentação; não converta a letra do laudo em dose automática.'},{'h':'Da interpretação à orientação de uso','p':['Para cada fármaco escolhido, registrar indicação, apresentação, dose por tomada, via, intervalo, duração ou reavaliação, ajustes e sinais de alarme. Verificar rim, alergias, gestação, interações e a capacidade de usar o medicamento.','Na pielonefrite, nitrofurantoína não é adequada apesar de um S urinário. Persistência de sintomas ou piora pede reavaliação do foco, coleta, resistência, adesão e diagnósticos alternativos; não é motivo para repetir o mesmo curso indefinidamente.']}],'imageKeys':['atb_m8'],'pitfalls':['Tratar uma contagem sem síndrome.','Colher da bolsa coletora.','Confundir leucócitos com UFC/mL.','Duplicar dose ao ler I.'],'quiz':[{'id':'uro-q19','level':'N2','q':'Qual amostra é apropriada em pessoa com cateter mantido e indicação de cultura?','o':['Urina da bolsa sem técnica asséptica','Urina da porta de coleta com técnica asséptica','Mistura de urina de várias bolsas','Qualquer amostra antiga porque a cultura é sensível'],'a':1,'why':'NICE NG113 recomenda a porta de coleta quando disponível, com assepsia.','explanations':{'Urina da bolsa sem técnica asséptica':'A bolsa não é a fonte recomendada para a cultura.','Urina da porta de coleta com técnica asséptica':'NICE NG113 recomenda a porta de coleta quando disponível, com assepsia.','Mistura de urina de várias bolsas':'Misturar amostras elimina rastreabilidade e qualidade.','Qualquer amostra antiga porque a cultura é sensível':'Tempo e condições da coleta influenciam a interpretação.'},'refs':['coleta','contagens','bacteriuria']},{'id':'uro-q20','level':'N2','q':'O que significa nitrito negativo em pessoa com sintomas urinários?','o':['Exclui ITU definitivamente','Exige antibiótico mais amplo','Não exclui ITU; interpretar clínica e demais dados','Confirma contaminação'],'a':2,'why':'Organismo e condições da amostra interferem no teste.','explanations':{'Exclui ITU definitivamente':'O teste não detecta toda infecção em todas as condições.','Exige antibiótico mais amplo':'Resultado negativo não define espectro.','Não exclui ITU; interpretar clínica e demais dados':'Organismo e condições da amostra interferem no teste.','Confirma contaminação':'Esse dado isolado não estabelece a qualidade da coleta.'},'refs':['coleta','contagens','bacteriuria']},{'id':'uro-q21','level':'N2','q':'Como usar a observação de E. coli em baixa contagem no estudo de Hooton?','o':['Aplicar a qualquer organismo e síndrome','Considerar o contexto de cistite em mulheres pré-menopáusicas e as limitações do estudo','Tratar toda contagem em qualquer pessoa sem sintomas','Substituir cultura por número de leucócitos'],'a':1,'why':'O resultado tem uma população e um método definidos.','explanations':{'Aplicar a qualquer organismo e síndrome':'A população e o agente não são universais.','Considerar o contexto de cistite em mulheres pré-menopáusicas e as limitações do estudo':'O resultado tem uma população e um método definidos.','Tratar toda contagem em qualquer pessoa sem sintomas':'Crescimento sem sintomas requer outra avaliação.','Substituir cultura por número de leucócitos':'Leucócitos e UFC/mL são grandezas diferentes.'},'refs':['coleta','contagens','bacteriuria']},{'id':'uro-q22','level':'N2','q':'Qual achado isolado não basta para tratar bacteriúria em pessoa sem sintomas?','o':['Gravidez confirmada, que exige avaliação específica','Procedimento endourológico com trauma de mucosa planejado','Urina turva com piúria','Síndrome clínica de infecção alta'],'a':2,'why':'Turbidez e piúria sem síndrome não bastam para indicar antibiótico.','explanations':{'Gravidez confirmada, que exige avaliação específica':'Gestação modifica a decisão e precisa de avaliação.','Procedimento endourológico com trauma de mucosa planejado':'Esse procedimento é uma situação específica, não toda instrumentação.','Urina turva com piúria':'Turbidez e piúria sem síndrome não bastam para indicar antibiótico.','Síndrome clínica de infecção alta':'Infecção alta não é bacteriúria assintomática.'},'refs':['coleta','contagens','bacteriuria']},{'id':'uro-q23','level':'N2','q':'O laudo relata S para nitrofurantoína, mas há febre e dor lombar. Qual conclusão é adequada?','o':['S garante tratamento do parênquima renal','Aumentar qualquer dose resolve a penetração','Escolher pela cor do resultado','A sensibilidade não supera a inadequação da droga ao foco'],'a':3,'why':'Síndrome e penetração continuam essenciais.','explanations':{'S garante tratamento do parênquima renal':'Atividade in vitro não garante exposição no foco.','Aumentar qualquer dose resolve a penetração':'A dose não pode ser aumentada sem regime validado, nem corrige toda limitação do agente.','Escolher pela cor do resultado':'A cor não define a decisão clínica.','A sensibilidade não supera a inadequação da droga ao foco':'Síndrome e penetração continuam essenciais.'},'refs':['coleta','contagens','bacteriuria']},{'id':'uro-q24','level':'N2','q':'O que deve estar escrito ao orientar um antimicrobiano?','o':['Apenas o nome da classe','Dose, unidade, via, intervalo, duração ou reavaliação e cuidados específicos','Somente a letra S do antibiograma','Usar até terminar qualquer caixa disponível'],'a':1,'why':'A orientação precisa permitir uso compreensível e monitorização.','explanations':{'Apenas o nome da classe':'A classe não define molécula ou apresentação.','Dose, unidade, via, intervalo, duração ou reavaliação e cuidados específicos':'A orientação precisa permitir uso compreensível e monitorização.','Somente a letra S do antibiograma':'S não especifica administração nem indica tratar.','Usar até terminar qualquer caixa disponível':'A embalagem não determina a duração correta.'},'refs':['coleta','contagens','bacteriuria']}],'refs':['coleta','contagens','bacteriuria','lower','pyelo']});
 window.MASTER_MICRO_COURSE.MODULES[1].imageKeys=['atb_m6'];
+
+/* Revisões editoriais de dezembro de 2026. As versões anteriores são preservadas. */
+window.MASTER_MICRO_COURSE_REVISIONS = {
+  "uro-c01s1": {
+    "o": [
+      "A espécie isolada define o fármaco sem considerar o sítio da infecção.",
+      "A cultura apoia a hipótese de cistite conforme os sintomas e a coleta.",
+      "O isolamento de uma espécie define a gravidade e o risco de complicações."
+    ],
+    "a": 1,
+    "explanations": [
+      "Identificar E. coli ajuda a interpretar o resultado, mas o sítio, a gravidade, a suscetibilidade e as condições da pessoa orientam a escolha.",
+      "Um isolamento único em amostra apropriada é coerente com a síndrome baixa. A força da interpretação depende da clínica e da coleta.",
+      "A cultura identifica o crescimento bacteriano. Gravidade e risco de complicações dependem de sinais clínicos e fatores da pessoa."
+    ],
+    "why": "Uma amostra adequada torna o resultado mais interpretável. Use o isolamento para testar a hipótese clínica, sem inferir a gravidade ou definir o fármaco por espécie apenas.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng109/chapter/recommendations"
+  },
+  "uro-c03s1": {
+    "o": [
+      "A atividade no teste permite extrapolar a eficácia para o parênquima renal.",
+      "A categoria indica infecção não complicada se a urocultura tiver um único agente.",
+      "A suscetibilidade no teste não demonstra adequação ao foco renal deste caso."
+    ],
+    "a": 2,
+    "explanations": [
+      "Uma categoria de suscetibilidade não mede quanto fármaco chega ao parênquima. A exposição no sítio precisa ser considerada.",
+      "Um único isolamento não define gravidade ou complicação. Esses dados dependem dos sintomas, do exame e das condições da pessoa.",
+      "S descreve suscetibilidade nas condições da regra. O foco alto exige exposição no tecido renal, para o qual a nitrofurantoína é inadequada."
+    ],
+    "why": "O laudo ajuda a caracterizar a atividade contra E. coli. Para um foco renal, a interpretação também precisa considerar onde o fármaco alcança concentrações terapêuticas.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng111/chapter/summary-of-the-evidence"
+  },
+  "uro-c05s2": {
+    "o": [
+      "Liberar a categoria do EUCAST e declarar BrCAST como a norma do laudo.",
+      "Inferir a categoria pela unidade e registrar a versão da tabela depois da liberação.",
+      "Conferir a norma e a revisão da tabela antes de liberar a categoria no laudo."
+    ],
+    "a": 2,
+    "explanations": [
+      "Os documentos nacionais se relacionam ao EUCAST, mas o laudo precisa informar a regra efetivamente consultada. Declarar uma norma não verificada compromete a rastreabilidade.",
+      "A unidade indica como se expressa a medida. Ela não determina qual ponto de corte ou versão deve ser aplicado.",
+      "Sem confirmar a edição declarada, mantenha a interpretação pendente. Após verificar tabela, versão, método e contexto, classifique o resultado com origem rastreável."
+    ],
+    "why": "Uma categoria de suscetibilidade só é interpretável com a norma e a edição que sustentam a regra. Divergência entre a norma declarada e a referência consultada exige conferência antes de liberar o resultado.",
+    "sourceUrl": "https://brcast.org.br/documentos/documentos-3/"
+  },
+  "uro-q01": {
+    "o": [
+      "Tratar como cistite de apresentação silenciosa pelo crescimento na cultura.",
+      "Repetir a cultura e tratar se o segundo exame isolar a mesma espécie.",
+      "Escolher um fármaco marcado como sensível para reduzir risco de progressão.",
+      "Reconhecer bacteriúria assintomática e evitar antibiótico nesse contexto."
+    ],
+    "a": 3,
+    "explanations": [
+      "Crescimento em cultura sem sintomas compatíveis não estabelece cistite. A indicação clínica de tratamento vem antes da escolha do fármaco.",
+      "O isolamento repetido pode corroborar bacteriúria persistente. Nesta população, isso não transforma um achado assintomático em indicação de tratar.",
+      "O antibiograma informa suscetibilidade do organismo. Ele não prediz benefício do tratamento quando a paciente não tem indicação clínica.",
+      "Em adulta saudável, não gestante e sem procedimento endourológico traumático previsto, a bacteriúria assintomática não deve ser tratada de rotina."
+    ],
+    "why": "Interprete a urocultura em função da síndrome e da população. Em adulta saudável sem sintomas, observe as exceções, como gestação ou procedimento endourológico com trauma de mucosa. A categoria S, sozinha, não indica necessidade de antibiótico.",
+    "sourceUrl": "https://www.idsociety.org/practice-guideline/asymptomatic-bacteriuria/",
+    "q": "Uma adulta saudável, não gestante, não tem sintomas urinários nem procedimento endourológico previsto. Uma urocultura de rotina mostrou crescimento bacteriano. Qual interpretação é mais adequada?"
+  },
+  "uro-q08": {
+    "o": [
+      "Usar a tabela de disco para a espécie, a potência e o diâmetro em milímetros.",
+      "Estimar a CIM pelo diâmetro e compará-la à tabela de diluição em mg/L.",
+      "Comparar o diâmetro em milímetros com o valor numérico da tabela de CIM.",
+      "Aplicar o limiar de disco de outra espécie com resistência microbiológica semelhante."
+    ],
+    "a": 0,
+    "explanations": [
+      "A classificação por disco exige o diâmetro do halo em milímetros, a potência do disco e os pontos de corte do método para a espécie.",
+      "Halo e CIM vêm de métodos diferentes. Uma conversão aritmética improvisada não produz uma CIM interpretável.",
+      "Milímetros e miligramas por litro representam grandezas distintas. A coincidência de números não torna as tabelas comparáveis.",
+      "Os pontos de corte são definidos para os agrupamentos de microrganismos e condições publicados. Não se substitui a espécie por analogia de resistência."
+    ],
+    "why": "Antes de aplicar a tabela, confira microrganismo, antimicrobiano, método, unidade, potência do disco e versão da norma. Um halo validado é interpretado com o ponto de corte de disco-difusão, sem convertê-lo para CIM.",
+    "sourceUrl": "https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/clinical-breakpoint-tables/"
+  },
+  "uro-q13": {
+    "o": [
+      "Manter nitrofurantoína se o laudo mostrar suscetibilidade e cultura pura.",
+      "Manter nitrofurantoína se ainda houver disúria, com reavaliação clínica da febre.",
+      "Rever a dose de nitrofurantoína e mantê-la como primeira opção para esse foco.",
+      "Investigar pielonefrite e escolher tratamento com exposição adequada ao foco."
+    ],
+    "a": 3,
+    "explanations": [
+      "Cultura pura pode sustentar a identificação do agente. A concentração alcançada pelo fármaco no parênquima renal continua decisiva para o tratamento.",
+      "Disúria pode coexistir com sinais de infecção alta. A febre, a dor em flanco e os vômitos exigem avaliar síndrome e gravidade.",
+      "O problema é a baixa exposição no tecido renal. Aumentar empiricamente a dose não transforma nitrofurantoína em opção adequada para pielonefrite.",
+      "O quadro sugere pielonefrite. A investigação e a escolha do antimicrobiano exigem exposição no tecido renal, além de suscetibilidade, gravidade e fatores clínicos."
+    ],
+    "why": "A nitrofurantoína pode ser útil em cistite selecionada, mas não atinge exposição adequada no parênquima renal. Febre e dor em flanco mudam a hipótese clínica e a interpretação útil do antibiograma.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng111/chapter/summary-of-the-evidence"
+  },
+  "uro-q16": {
+    "o": [
+      "Indica suscetibilidade sob exposição aumentada, conforme o sítio e o esquema.",
+      "Indica suscetibilidade em dose padrão, se o uso for por um tempo mais longo.",
+      "Indica incerteza no teste e deve ser registrado como resultado indeterminado.",
+      "Indica resistência clínica, mesmo quando é possível aumentar a exposição."
+    ],
+    "a": 0,
+    "explanations": [
+      "Na EUCAST, I significa suscetível com exposição aumentada. A exposição pode depender do regime de administração ou da concentração atingida no sítio.",
+      "Prolongar duração não significa alcançar exposição adequada em cada intervalo do esquema.",
+      "I é uma categoria interpretativa definida. Incerteza técnica do teste deve ser tratada pelos mecanismos próprios da norma.",
+      "I e R representam categorias diferentes. Em R, a probabilidade de falha permanece elevada mesmo com exposição aumentada."
+    ],
+    "why": "A categoria I descreve chance de sucesso sob exposição aumentada. Para transformar o laudo em conduta, considere sítio, condições da pessoa, farmacologia e o regime validado para a regra.",
+    "sourceUrl": "https://www.eucast.org/bacteria/clinical-breakpoints-and-interpretation/definition-of-s-i-and-r/"
+  },
+  "uro-q20": {
+    "o": [
+      "Reduz a chance de ITU a ponto de encerrar a investigação dos sintomas.",
+      "Sugere resistência bacteriana e favorece ampliar o tratamento empírico.",
+      "Mantém ITU como hipótese conforme os sintomas e outros achados do exame.",
+      "Favorece contaminação e indica repetir a amostra antes de avaliar os sintomas."
+    ],
+    "a": 2,
+    "explanations": [
+      "O nitrito pode estar negativo na presença de ITU. A informação isolada não tem sensibilidade suficiente para encerrar a avaliação de um quadro sugestivo.",
+      "Nitrito é um marcador indireto na tira reagente. Ele não determina espécie, mecanismo de resistência ou o espectro necessário.",
+      "A produção de nitrito depende do organismo e do tempo de permanência da urina na bexiga. Sintomas e demais achados orientam o peso do resultado.",
+      "A negatividade não é um marcador de contaminação. A qualidade da amostra é avaliada pela história da coleta e por achados laboratoriais apropriados."
+    ],
+    "why": "Nitrito negativo reduz a probabilidade em alguns contextos, sem excluir ITU. Interprete a tira com sintomas, outros resultados e fatores da amostra. A indicação de urocultura depende do cenário clínico.",
+    "sourceUrl": "https://www.gov.uk/government/publications/urinary-tract-infection-diagnosis/diagnosis-of-urinary-tract-infections-quick-reference-tools-for-primary-care"
+  },
+  "uro-q21": {
+    "o": [
+      "Estender a interpretação a outras espécies isoladas em amostra de jato médio.",
+      "Aplicar o achado a mulheres semelhantes às estudadas, com sintomas de cistite.",
+      "Usar a mesma interpretação em pessoas assintomáticas com coleta de rotina.",
+      "Usar a contagem como critério principal para localizar a infecção no trato urinário."
+    ],
+    "a": 1,
+    "explanations": [
+      "O desempenho da cultura de jato médio dependeu do organismo. O achado de E. coli não foi equivalente aos de enterococos ou estreptococos do grupo B.",
+      "A observação se aplica ao contexto de mulheres pré-menopáusicas com sintomas de cistite não complicada. A baixa contagem pode ter significado clínico em contexto semelhante.",
+      "Pacientes assintomáticos têm outra probabilidade pré-teste e indicação diferente. O estudo não permite tratar crescimento de rotina nessa população.",
+      "A contagem é uma medida microbiológica e não localiza a infecção. Sintomas, exame e sinais sistêmicos orientam se há acometimento baixo ou alto."
+    ],
+    "why": "Hooton e colaboradores compararam amostras pareadas de jato médio e por cateter em mulheres pré-menopáusicas com cistite aguda. Baixa contagem de E. coli pode ser relevante nesse grupo, com limites quanto à espécie, à coleta e à população.",
+    "sourceUrl": "https://www.nejm.org/doi/full/10.1056/NEJMoa1302186"
+  },
+  "uro-q23": {
+    "o": [
+      "A categoria depende de confirmar o mesmo agente por hemocultura para guiar a terapia.",
+      "O significado da categoria depende de confirmação por um método quantitativo.",
+      "O resultado de suscetibilidade se torna falso diante de sinais clínicos sistêmicos.",
+      "A exposição no parênquima renal pode ser baixa apesar da suscetibilidade in vitro."
+    ],
+    "a": 3,
+    "explanations": [
+      "Pielonefrite pode ocorrer sem bacteremia. A necessidade de exposição no tecido renal existe independentemente de confirmação em hemocultura.",
+      "CIM e disco-difusão podem gerar categorias válidas com pontos de corte apropriados. Trocar de método não resolve a exposição clínica insuficiente.",
+      "Os sinais sistêmicos redefinem a síndrome e a escolha farmacológica. Não tornam automaticamente falso um teste de suscetibilidade tecnicamente válido.",
+      "A nitrofurantoína pode concentrar-se na urina sem alcançar concentrações terapêuticas no tecido renal. O resultado in vitro não compensa essa limitação."
+    ],
+    "why": "O teste de suscetibilidade descreve atividade sob condições definidas. O tratamento da pielonefrite também exige concentração terapêutica no parênquima renal, o que a nitrofurantoína não oferece.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng111/chapter/summary-of-the-evidence",
+    "q": "Uma pessoa tem suspeita de pielonefrite, e a urocultura informa S para nitrofurantoína. Qual limitação farmacológica torna esse resultado insuficiente para escolher nitrofurantoína?"
+  },
+  "uro-q24": {
+    "o": [
+      "Nome, dose, intervalo e efeito esperado, com retorno se os sintomas piorarem.",
+      "Fármaco, dose, unidade, via, intervalo, duração ou revisão e cuidados de uso.",
+      "Nome, via e duração, com dose e frequência ajustadas à evolução dos sintomas.",
+      "Nome, dose e intervalo, com duração definida pela quantidade disponível na embalagem."
+    ],
+    "a": 1,
+    "explanations": [
+      "Orientar quando procurar ajuda é útil, mas a pessoa ainda precisa da via e do período de uso ou da data de reavaliação.",
+      "O plano deve permitir identificar o fármaco e tomá-lo corretamente, com dose e unidade, via, frequência, duração prevista ou reavaliação, além dos cuidados específicos.",
+      "A pessoa não deve ter de decidir a dose ou o intervalo pelo alívio dos sintomas. Essas orientações devem estar explícitas.",
+      "O tamanho da embalagem não define duração clínica. O prazo ou plano de reavaliação depende do diagnóstico e da estratégia escolhida."
+    ],
+    "why": "Escreva orientações que a pessoa consiga seguir sem inferir dose, intervalo ou duração. Defina a via e os cuidados específicos, e indique quando revisar o esquema ou procurar avaliação.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng15/chapter/recommendations"
+  }
+};

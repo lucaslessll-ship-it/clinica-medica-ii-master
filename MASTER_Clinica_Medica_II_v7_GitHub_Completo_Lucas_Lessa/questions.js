@@ -48,3 +48,111 @@ window.MASTER_QUESTIONS = [
 {t:'onco',level:2,q:'Paciente com neoplasia metastática refere dor lombar nova, fraqueza progressiva em ambas as pernas e retenção urinária. Qual a sequência mais adequada?',o:['Suspeitar compressão medular: dexametasona e RM urgente + equipe especializada','Prescrever anti-inflamatório e aguardar fisioterapia por 2 semanas','Solicitar apenas radiografia simples para excluir compressão','Indicar exercício de impacto imediato'],a:0,why:'Compressão epidural é emergência neurológica e oncológica; imagem e tratamento inicial não podem ser eletivos.',tag:'Ameaça de órgão'},
 {t:'onco',level:3,q:'Paciente com hipercalcemia maligna importante, desidratação e confusão. Qual componente costuma integrar estabilização inicial?',o:['Hidratação IV monitorizada e terapia antirreabsortiva conforme gravidade','Suplementação rotineira de cálcio','Restringir sempre todo volume sem avaliar volemia','Sem tratamento até biópsia de tumor primário'],a:0,why:'Hipercalcemia sintomática requer correção volêmica e redução de reabsorção óssea, individualizando função cardíaca/renal.',tag:'Conduta terapêutica'}
 ];
+
+/* Revisões editoriais de dezembro de 2026. As versões anteriores são preservadas. */
+window.MASTER_P2_QUESTION_REVISIONS = {
+  "6": {
+    "o": [
+      "Usar varfarina com monitorização de INR e alvo conforme o risco individual.",
+      "Usar rivaroxabana em dose plena com seguimento ambulatorial regular.",
+      "Manter heparina de baixo peso em dose plena como primeira opção crônica.",
+      "Usar aspirina em baixa dose como estratégia isolada de prevenção secundária."
+    ],
+    "a": 0,
+    "explanations": [
+      "A trombose arterial prévia em portador de síndrome antifosfolípide triplo-positiva favorece anticoagulação de manutenção com antagonista da vitamina K. Individualize o alvo de INR pelo risco de sangramento e trombose.",
+      "Rivaroxabana pode ser cogitada em outros contextos de trombose. Na síndrome antifosfolípide triplo-positiva, especialmente após evento arterial, ela não deve substituir o antagonista da vitamina K.",
+      "A heparina de baixo peso pode ser opção em circunstâncias selecionadas, como recorrência apesar de antagonista da vitamina K adequado. O enunciado não descreve falha ou impedimento para esse fármaco.",
+      "Aspirina pode compor uma estratégia escolhida pela equipe em casos selecionados. Isolada, não é a estratégia preferencial após trombose arterial nesta síndrome."
+    ],
+    "why": "Um evento arterial documentado e a tripla positividade identificam alto risco de recorrência. O antagonista da vitamina K é a base da prevenção secundária, com monitorização e alvo de INR individualizado.",
+    "sourceUrl": "https://ard.bmj.com/content/78/10/1296",
+    "q": "Homem de 31 anos com trombose arterial prévia e síndrome antifosfolípide triplo-positiva confirmada não tem contraindicação à anticoagulação. Qual estratégia é mais apropriada para a prevenção secundária de longo prazo?"
+  },
+  "8": {
+    "o": [
+      "Dosar PR3/MPO-ANCA e anti-MBG e planejar biópsia renal conforme a estabilidade.",
+      "Dosar anti-MBG primeiro e restringir a investigação da etiologia renal à sorologia.",
+      "Solicitar FAN e complemento e postergar a investigação de vasculite renal.",
+      "Usar tomografia e lavado broncoalveolar como exames para definir a etiologia sistêmica."
+    ],
+    "a": 0,
+    "explanations": [
+      "O acometimento nasossinusal, pulmonar e glomerular sugere vasculite associada a ANCA. Anti-MBG ajuda a detectar um diferencial urgente e a biópsia renal pode caracterizar a lesão.",
+      "Anti-MBG é útil neste quadro, mas isoladamente não avalia a vasculite associada a ANCA nem a possibilidade de sobreposição. A biópsia acrescenta informação quando viável.",
+      "FAN e complemento ajudam a explorar doenças por imunocomplexos. Os sintomas nasossinusais e urinários sustentam investigação de vasculite em paralelo.",
+      "A imagem e o lavado ajudam a investigar hemorragia alveolar e infecção. Não caracterizam, por si, a origem da glomerulonefrite ou o subtipo de vasculite."
+    ],
+    "why": "O padrão pulmão-rim com sinusite destrutiva sugere granulomatose com poliangiite. Colha PR3/MPO-ANCA e anti-MBG rapidamente e planeje biópsia renal quando segura. Em deterioração rápida com quadro compatível e ANCA positivo, a espera pela biópsia não deve atrasar o tratamento.",
+    "sourceUrl": "https://kdigo.org/wp-content/uploads/2024/05/KDIGO-2024-ANCA-Vasculitis-Guideline-Update.pdf#page=21"
+  },
+  "15": {
+    "o": [
+      "Manter a suspeita de SGB e monitorar a função respiratória e a autonômica.",
+      "Rebaixar a suspeita de SGB porque a proteína está normal no terceiro dia.",
+      "Aguardar uma segunda punção antes de iniciar a monitorização respiratória.",
+      "Priorizar a ressonância medular e avaliar riscos apenas após o resultado."
+    ],
+    "a": 0,
+    "explanations": [
+      "A proteína no líquor pode estar normal no início. A fraqueza progressiva e a arreflexia ainda sustentam SGB, cuja evolução pode comprometer respiração e controle autonômico.",
+      "A ausência de elevação da proteína nos primeiros dias tem sensibilidade insuficiente para reduzir a suspeita neste padrão clínico.",
+      "Repetir a análise pode esclarecer uma dúvida diagnóstica. O risco respiratório é avaliado à beira do leito desde o início, sem depender da punção.",
+      "Ressonância pode esclarecer apresentações atípicas, como suspeita de lesão medular. A avaliação respiratória permanece prioritária durante a investigação."
+    ],
+    "why": "A dissociação albuminocitológica tem sensibilidade menor na primeira semana. A avaliação clínica e as medidas respiratórias seriadas orientam a urgência. O estudo eletrofisiológico pode reforçar o diagnóstico, sem substituir o acompanhamento.",
+    "sourceUrl": "https://onlinelibrary.wiley.com/doi/full/10.1111/ene.16073"
+  },
+  "21": {
+    "o": [
+      "Dosar AQP4-IgG e MOG-IgG no soro com ensaios validados baseados em células.",
+      "Pesquisar bandas oligoclonais no líquor para distinguir as duas etiologias.",
+      "Dosar FAN e complemento para classificar a mielite como manifestação de lúpus.",
+      "Pesquisar anticorpos onconeurais como exame inicial para classificar o quadro."
+    ],
+    "a": 0,
+    "explanations": [
+      "Neurite óptica grave e mielite longitudinalmente extensa são características que justificam investigação de NMOSD e MOGAD. Ensaios séricos baseados em células são os preferidos para esses anticorpos.",
+      "Bandas oligoclonais compõem a investigação de esclerose múltipla, mas não distinguem com segurança as duas etiologias sorológicas deste caso.",
+      "FAN e complemento ajudam quando há evidência de autoimunidade sistêmica. A alteração isolada desses exames não atribui a neurite e a mielite a lúpus.",
+      "Anticorpos onconeurais são úteis com sinais de uma síndrome paraneoplásica. O fenótipo apresentado indica inicialmente anticorpos associados a NMOSD e MOGAD."
+    ],
+    "why": "O fenótipo exige distinguir NMOSD de MOGAD e de outras causas de desmielinização. AQP4-IgG e MOG-IgG no soro, por método celular adequado, complementam a interpretação clínica e da ressonância. O título e o método importam, sobretudo em resultados MOG-IgG baixos.",
+    "sourceUrl": "https://doi.org/10.1007/s00415-023-11634-0",
+    "q": "Mulher com neurite óptica bilateral grave e mielite longitudinalmente extensa está em investigação. Quais exames melhor ajudam a diferenciar as duas principais etiologias desmielinizantes sugeridas pelo quadro?"
+  },
+  "26": {
+    "o": [
+      "Internar, pesquisar infecção e complicações e iniciar corticoide IV se apropriado.",
+      "Internar e usar mesalazina oral como tratamento inicial, com avaliação seriada.",
+      "Realizar colonoscopia completa para definir a extensão antes da terapia inicial.",
+      "Instituir resgate com infliximabe antes de avaliar infecção e resposta aos corticoides."
+    ],
+    "a": 0,
+    "explanations": [
+      "O quadro exige internação. Investigue infecção, inclusive C. difficile, e avalie dilatação ou perfuração. Corticoide IV é tratamento inicial na ausência de contraindicação ou de necessidade cirúrgica imediata.",
+      "Mesalazina tem papel em formas mais leves e na manutenção conforme o caso. Neste quadro, ela não é terapia inicial suficiente.",
+      "A distensão impõe avaliação de dilatação, toxicidade e perfuração. Se for essencial examinar a mucosa e houver segurança, prefira sigmoidoscopia limitada à colonoscopia completa.",
+      "Infliximabe pode ser terapia de resgate se a resposta ao corticoide IV for insuficiente. Primeiro avalie infecção, complicações e candidatura a tratamento médico."
+    ],
+    "why": "O quadro combina evacuações sanguinolentas frequentes e toxicidade sistêmica, compatível com colite ulcerativa aguda grave. A distensão aumenta a preocupação com megacólon tóxico. Faça avaliação hospitalar clínica, infecciosa e radiológica e envolva a equipe cirúrgica conforme o risco. Reavalie a resposta ao corticoide IV até o terceiro dia se ele for iniciado.",
+    "sourceUrl": "https://doi.org/10.14309/ajg.0000000000003463"
+  },
+  "27": {
+    "o": [
+      "Manter glúten, pedir anti-tTG IgG ou anti-DGP IgG e avaliar biópsia duodenal.",
+      "Manter glúten e repetir anti-tTG IgA antes de ampliar a investigação.",
+      "Iniciar dieta sem glúten e usar a resposta clínica para confirmar a doença.",
+      "Solicitar HLA-DQ2/DQ8 e confirmar a doença se houver alelo de suscetibilidade."
+    ],
+    "a": 0,
+    "explanations": [
+      "Com deficiência de IgA, use testes de classe IgG, como anti-transglutaminase tecidual ou antipeptídeos de gliadina deamidada. Biópsias duodenais permanecem indicadas se a suspeita clínica for alta, mesmo com IgG negativa.",
+      "Repetir uma sorologia baseada em IgA mantém o mesmo problema de sensibilidade em quem tem deficiência de IgA.",
+      "A melhora após retirar glúten não estabelece o diagnóstico e pode reduzir a sensibilidade da sorologia e da histologia. Preserve a ingestão durante a investigação.",
+      "HLA compatível indica predisposição genética, sem confirmar a doença. Em situações selecionadas, a ausência dos alelos de suscetibilidade é mais útil para a exclusão."
+    ],
+    "why": "A IgA muito baixa limita a interpretação do anti-tTG IgA negativo. Investigue com testes baseados em IgG enquanto a paciente mantém glúten. Diarreia com anemia ferropriva é motivo para considerar biópsia duodenal se a suspeita persistir.",
+    "sourceUrl": "https://doi.org/10.1002/ueg2.70119"
+  }
+};

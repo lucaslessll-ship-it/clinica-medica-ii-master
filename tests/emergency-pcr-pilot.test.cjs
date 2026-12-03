@@ -21,7 +21,7 @@ test('Somente PCR usa o novo percurso, preservando as outras 22 aulas',()=>{
  const x=setup(),a=x.course.p1.modulePage(0),b=x.course.p1.modulePage(1);
  assert.equal(x.course.all.length,23);
  assert.match(a,/id="ue-pcr-pilot"/);
- assert.match(a,/Adulto cai diante da equipe/);
+ assert.match(a,/adulto cai diante da equipe/i);
  assert.match(b,/pocus-module/);
  assert.doesNotMatch(b,/ue-pcr-pilot/);
  assert.doesNotMatch(a,/arguiç[aã]o oral|prova oral/i);
@@ -33,8 +33,11 @@ test('Quatro modos e progressão interativa de pulso, ritmo e cronologia',()=>{
  assert.match(x.html(),/O ritmo é chocável/);
  assert.match(x.html(),/Sim: não é PCR/);
  x.win.EmergencyPCR.selectRhythm('pea');
+ x.store.study.uep1.pcrPilot.answers.rhythm_pea=1;
  x.win.EmergencyPCR.answer('rhythm_pea',2);
- assert.equal(x.store.study.uep1.pcrPilot.answers.rhythm_pea,2);
+ assert.equal(x.store.study.uep1.pcrPilot.answers.rhythm_pea,1);
+ assert.equal(x.store.study.uep1.pcrPilot.answers['rhythm_pea-v2'],2);
+ assert.match(x.html(),/Ver minha resposta anterior/);
  x.win.EmergencyPCR.go('timeline');
  assert.match(x.html(),/adrenalina/i);
 });

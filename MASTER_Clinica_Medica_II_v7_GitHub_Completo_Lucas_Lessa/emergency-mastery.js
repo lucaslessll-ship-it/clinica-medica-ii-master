@@ -211,7 +211,7 @@ function detailedLists(data,key){
 }
 function explanation(q){
  const d=notebooks[q.t],entry=chapter(d,q.chapter);
- return '<div class="ue-master-rationale"><h3>Aprenda com esta questão</h3><p>'+esc(entry[2])+' '+esc(entry[3])+'</p><aside><strong>Para memorizar</strong><p>'+esc(q.memory)+'</p></aside><p>'+ref(d,entry[4])+'</p>'+link('Ler na Masterclass',q.chapter,q.t)+'</div>';
+ return '<div class="ue-master-rationale"><h3>Aprenda com esta questão</h3><p>'+esc(entry[2])+' '+esc(entry[3])+'</p><aside><strong>Para memorizar</strong><p>'+esc(q.memory)+'</p></aside><p>'+(q.sourceUrl?'<a href="'+esc(q.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir referência desta decisão ↗</a>':ref(d,entry[4]))+'</p>'+link('Ler na Masterclass',q.chapter,q.t)+'</div>';
 }
 let flashId='arritmias',face=false;
 function cardRun(id){return lesson(id).flashRun;}

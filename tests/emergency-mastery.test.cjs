@@ -246,6 +246,15 @@ test('all 23 themes open dedicated notebooks with stable cards, and selected the
    assert.ok(row.unique&&row.masterclass&&row.valid&&!row.overflow,JSON.stringify(row));
   }
   assert.equal(await p.evaluate(()=>UEQuestions.pool().length),398);
+  const revisoes=await p.evaluate(()=>{
+   const old=EmergencyMastery.archivedQuestions();
+   const p2=new Set(Emergency.all.filter(m=>m.stage==='P2').map(m=>m.id));
+   const current=EmergencyMastery.questions().filter(q=>q.revision==='2'&&p2.has(q.t));
+   return {revised:current.length,valid:current.every(q=>old.some(v=>v.id===q.id.replace(/-v2$/,'-v1')&&v.a===q.a))
+    &&current.every(q=>q.sourceUrl?.startsWith('https://')&&q.rationales.length===5),chosen:UEQuestions.pool().some(q=>old.some(v=>v.id===q.id))};
+  });
+  assert.deepEqual(revisoes,{revised:80,valid:true,chosen:false});
+
   await p.evaluate(()=>Emergency.openLesson('acidobase'));
   await p.waitForURL('**#emergency-lesson/acidobase');
   await p.reload();

@@ -422,10 +422,57 @@ test('Decision Lab has twenty P2 and two P1 cases with stable legacy IDs, feedba
  const data=await p.evaluate(()=>({ids:BANCA.cases.map(c=>c.id),p2:BANCA.cases.filter(c=>c.period==='P2').length,p1:BANCA.cases.filter(c=>c.period==='P1').length,valid:BANCA.cases.every(c=>c.stages.length>=2&&c.stages.every(s=>s.o.length===3&&Number.isInteger(s.a)&&s.a>=0&&s.a<s.o.length&&s.why.length>60&&MASTER_REVIEW.sources[s.source||c.source]))}));
  assert.equal(data.p2,20);assert.equal(data.p1,2);assert.equal(new Set(data.ids).size,22);assert.ok(data.valid);assert.deepEqual(data.ids.slice(0,10),['neuro1','neuro2','neuro3','reuma2','onco','hema','gastro','reuma1','p1dm','p1has']);
  await p.evaluate(()=>navigate('banca'));assert.equal(await p.locator('.banca-case-tab').count(),20);
- await p.evaluate(()=>BANCA.chooseCase('dl-status'));assert.equal(await p.locator('.banca-explain').count(),0);await p.locator('.banca-answer').nth(1).click();await visible(p,'.banca-explain');assert.match(await p.locator('.banca-explain').innerText(),/ABC/);await p.getByRole('button',{name:'O paciente mudou →'}).click();assert.match(await p.locator('.banca-case-stage').innerText(),/Etapa 2/);
+ assert.equal(await p.locator('.banca-explain').count(),0);
+ await p.getByRole('button',{name:'Ver minha resposta anterior'}).click();
+ await text(p,'.banca-case-stage',/VERSÃO ANTERIOR/);
+ await text(p,'.banca-explain',/Decisão adequada/);
+ await p.getByRole('button',{name:'Voltar à etapa atualizada'}).click();
+ assert.equal(await p.locator('.banca-explain').count(),0);
+ const revised=await p.evaluate(()=>{
+  const stages=BANCA.cases.flatMap(c=>c.stages).filter(s=>s.version===2);
+  return {count:stages.length,comments:stages.every(s=>s.explanations.length===3&&s.sourceUrl.startsWith('https://'))};
+ });
+ assert.deepEqual(revised,{count:41,comments:true});
+ await p.evaluate(()=>BANCA.chooseCase('dl-status'));assert.equal(await p.locator('.banca-explain').count(),0);
+ const answer=await p.evaluate(()=>BANCA.cases.find(c=>c.id==='dl-status').stages[0].a);
+ await p.locator('.banca-answer').nth(answer).click();
+ assert.equal(await p.locator('.banca-alternative-comment').count(),3);await visible(p,'.banca-explain');assert.match(await p.locator('.banca-explain').innerText(),/estado de mal convulsivo/);await p.getByRole('button',{name:'O paciente mudou →'}).click();assert.match(await p.locator('.banca-case-stage').innerText(),/Etapa 2/);
  await p.reload();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.evaluate(()=>navigate('banca'));assert.match(await p.locator('.banca-case-stage').innerText(),/Etapa 2/);
- const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('master_clinica_banca_v7')));assert.equal(saved.answers['neuro1:0'].correct,true);assert.equal(saved.answers['dl-status:0'].correct,true);
+ const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('master_clinica_banca_v7')));assert.equal(saved.answers['neuro1:0'].correct,true);assert.equal(saved.answers['dl-status:0:v2'].correct,true);
  await p.evaluate(()=>BANCA.chooseFilter('P1'));assert.equal(await p.locator('.banca-case-tab').count(),2);await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{BANCA.chooseFilter('P2');closeMobileNav();document.activeElement?.blur();document.getElementById('banca-lab').scrollIntoView({block:'start'});});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'work/decision-lab-mobile.png',animations:'disabled'});await t.close();
+});
+test('new P2 blocks select the revised Banco da Banca items and preserve the old question indices',async()=>{
+ const t=await open({session:true}),p=t.page;
+ await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
+ const result=await p.evaluate(()=>{
+  const legacy=Object.keys(MASTER_BANK_QUESTION_REVISIONS).map(i=>QUESTION_BANK.indexOf(MASTER_BANK_QUESTIONS[i]));
+  const current=Study.selectQuestions('all'),revised=current.filter(i=>QUESTION_BANK[i].version===2&&Object.values(MASTER_BANK_QUESTION_REVISIONS).some(q=>q.o===QUESTION_BANK[i].o));
+  return {old:legacy.length,newItems:revised.length,oldStayed:legacy.every(i=>i>=0&&!current.includes(i)),
+   newChoice:chooseExamItems().every(i=>current.includes(i)),comments:revised.every(i=>QUESTION_BANK[i].explanations.length===4)};
+ });
+ assert.deepEqual(result,{old:21,newItems:21,oldStayed:true,newChoice:true,comments:true});
+ await t.close();
+});
+test('POCUS keeps the previous attempt and saves the revised answer under a new key',async()=>{
+ const t=await open({session:true,viewport:{width:390,height:844}}),p=t.page;
+ await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
+ const item=await p.evaluate(()=>{
+  navigate('pocus');
+  const item=QNav.catalogos().pocus.items().find(q=>q.version===2&&!q.fig);
+  const previous=item.id.replace(/-v2$/,'');
+  store.study.pocus.quiz[previous]=0;
+  PocusCourse.open(item.mi);
+  return {id:item.id,previous,mi:item.mi,qi:item.qi,answer:item.a};
+ });
+ const question=p.locator('#pq-'+item.mi+'-'+item.qi);
+ assert.equal(await question.locator('.pocus-quiz-comment').count(),0);
+ await question.getByText('Ver minha resposta anterior').click();
+ await text(p,'#pq-'+item.mi+'-'+item.qi+' details',/Sua escolha/);
+ await question.locator('.pocus-q-opt').nth(item.answer).click();
+ assert.equal(await question.locator('.pocus-quiz-comment').count(),4);
+ const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('master_p2_lucas_v1')).study.pocus.quiz);
+ assert.equal(saved[item.previous],0);assert.equal(saved[item.id],item.answer);
+ await t.close();
 });
 test('lessons omit the removed image/video block while prescription tabs remain available',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);

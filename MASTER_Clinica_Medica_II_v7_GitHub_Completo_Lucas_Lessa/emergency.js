@@ -121,6 +121,7 @@ function addOn(m){
  return '<div class="ue-master-actions"><button class="btn primary" onclick="UEQuestions.openQuestions(\''+m.id+'\')">Treinar este tema</button><button class="btn secondary" onclick="Emergency.openCards(\''+m.id+'\')">Flashcards deste tema</button></div><section class="pocus-sec ue-flow-block"><h3>Fluxograma de raciocínio e conduta</h3><p>Reconhecimento → decisão → ação → reavaliação. Se a primeira resposta falhar, reinicie o ciclo de avaliação.</p><div class="ue-flow">'+flows+'</div></section>'+scheme(m)+'<section id="ue-lesson-flashcards" class="pocus-sec"><h3>Evocação ativa — pódio da memória</h3><p class="subtle">Tente responder sem consultar a aula antes de expandir cada cartão.</p><div class="ue-flashes">'+cards+'</div></section>'+depthCards;
 }
 const base={
+ revisions:window.UE_FIXATION_REVISIONS,
  label:"Urgência e Emergência",
  images:false,
  refNote:"As doses são educativas e precisam ser conferidas com prescrição, protocolo institucional e supervisão; não substituem atendimento real.",
@@ -151,14 +152,15 @@ const p2=CourseKit.create({
 });
 let examOpen=false;
 /* P2 é cumulativa: amostra autoral estruturada com 8 itens P1 e 12 itens P2. */
-const item=(m,q,i)=>({id:m.id+'-'+i,module:m.title,stage:m.stage,q:q.q,o:q.o,a:q.a,why:q.why});
+const item=(m,q,i)=>({id:m.id+'-'+i+(q.version?'-v'+q.version:''),module:m.title,stage:m.stage,q:q.q,o:q.o,a:q.a,why:q.why,explanations:q.explanations,sourceUrl:q.sourceUrl});
 const legacyExamItems=[
  ...P1.slice(0,8).map(m=>item(m,m.quiz[0],0)),
  ...P2.map(m=>item(m,m.quiz[0],0)),
  ...P2.slice(0,2).map(m=>item(m,m.quiz[1],1))
 ];
 const examBank=all.flatMap(m=>m.quiz.map((q,i)=>item(m,q,i)));
-const examById=new Map(examBank.map(x=>[x.id,x]));
+const archivedExamItems=all.flatMap(m=>m.quiz.flatMap((q,i)=>q.previousVersion?[item(m,q.previousVersion,i)]:[]));
+const examById=new Map([...examBank,...archivedExamItems].map(x=>[x.id,x]));
 function shuffled(items){
  const arr=items.slice();
  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}

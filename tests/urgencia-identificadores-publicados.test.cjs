@@ -31,7 +31,7 @@ function fingerprints(window){
   assert.equal(entries.has(id),false,'ID duplicado '+id);
   entries.set(id,createHash('sha256').update(JSON.stringify(value)).digest('base64url'));
  }
- for(const q of [...window.UEQuestions.pool(),...window.EmergencyMastery.archivedQuestions()]){
+ for(const q of [...window.UEQuestions.pool(),...window.UEQuestions.archivedQuestions()]){
   add(q.id,[q.t,q.kind,q.revision,q.chapter,q.q,q.o,q.a,q.rationales,q.why]);
  }
  for(const [topic,notebook] of Object.entries(window.UE_MASTERY_CONTENT)){
