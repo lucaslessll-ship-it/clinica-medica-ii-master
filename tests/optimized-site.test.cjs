@@ -81,6 +81,29 @@ test('axe audits built mobile home, study controls, course and assistant',async(
  await p.locator('.ai-tutor-launch').click();const result=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],'assistant');await context.close();
 });
 
+test('built Microdecisions display accessible feedback on the clinical case about diarrhea',async t=>{
+ const {page:p,context}=await open();
+ t.after(()=>context.close());
+ await p.evaluate(()=>navigate('decisionlab'));
+ const caseSelect=p.locator('#decision-case');
+ const diarrhea=caseSelect.locator('option').filter({hasText:'Aumento recente das evacuações'});
+ await diarrhea.waitFor({state:'attached'});
+ await caseSelect.selectOption(await diarrhea.getAttribute('value'));
+ assert.match(await p.locator('.ev-lab-case').innerText(),/vedolizumabe/);
+ assert.equal(await p.locator('.ev-option-comment').count(),0);
+ await p.locator('.ev-option').filter({hasText:'calprotectina em duas semanas'}).click();
+ assert.match(await p.locator('.ev-option.is-correct').innerText(),/C\. difficile/);
+ assert.equal(await p.locator('.ev-option.is-wrong').count(),2);
+ assert.equal(await p.locator('.ev-option-comment').count(),3);
+ await p.locator('.ev-feedback b').waitFor();
+ assert.equal(await p.locator('.ev-feedback b').evaluate(el=>el===document.activeElement),true);
+ for(const theme of ['light','dark']){
+  await p.evaluate(theme=>HIG.setTheme(theme),theme);
+  const result=await new AxeBuilder({page:p}).include('.ev-lab').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],theme);
+ }
+});
+
 test('global search loads course entries even before the first course visit',async()=>{
  const {page:p,context}=await open();assert.equal(await p.evaluate(()=>typeof window.ECGCourse),'undefined');await p.evaluate(()=>HIG.openSearch());assert.equal(await p.evaluate(()=>['ECGCourse','HemoCourse','AtbCourse','RadCourse'].every(name=>!!window[name])),true);await p.locator('#global-search').fill('ECG');await p.locator('#search-results button').first().waitFor();await context.close();
 });
