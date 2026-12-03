@@ -5,6 +5,17 @@
 const E=()=>window.Emergency;
 const DATA=()=>E()?.ordered(window.EMERGENCY_CONTENT||[])||[];
 const ADD=()=>window.UE_BANK_EXTRA||[];
+const extraRevision=q=>window.UE_BANK_QUESTION_REVISIONS?.[q.id];
+const reviseExtra=q=>{
+ const revision=extraRevision(q);
+ return revision?{...q,...revision,id:q.id+'-v2',revision:'2'}:q;
+};
+function decorateExtra(q,m){
+ const deep=m?.sections?.[4]||m?.sections?.[2]||m?.sections?.[0];
+ return {...q,level:q.editorialLevel??null,stage:m?.stage,
+  extra:(q.kind==='prova'?'Adaptação de prova pública; consulte o PDF para o enunciado original. ':'')+
+   (deep?.h?deep.h+': ':'')+(Array.isArray(deep?.p)?deep.p.join(' '):'')};
+}
 const SOURCES=()=>window.UE_BANK_SOURCES||{};
 const ORIGINALS=()=>window.UE_BANK_ORIGINALS||[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,25 +87,31 @@ const bank=()=>{
 };
 const persist=()=>{try{stateSave();}catch(e){console.warn('Falha ao salvar Urgência',e);}};
 const title=id=>E()?.titleFor(id)||id;
+function fixation(m,q,i){
+ return {id:'ue-fix-'+m.id+'-'+i+(q.version?'-v'+q.version:''),t:m.id,stage:m.stage,kind:'fixacao',
+  level:q.editorialLevel??null,q:q.q,o:[...q.o],a:q.a,why:q.why,rationales:q.version?q.explanations:undefined,
+  sourceUrl:q.sourceUrl,revision:q.version?String(q.version):'base-2026',origin:'Curso Clínica Master',extra:m.sections.find(x=>x.p?.length)?.p?.[0]||''};
+}
 function pool(){
  const modules=DATA(),byId=new Map(modules.map(m=>[m.id,m]));
  return [
   ...(window.EmergencyMastery?.questions()||[]).map(q=>({...q,stage:byId.get(q.t)?.stage})),
-  ...modules.flatMap(m=>m.quiz.map((q,i)=>({id:'ue-fix-'+m.id+'-'+i,t:m.id,stage:m.stage,kind:'fixacao',
-   level:q.editorialLevel??null,q:q.q,o:[...q.o],a:q.a,why:q.why,revision:'base-2026',origin:'Curso Clínica Master',extra:m.sections.find(x=>x.p?.length)?.p?.[0]||''}))),
-  ...ADD().map(q=>{const m=byId.get(q.t),deep=m?.sections?.[4]||m?.sections?.[2]||m?.sections?.[0];return {...q,level:q.editorialLevel??null,stage:m?.stage,
-   extra:(q.kind==='prova'?'Adaptação de prova pública; consulte o PDF para o enunciado original. ':'')+
-    (deep?.h?deep.h+': ':'')+(Array.isArray(deep?.p)?deep.p.join(' '):'')};})
+  ...modules.flatMap(m=>m.quiz.map((q,i)=>fixation(m,q,i))),
+  ...ADD().map(q=>decorateExtra(reviseExtra(q),byId.get(q.t)))
  ];
 }
 let catalog;
 const questions=()=>catalog||(catalog=pool());
+function archivedQuestions(){
+ const mastery=window.EmergencyMastery?.archivedQuestions()||[];
+ const modules=new Map(DATA().map(module=>[module.id,module]));
+ const extras=ADD().filter(q=>extraRevision(q)).map(q=>decorateExtra(q,modules.get(q.t)));
+ const fixed=DATA().flatMap(m=>m.quiz.flatMap((q,i)=>q.previousVersion?[fixation(m,q.previousVersion,i)]:[]));
+ return [...mastery,...extras,...fixed];
+}
 let catalogById;
 function get(id){
- if(!catalogById){
-  const archived=window.EmergencyMastery?.archivedQuestions()||[];
-  catalogById=new Map([...questions(),...archived].map(q=>[q.id,q]));
- }
+ if(!catalogById)catalogById=new Map([...questions(),...archivedQuestions()].map(q=>[q.id,q]));
  return catalogById.get(id);
 }
 const totalQuestions=()=>questions().length;
@@ -307,10 +324,11 @@ function details(q,answer,show){
  if(!show)return '';
  const ok=answer===q.a,explanation=esc(q.why||'');
  const feedback='<div id="ue-bank-feedback" tabindex="-1" class="ue-bank-feedback '+(ok?'right':'wrong')+'">';
- if(q.rationales)return feedback+'<strong>'+(ok?'Você acertou.':answer===undefined?'Questão sem resposta.':'Você errou.')+'</strong><p>Gabarito: '+esc(q.o[q.a])+'</p></div>'+window.EmergencyMastery.explanation(q);
+ if(q.kind==='mastery'&&q.rationales)return feedback+'<strong>'+(ok?'Você acertou.':answer===undefined?'Questão sem resposta.':'Você errou.')+'</strong><p>Gabarito: '+esc(q.o[q.a])+'</p></div>'+window.EmergencyMastery.explanation(q);
  const source=q.sourceLink?'<p><a href="'+esc(q.sourceLink)+'" target="_blank" rel="noopener noreferrer">Abrir questão original no PDF ↗</a>'+(q.verifiedKey?' · Gabarito publicado da original: <b>'+esc(q.verifiedKey)+'</b>':'')+'</p>':'';
+ const clinicalSource=q.sourceUrl?'<p><a href="'+esc(q.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir referência clínica desta decisão ↗</a></p>':'';
  const addition=q.extra?'<details class="ue-bank-deep"><summary>Aprofundamento resumido</summary><p>'+esc(q.extra)+'</p><button class="btn secondary" onclick="Emergency.openLesson('+esc(JSON.stringify(q.t))+')">Estudar aula completa →</button></details>':'';
- return feedback+'<strong>'+(ok?'Resposta correta.':'Revise esta questão.')+'</strong><p>Gabarito: <b>'+esc(q.o[q.a])+'</b></p><p>'+explanation+'</p>'+source+addition+'</div>';
+ return feedback+'<strong>'+(ok?'Resposta correta.':'Revise esta questão.')+'</strong><p>Gabarito: <b>'+esc(q.o[q.a])+'</b></p><p>'+explanation+'</p>'+source+clinicalSource+addition+'</div>';
 }
 function sessionView(){
  const r=active();if(!r){view='setup';return setupView();}
@@ -413,7 +431,7 @@ function setup(route){
 }
 const exposed={page,openExam,openQuestions,readRoute,routeQuery,create,answer,jump,finish,setMode,setFilter,quantity,allThemes,noThemes,toggleTheme,selectStage,ready,goGenerator,favorite,flag,retest,refazerErros,
  toggleType:v=>toggleValue('types',v),toggleStage:v=>toggleValue('stages',v),toggleLevel:v=>toggleValue('levels',v),
- openQuestionSession:resume,clearQuestionHistory,metrics,pool,filtered,totalQuestions,originals:ORIGINALS,history};
+ openQuestionSession:resume,clearQuestionHistory,metrics,pool,archivedQuestions,filtered,totalQuestions,originals:ORIGINALS,history};
 window.UEQuestions=exposed;
 window.addEventListener?.('master-auth-ended',()=>{filter=defaultFilter();view='setup';current=null;scope='';routeState=null;});
 setInterval(()=>{if(typeof ui==='undefined'||ui.route!=='emergency-simulado')return;const r=active();if(!timerActive(r))return;const ms=remain(r),el=document.getElementById('ue-bank-timer');if(el)el.textContent=formatTime(ms);if(ms<=0)finish(false,true);},1000);

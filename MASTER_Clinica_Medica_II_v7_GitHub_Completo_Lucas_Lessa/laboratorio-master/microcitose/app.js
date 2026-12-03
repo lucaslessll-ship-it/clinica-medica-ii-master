@@ -68,6 +68,116 @@ const QUIZ=[
 {id:'q11',n:3,topic:'Conflito aparente de diretrizes',q:'ASH 2026 sugere ferritina ≤30 para deficiência de ferro em adultos sem inflamação, e AGA 2020 usa <45 na investigação de anemia ferropriva. Qual afirmação é correta?',o:['Uma das duas necessariamente está errada','Os pontos de corte atendem perguntas/populações diferentes e devem ser contextualizados','Toda ferritina de 35 exige ferro IV','O valor de referência do laudo resolve sozinho'],a:1,why:'ASH aborda diagnóstico de deficiência de ferro em várias populações; AGA orienta diagnóstico e investigação gastrointestinal em indivíduos com anemia. Sintomas, menstruação, inflamação e objetivo do teste importam.',wrong:['Divergência de propósito não prova erro.','','Um valor isolado não prescreve via/terapia.','Intervalo de laboratório não substitui diretrizes contextualizadas.'],ref:'ash'},
 {id:'q12',n:3,topic:'Análise integrada',q:'Mulher com ferritina 24 ng/mL, Hb normal para idade/sexo, menstruação intensa e fadiga. Qual conclusão é adequada?',o:['Deficiência de ferro só existe se o VCM estiver baixo','Pode existir deficiência de ferro antes da anemia; investigar perdas e sintomas','A ferritina deve ser descartada porque Hb é normal','Isso é necessariamente talassemia'],a:1,why:'A depleção de ferro frequentemente antecede a redução da hemoglobina. A diretriz ASH 2026 recomenda critérios para deficiência de ferro mesmo sem anemia, considerando sintomas e contexto.',wrong:['Microcitose não é pré-requisito.','','Hb normal não invalida ferritina baixa.','Não decorre desses dados.'],ref:'ash'}
 ];
+const visualRevisions={
+  "c3-0": {
+    "q": "Como interpretar em conjunto a ferritina de 120 ng/mL e a saturação de transferrina de 13% diante da inflamação ativa?",
+    "o": [
+      "A ferritina preservada indica ferro disponível em quantidade adequada para a eritropoiese.",
+      "A ferritina pode subir com inflamação e a saturação baixa sugere disponibilidade reduzida de ferro.",
+      "A saturação baixa identifica perda sanguínea crônica como causa predominante da anemia.",
+      "A ferritina preservada com saturação baixa é o padrão de excesso de ferro circulante."
+    ],
+    "a": 1,
+    "rationales": [
+      "A ferritina pode refletir inflamação e armazenamento. Ela não garante ferro disponível para formar hemoglobina.",
+      "A saturação baixa sugere menor disponibilidade circulante. Para separar restrição funcional e deficiência de estoques, integre a clínica e outros dados.",
+      "O exame não identifica a origem da menor disponibilidade ou demonstra sangramento por si só.",
+      "Excesso de ferro circulante costuma aumentar a ocupação dos sítios da transferrina. Aqui a saturação está reduzida."
+    ],
+    "why": "A ASH orienta combinar ferritina e saturação de transferrina na anemia com inflamação. A discordância entre elas é informativa e requer contexto.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13743953/"
+  },
+  "q07": {
+    "q": "Pessoa com anemia e doença inflamatória ativa tem ferritina de 280 ng/mL, PCR de 55 mg/L, ferro de 30 µg/dL e CTLF de 190 µg/dL. Qual mecanismo o perfil favorece?",
+    "o": [
+      "Restrição de ferro para eritropoiese associada à resposta inflamatória.",
+      "Deficiência absoluta isolada com aumento compensatório da transferrina.",
+      "Sobrecarga de ferro com aumento da saturação da transferrina.",
+      "Defeito hereditário de globina identificado pelo padrão de ferro."
+    ],
+    "a": 0,
+    "rationales": [
+      "Ferro baixo junto de ferritina elevada, CTLF baixa e PCR alta favorece restrição associada à inflamação. Deficiência concomitante continua possível.",
+      "A deficiência isolada costuma reduzir ferritina e elevar CTLF. A CTLF reduzida favorece efeito inflamatório.",
+      "Saturação estimada de 30 ÷ 190 × 100 é cerca de 16%. O valor não demonstra aumento da saturação.",
+      "Talassemias são investigadas com índices hematimétricos e testes de hemoglobina conforme o caso. O perfil ferrocinético não confirma um defeito de globina."
+    ],
+    "why": "Na inflamação, hepcidina elevada pode restringir a disponibilidade de ferro mesmo com ferritina preservada ou elevada. O padrão laboratorial organiza as hipóteses.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13743953/"
+  },
+  "q08": {
+    "q": "O esfregaço periférico de uma pessoa com microcitose mostra codócitos, sem outros dados disponíveis. Qual interpretação orienta melhor a investigação?",
+    "o": [
+      "Interpretar os codócitos como marcador específico de traço beta-talassêmico.",
+      "Interpretar os codócitos como evidência de hepatopatia como causa da microcitose.",
+      "Correlacionar os codócitos com índices hematimétricos, perfil de ferro e história.",
+      "Interpretar os codócitos como evidência de deficiência absoluta de ferro."
+    ],
+    "a": 2,
+    "rationales": [
+      "Codócitos tornam hemoglobinopatias parte do diferencial, mas não identificam o subtipo. Testes de hemoglobina podem ser necessários.",
+      "Podem ocorrer em doença hepática, mas não definem essa etiologia sem outros achados.",
+      "A morfologia é uma pista. Índices hematimétricos, ferro e história orientam testes dirigidos.",
+      "Microcitose pode ocorrer na deficiência de ferro, mas codócitos isolados não estimam reservas."
+    ],
+    "why": "Células-alvo aparecem em diferentes doenças, incluindo talassemias, outras hemoglobinopatias e hepatopatias. Integre o padrão morfológico a dados laboratoriais e clínicos.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7310920/"
+  },
+  "q10": {
+    "q": "Pessoa com anemia, DRC fora de diálise, ferritina de 85 ng/mL, saturação de transferrina de 12% e PCR elevada. Qual conclusão os dados sustentam melhor?",
+    "o": [
+      "O perfil indica reservas suficientes e indica que o componente renal explica a anemia.",
+      "O perfil indica restrição funcional isolada porque a inflamação está documentada.",
+      "O perfil apoia deficiência de ferro e ainda requer avaliar os mecanismos associados.",
+      "O perfil localiza perda digestiva como causa porque a saturação de transferrina está baixa."
+    ],
+    "a": 2,
+    "rationales": [
+      "Na DRC, interprete ferritina junto da saturação. Esse par não sustenta concluir estoques adequados.",
+      "Inflamação pode restringir o ferro, mas o perfil também é compatível com depleção sistêmica na DRC fora de diálise.",
+      "Saturação de 12% com ferritina abaixo de 100 ng/mL sustenta deficiência de ferro nesse contexto. Inflamação, perdas e redução da eritropoiese podem contribuir.",
+      "A saturação indica disponibilidade, mas não demonstra perda nem localiza sua origem."
+    ],
+    "why": "A DRC altera a interpretação dos marcadores e pode coexistir com inflamação e perdas. Diferencie os critérios de avaliação dos limiares usados para decidir tratamento.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/41485807/"
+  },
+  "q11": {
+    "q": "A ASH 2026 sugere ferritina ≤30 ng/mL para detectar deficiência em adultos fora da gestação e sem menstruação. Na diretriz de avaliação gastrointestinal de pessoas com anemia, a AGA 2020 prefere o ponto de corte de 45 ng/mL a 15 ng/mL. Como interpretar a diferença?",
+    "o": [
+      "Aplicar o ponto de corte de 30 ng/mL às duas populações porque é a diretriz mais recente.",
+      "Aplicar cada ponto de corte conforme a população e a finalidade clínica da recomendação.",
+      "Aplicar o ponto de corte de 45 ng/mL para indicar ferro intravenoso independentemente da avaliação.",
+      "Aplicar o limite de referência do laboratório como critério diagnóstico comum para as duas diretrizes."
+    ],
+    "a": 1,
+    "rationales": [
+      "A atualização de uma diretriz não substitui automaticamente outra que responde a uma pergunta clínica diferente.",
+      "ASH trata diagnóstico de deficiência em populações definidas. AGA aborda pessoas com anemia no contexto da investigação gastrointestinal.",
+      "O ponto de corte diagnóstico não define a via de reposição. Ela depende da tolerância, absorção e outras condições.",
+      "O intervalo do laudo não substitui os pontos de decisão ligados à indicação, ao contexto e ao objetivo da diretriz."
+    ],
+    "why": "Leia o limiar de ferritina com a população e a pergunta clínica. Inflamação, gestação e outras condições também podem exigir interpretação específica.",
+    "sourceUrl": "https://gastro.org/clinical-guidance/gastrointestinal-evaluation-of-iron-deficiency-anemia/"
+  }
+};
+const visualArchive=[];
+for(const [i,q] of QUIZ.entries()){
+ const patch=visualRevisions[q.id];
+ if(patch){visualArchive.push(q);QUIZ[i]={...q,...patch,id:q.id+'-v2',previousVersion:q,wrong:patch.rationales};}
+}
+for(const c of CASES)for(const [i,step] of c.steps.entries()){
+ const patch=visualRevisions[c.id+'-'+i];
+ if(patch){visualArchive.push(step);c.steps[i]={...step,...patch,previousVersion:step,exp:patch.why};}
+}
+const stepKey=(c,i)=>c.id+'-'+i+(c.steps[i]?.previousVersion?'-v2':'');
+const safe=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function visualHistory(item,selection){
+ const old=item.previousVersion;
+ return old&&Number.isInteger(selection)?`<details><summary>Ver minha resposta anterior</summary><p>${safe(old.q)}</p><p><strong>Sua escolha:</strong> ${safe(old.o[selection])}</p><p><strong>Gabarito anterior:</strong> ${safe(old.o[old.a])}</p></details>`:'';
+}
+function visualComments(item){
+ return item.rationales?`<ol type="A">${item.rationales.map((reason,i)=>`<li><b>${i===item.a?'Correta':'Incorreta'}</b> ${safe(reason)}</li>`).join('')}</ol><a href="${safe(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Abrir referência desta decisão ↗</a>`:'';
+}
 const FLASH=[
 ['Hepcidina: quem produz e o que faz?','Hormônio peptídico hepático. Ligando-se à ferroportina, reduz exportação de ferro por enterócitos e macrófagos; costuma aumentar na inflamação.'],
 ['Ferritina: quando pode enganar?','É marcador de estoque e reagente positivo de fase aguda. Na inflamação pode estar normal/alta apesar de disponibilidade reduzida ou deficiência concomitante.'],
@@ -133,16 +243,16 @@ function lab(){const x=PROFILE_DATA[activeProfile],p=state.profiles[x.id]||{requ
  ${p.answer!==null?`<div class="feedback ${p.answer===x.dx?'':'wrong'}"><h4>${p.answer===x.dx?'Diagnóstico provável bem escolhido':'Vamos corrigir o raciocínio'} — ${x.answer}</h4><p><b>Por quê?</b> ${x.why}</p><p><b>Próxima decisão:</b> ${x.next}</p><p><b>Armadilha:</b> ${x.trap}</p></div>`:''}
  <div class="btnrow"><button class="btn" data-action="resetProfile">Recomeçar este laudo</button><button class="btn" data-profile="${(activeProfile+1)%4}">Próximo perfil →</button></div></div>
  <div class="card mb"><span class="smallcaps">Explorador numérico · NÃO DIAGNÓSTICO</span><h2>O que acontece se os índices mudarem?</h2><p>Altere os valores para verificar as fórmulas. O sistema calcula a saturação e o índice de Mentzer, mas <b>não fornece diagnóstico automático</b>.</p><div class="inputgrid"><label>Ferro sérico (µg/dL)<input id="simIron" type="number" min="0" max="500" value="${x.v.iron}"></label><label>CTLF / TIBC (µg/dL)<input id="simTibc" type="number" min="1" max="900" value="${x.v.tibc}"></label><label>VCM (fL)<input id="simMcv" type="number" min="1" max="200" value="${x.v.mcv}"></label><label>Hemácias (milhões/µL)<input id="simRbc" type="number" min="0.1" max="10" step="0.1" value="${x.v.rbc}"></label></div><div class="results mt"><div class="resultbox"><strong id="calcTsat">—</strong><small>TSAT (%)</small></div><div class="resultbox"><strong id="calcMentzer">—</strong><small>Índice de Mentzer</small></div><div class="resultbox"><strong id="calcIntegrity">—</strong><small>Conferência</small></div></div><p class="micro-foot">TSAT = ferro ÷ CTLF ×100; Mentzer = VCM ÷ hemácias. Os índices são auxiliares e insuficientes para diagnóstico individual.</p></div>${cite(['eltme','ash','bsg','thal'])}${completionBar()}`}
-function cases(){const c=CASES[activeCase];let n=0;while(n<c.steps.length&&state.caseAnswers[c.id+'-'+n]!==undefined)n++;const total=CASES.reduce((a,c)=>a+c.steps.length,0),answered=Object.keys(state.caseAnswers).length;return `${head('06','Casos: decida antes do gabarito','Três pacientes fictícios, nove decisões clínicas e correção de cada alternativa. Cada etapa desbloqueia a seguinte somente após resposta.')}
+function cases(){const c=CASES[activeCase];let n=0;while(n<c.steps.length&&state.caseAnswers[stepKey(c,n)]!==undefined)n++;const total=CASES.reduce((a,c)=>a+c.steps.length,0),answered=CASES.reduce((sum,item)=>sum+item.steps.filter((_,i)=>state.caseAnswers[stepKey(item,i)]!==undefined).length,0);return `${head('06','Casos: decida antes do gabarito','Três pacientes fictícios, nove decisões clínicas e correção de cada alternativa. Cada etapa desbloqueia a seguinte somente após resposta.')}
  <div class="segments mb">${CASES.map((x,i)=>`<button class="segment ${i===activeCase?'active':''}" data-case="${i}">${String(i+1).padStart(2,'0')} · ${x.title}</button>`).join('')}</div><div class="grid2 mb"><div class="card"><span class="smallcaps">CASO ${activeCase+1} / 3</span><h2>${c.title}</h2><p>${c.context}</p><div class="callout">Você está tomando decisões em um contexto fictício de ensino. Exames só fazem sentido se mudarem uma hipótese ou conduta.</div></div><div class="card"><span class="smallcaps">TREINO DE RACIOCÍNIO</span><h2>${answered} / ${total} decisões respondidas</h2><p>Não há um gabarito global exibido antes da tentativa. Cada decisão recebe feedback e libera a seguinte.</p><div class="progress-track"><div class="progress-fill" style="width:${Math.round(answered/total*100)}%"></div></div></div></div>
- ${c.steps.map((s,i)=>{const given=state.caseAnswers[c.id+'-'+i];if(i>n)return '';return `<div class="case-step"><div class="question-top"><span class="smallcaps">DECISÃO ${i+1} · ${i===0?'RECONHECER':i===1?'INTERPRETAR':'AGIR'}</span>${given!==undefined?'<span class="chip">Respondida</span>':''}</div><h3>${s.q}</h3>${s.o.map((op,k)=>`<button class="choice ${given!==undefined?(k===s.a?'correct':k===given?'wrong':''):''}" data-case-answer="${i}:${k}" ${given!==undefined?'disabled':''}><span class="letter">${'ABCD'[k]}</span><span>${op}</span></button>`).join('')}${given!==undefined?`<div class="feedback ${given===s.a?'':'wrong'}"><h4>${given===s.a?'Raciocínio adequado':'Revise a decisão'}</h4><p>${s.exp}</p></div>`:''}</div>`}).join('')}
+ ${c.steps.map((s,i)=>{const given=state.caseAnswers[stepKey(c,i)];if(i>n)return '';return `<div class="case-step"><div class="question-top"><span class="smallcaps">DECISÃO ${i+1} · ${i===0?'RECONHECER':i===1?'INTERPRETAR':'AGIR'}</span>${given!==undefined?'<span class="chip">Respondida</span>':''}</div><h3>${s.previousVersion?safe(s.q):s.q}</h3>${visualHistory(s,state.caseAnswers[c.id+'-'+i])}${s.o.map((op,k)=>`<button class="choice ${given!==undefined?(k===s.a?'correct':s.previousVersion||k===given?'wrong':''):''}" data-case-answer="${i}:${k}" ${given!==undefined?'disabled':''}><span class="letter">${'ABCD'[k]}</span><span>${s.previousVersion?safe(op):op}</span></button>`).join('')}${given!==undefined?`<div class="feedback ${given===s.a?'':'wrong'}"><h4>${given===s.a?'Raciocínio adequado':'Revise a decisão'}</h4><p>${s.previousVersion?safe(s.exp):s.exp}</p>${visualComments(s)}</div>`:''}</div>`}).join('')}
  ${n===3?'<div class="callout"><b>Caso concluído.</b> Você completou as três decisões. Compare com os outros cenários para treinar a transferência de raciocínio.</div>':''}
  <div class="btnrow"><button class="btn" data-case="${(activeCase+1)%3}">Outro caso →</button><button class="btn" data-action="clearCases">Reiniciar as nove decisões</button></div>${cite(['aga','bsg','ash'])}${completionBar()}`}
 function choiceOrder(i){const perms=[[2,0,3,1],[1,3,0,2],[3,1,2,0],[0,2,1,3]];return perms[i%4]}
-function quiz(){const q=QUIZ[quizIndex],answer=state.quizAnswers[q.id],order=choiceOrder(quizIndex),num=Object.keys(state.quizAnswers).length,correct=QUIZ.filter((q,i)=>{const a=state.quizAnswers[q.id];return a!==undefined&&a===q.a}).length;const flash=FLASH[state.flash%FLASH.length];return `${head('07','Prova de domínio + evocação','Doze questões autorais organizadas por complexidade, comentários clínicos e sete flashcards. O gabarito só aparece depois de responder.')}
+function quiz(){const q=QUIZ[quizIndex],answer=state.quizAnswers[q.id],order=choiceOrder(quizIndex),num=QUIZ.filter(item=>state.quizAnswers[item.id]!==undefined).length,correct=QUIZ.filter((q,i)=>{const a=state.quizAnswers[q.id];return a!==undefined&&a===q.a}).length;const flash=FLASH[state.flash%FLASH.length];return `${head('07','Prova de domínio + evocação','Doze questões autorais organizadas por complexidade, comentários clínicos e sete flashcards. O gabarito só aparece depois de responder.')}
  <div class="grid3 mb"><div class="card metric"><strong>${num}/12</strong><small>Questões respondidas</small></div><div class="card metric"><strong>${correct}</strong><small>Acertos registrados</small></div><div class="card metric"><strong>${Math.round(correct/Math.max(1,num)*100)}%</strong><small>Precisão das respostas</small></div></div>
- <div class="card mb"><div class="question-top"><div class="question-meta"><span class="chip">QUESTÃO ${quizIndex+1} / 12</span><span class="chip">N${q.n} · ${q.topic}</span></div><span class="smallcaps">${num===12?'SESSÃO FINALIZADA':'RECUPERAÇÃO ATIVA'}</span></div><h2 style="margin-top:16px">${q.q}</h2>${order.map((orig,display)=>`<button class="choice ${answer!==undefined?(orig===q.a?'correct':orig===answer?'wrong':''):''}" data-answer="${orig}" ${answer!==undefined?'disabled':''}><span class="letter">${'ABCD'[display]}</span><span>${q.o[orig]}</span></button>`).join('')}
- ${answer!==undefined?`<div class="feedback ${answer===q.a?'':'wrong'}"><h4>${answer===q.a?'Resposta correta':'Resposta incorreta'} · Comentário clínico</h4><p>${q.why}</p><div class="accordion"><details><summary>Por que as demais alternativas não são as melhores?</summary><div class="inside"><ul class="bullet">${q.o.map((t,i)=>i===q.a?'':`<li><strong>${t}:</strong> ${q.wrong[i]}</li>`).join('')}</ul></div></details></div><p>Referência: <a href="${source(q.ref).url}" target="_blank" rel="noopener noreferrer">${source(q.ref).title}</a></p></div>`:'<p class="statebar">Responda antes de abrir a análise. As alternativas aparecem embaralhadas em cada questão, sem alterar o gabarito.</p>'}
+ <div class="card mb"><div class="question-top"><div class="question-meta"><span class="chip">QUESTÃO ${quizIndex+1} / 12</span><span class="chip">N${q.n} · ${q.topic}</span></div><span class="smallcaps">${num===12?'SESSÃO FINALIZADA':'RECUPERAÇÃO ATIVA'}</span></div><h2 style="margin-top:16px">${q.previousVersion?safe(q.q):q.q}</h2>${visualHistory(q,state.quizAnswers[q.previousVersion?.id])}${order.map((orig,display)=>`<button class="choice ${answer!==undefined?(orig===q.a?'correct':q.previousVersion||orig===answer?'wrong':''):''}" data-answer="${orig}" ${answer!==undefined?'disabled':''}><span class="letter">${'ABCD'[display]}</span><span>${q.previousVersion?safe(q.o[orig]):q.o[orig]}</span></button>`).join('')}
+ ${answer!==undefined?`<div class="feedback ${answer===q.a?'':'wrong'}"><h4>${answer===q.a?'Resposta correta':'Resposta incorreta'} · Comentário clínico</h4><p>${q.previousVersion?safe(q.why):q.why}</p>${q.rationales?visualComments(q):`<div class="accordion"><details><summary>Por que as demais alternativas não são as melhores?</summary><div class="inside"><ul class="bullet">${q.o.map((t,i)=>i===q.a?'':`<li><strong>${t}:</strong> ${q.wrong[i]}</li>`).join('')}</ul></div></details></div><p>Referência: <a href="${source(q.ref).url}" target="_blank" rel="noopener noreferrer">${source(q.ref).title}</a></p>`}</div>`:'<p class="statebar">Responda antes de abrir a análise. As alternativas aparecem embaralhadas em cada questão, sem alterar o gabarito.</p>'}
  <div class="btnrow"><button class="btn" data-quiz-nav="${Math.max(0,quizIndex-1)}" ${quizIndex===0?'disabled':''}>← Anterior</button><button class="btn primary" data-quiz-nav="${Math.min(11,quizIndex+1)}" ${quizIndex===11?'disabled':''}>Próxima →</button><button class="btn" data-action="resetQuiz">Reiniciar questões</button></div></div>
  <div class="card mb"><span class="smallcaps">RETENÇÃO · 7 CARTÕES</span><h2>Você consegue explicar sem consultar?</h2><div class="flashcard" tabindex="0" role="button" aria-label="Virar flashcard ${state.flash+1}" data-action="flipFlash"><span class="smallcaps">CARTÃO ${state.flash%FLASH.length+1} DE ${FLASH.length} · ${state.flipped?'RESPOSTA':'PERGUNTA'}</span><h3>${flash[state.flipped?1:0]}</h3><small>Toque ou pressione Enter para ${state.flipped?'voltar à pergunta':'revelar a explicação'}</small></div><div class="btnrow"><button class="btn" data-action="flashPrev">← Anterior</button><button class="btn primary" data-action="flipFlash">${state.flipped?'Ver pergunta':'Revelar resposta'}</button><button class="btn" data-action="flashNext">Próximo cartão →</button></div></div>
  <div class="callout orange"><b>Interpretação do desempenho:</b> a taxa de acertos reflete apenas as questões deste piloto. Não estima sua nota em prova nem certifica competência. Para domínio real, repita casos com dados diferentes após alguns dias.</div>${cite(['eltme','ash','bsg','aga','thal'])}${completionBar()}`}
@@ -159,7 +269,7 @@ if(b.dataset.profile!==undefined){activeProfile=Number(b.dataset.profile);render
 if(b.dataset.request){const id=PROFILE_DATA[activeProfile].id;let p=state.profiles[id]||{requested:[],answer:null};if(!p.requested.includes(b.dataset.request))p.requested.push(b.dataset.request);state.profiles[id]=p;touch('profiles',id);persist();render();return}
 if(b.dataset.labAnswer!==undefined){const id=PROFILE_DATA[activeProfile].id;let p=state.profiles[id]||{requested:[],answer:null};if(p.answer===null||p.answer===undefined){p.answer=Number(b.dataset.labAnswer);state.profiles[id]=p;persist();render()}return}
 if(b.dataset.case!==undefined){activeCase=Number(b.dataset.case);render();return}
-if(b.dataset.caseAnswer){const [step,option]=b.dataset.caseAnswer.split(':').map(Number);const id=CASES[activeCase].id+'-'+step;if(state.caseAnswers[id]===undefined){state.caseAnswers[id]=option;activity('question_answer',id,option===CASES[activeCase].steps[step].a);touch('cases',id);persist();render()}return}
+if(b.dataset.caseAnswer){const [step,option]=b.dataset.caseAnswer.split(':').map(Number);const id=stepKey(CASES[activeCase],step);if(state.caseAnswers[id]===undefined){state.caseAnswers[id]=option;activity('question_answer',id,option===CASES[activeCase].steps[step].a);touch('cases',id);persist();render()}return}
 if(b.dataset.answer!==undefined){const q=QUIZ[quizIndex];if(state.quizAnswers[q.id]===undefined){state.quizAnswers[q.id]=Number(b.dataset.answer);activity('question_answer',q.id,Number(b.dataset.answer)===q.a);touch('quiz',q.id);persist();render()}return}
 if(b.dataset.quizNav!==undefined){quizIndex=Number(b.dataset.quizNav);render();return}
 if(b.dataset.zoom!==undefined){const i=Number(b.dataset.zoom),im=IMAGE_DATA[i],d=document.getElementById('imgDialog');document.getElementById('largeImage').src=im.src;document.getElementById('largeImage').alt=im.alt;document.getElementById('largeCaption').textContent=im.credit+' — '+im.text;d.showModal();return}

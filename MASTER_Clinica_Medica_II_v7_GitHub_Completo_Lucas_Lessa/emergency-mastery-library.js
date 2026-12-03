@@ -69,7 +69,10 @@ function assemble(module,track,assessment){
  // Correspondência estável com o conteúdo de origem e com as séries de revisão.
  const cards=[
   ...track.map(([key,,front,back])=>[key,front,back,key]),
-  ...module.quiz.map((q,i)=>['fixacao-'+(i+1),q.q,q.o[q.a]+'\n'+q.why,main]),
+  ...module.quiz.map((edition,i)=>{
+    const q=edition.previousVersion||edition;
+    return ['fixacao-'+(i+1),q.q,q.o[q.a]+'\n'+q.why,main];
+   }),
   ...module.flow.map(([label,answer],i)=>['conduta-'+(i+1),'Qual ação o fluxograma associa a «'+label+'»?',answer,main]),
   ...cases.map((c,i)=>['caso-'+(i+1),c.stem+'\n'+c.ask,c.answer.join(' '),main]),
   ...entries.filter(({question})=>question.revision==='1').map(({key,question:q})=>['aplicacao-'+key,q.q,q.o[q.a]+'\n'+q.why,q.chapter])
@@ -80,8 +83,16 @@ function assemble(module,track,assessment){
   cases:cases.map(c=>longCase(c,main)),drugs:pharmacology[id].map(drug=>[...drug,source])};
 }
 for(const module of window.Emergency.all){
- if(Object.hasOwn(window.UE_MASTERY_CONTENT,module.id))continue;
- window.UE_MASTERY_CONTENT[module.id]=assemble(module,window.UE_MASTERY_TRACKS[module.id],window.UE_MASTERY_ASSESSMENTS[module.id]);
+ const id=module.id;
+ const content=window.UE_MASTERY_CONTENT[id]||assemble(module,window.UE_MASTERY_TRACKS[id],window.UE_MASTERY_ASSESSMENTS[id]);
+ for(const [index,previous] of content.questions.entries()){
+  const editorial=window.UE_MASTERY_QUESTION_REVISIONS?.[previous.id];
+  if(!editorial)continue;
+  (content.archivedQuestions??=[]).push(previous);
+  const revision=String(Number(previous.revision)+1);
+  content.questions[index]={...previous,...editorial,revision,id:previous.id.replace(/-v\d+$/,'-v'+revision),why:editorial.rationales[editorial.a]};
+ }
+ window.UE_MASTERY_CONTENT[id]=content;
 }
 })();
 

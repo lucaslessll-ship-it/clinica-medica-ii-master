@@ -105,4 +105,69 @@ do $$begin
     or (public.master_qb_catalog('{"performance":"wrong"}',0)->>'total')::int <> 0
     or (public.master_qb_catalog('{}',0)->>'attempts')::int <> 0 then raise exception 'progress leaked'; end if;
 end$$;
+reset role;
+insert into master_question_bank.questions(id,hash,content)
+select '10000000-0000-4000-8000-000000005007',lpad('5007',64,'0'),
+  content || '{"stem":"Registro sintético revisado","reviewed_answer":"A","subtheme":"subtema-revisao","medical_status":"pendente"}'::jsonb
+from master_question_bank.questions where id='10000000-0000-4000-8000-000000000001';
+insert into master_question_bank.question_replacements (previous_id,replacement_id)
+values ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000005007');
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+do $$begin
+  if not ((public.master_qb_catalog('{"period":"P2","theme":"tema-fixture"}',12)->'items')
+    @> '[{"id":"10000000-0000-4000-8000-000000000001"}]'::jsonb) then
+    raise exception 'a pending revision hid an approved question';
+  end if;
+end$$;
+reset role;
+update master_question_bank.questions
+set content = content || '{"medical_status":"validada"}'::jsonb
+where id = '10000000-0000-4000-8000-000000005007';
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+do $$
+declare
+  previous_id constant uuid := '10000000-0000-4000-8000-000000000001';
+  current_id constant uuid := '10000000-0000-4000-8000-000000005007';
+  previous_key constant uuid := '20000000-0000-4000-8000-000000000001';
+  catalog jsonb;
+  old_attempt jsonb;
+  new_attempt jsonb;
+begin
+  begin perform r.previous_id from master_question_bank.question_replacements r;
+    raise exception 'raw revision table accessible';
+  exception when insufficient_privilege then null; end;
+  catalog := public.master_qb_catalog('{"lesson":"aula-fixture","period":"P2","theme":"tema-fixture"}',12);
+  if (catalog->>'total')::int <> 2501
+    or catalog->'items' @> jsonb_build_array(jsonb_build_object('id',previous_id)) then
+    raise exception 'retired revision included in a new catalog';
+  end if;
+  catalog := public.master_qb_catalog('{"subtheme":"subtema-revisao"}',12);
+  if (catalog->>'total')::int <> 1 or catalog#>>'{items,0,id}' is distinct from current_id::text
+    or (catalog#>'{items,0}') ? 'reviewed_answer' then
+    raise exception 'replacement missing or answer leaked';
+  end if;
+  old_attempt := public.master_qb_record(previous_id,'A',null,previous_key);
+  if old_attempt->>'answer' is distinct from 'B' or old_attempt->>'correct' is distinct from 'false' then
+    raise exception 'saved attempt no longer grades against the old version';
+  end if;
+  old_attempt := public.master_qb_record(previous_id,'B',null,'20000000-0000-4000-8000-000000000002');
+  new_attempt := public.master_qb_record(current_id,'A',null,'20000000-0000-4000-8000-000000000003');
+  if old_attempt->>'correct' is distinct from 'true'
+    or new_attempt->>'correct' is distinct from 'true'
+    or (public.master_qb_catalog('{"subtheme":"subtema-revisao"}',0)->>'attempts')::int <> 1 then
+    raise exception 'draft from the old version or new revision cannot be graded';
+  end if;
+end$$;
+reset role;
+do $$begin
+  if (select attempts from master_question_bank.progress where question_id='10000000-0000-4000-8000-000000000001') is distinct from 2
+    or (select favorite from master_question_bank.progress where question_id='10000000-0000-4000-8000-000000000001') is distinct from true then
+    raise exception 'previous activity was overwritten by the revised version';
+  end if;
+end$$;
+
 rollback;

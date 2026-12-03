@@ -1,3 +1,114 @@
+window.MASTER_HEMO_QUESTION_REVISIONS = {
+  "m1_0": {
+    "q": "Paciente assintomático, sem sangramento, tem contagem automatizada de 38.000 plaquetas/mm³ no tubo com EDTA. O esfregaço mostra vários agregados plaquetários. Qual medida confirma se a contagem está falsamente baixa?",
+    "o": [
+      "Reprocessar o mesmo tubo em EDTA e aceitar o valor se a contagem automatizada for reproduzida",
+      "Repetir a contagem em amostra com citrato e conferir a presença de agregados",
+      "Colher outro tubo em EDTA e pedir mielograma se o contador reproduzir o valor",
+      "Pesquisar anticorpos antiplaquetários e considerar trombocitopenia real se o teste for positivo"
+    ],
+    "a": 1,
+    "explanations": [
+      "O aparelho pode repetir o erro porque os agregados continuam no mesmo tubo e deixam de ser contados como plaquetas individuais.",
+      "Uma amostra citratada pode evitar a agregação induzida pelo EDTA. O laboratório deve conferir novamente o esfregaço e considerar a diluição do citrato ao interpretar a contagem.",
+      "A nova amostra em EDTA também pode apresentar agregados. Investigação medular só se torna pertinente em contextos selecionados após a confirmação de trombocitopenia real.",
+      "Um teste imunológico não demonstra se o valor automatizado foi produzido por agregação no tubo. O primeiro passo é confirmar a contagem por um método adequado."
+    ],
+    "why": "Quando há agregados na amostra em EDTA, confirme a contagem com anticoagulante alternativo e revisão do esfregaço. Se o citrato também apresentar agregados, peça orientação ao laboratório.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11493459/"
+  },
+  "m5_0": {
+    "q": "Um adulto com anemia tem VCM de 118 fL, macro-ovalócitos, neutrófilos hipersegmentados, LDH muito alto e bilirrubina indireta elevada. A contagem de reticulócitos é inadequadamente baixa. Qual mecanismo integra esses achados?",
+    "o": [
+      "Hemólise extravascular de hemácias maduras recobertas por anticorpos quentes",
+      "Eritropoese ineficaz com destruição intramedular de precursores eritroides",
+      "Hemólise intravascular de hemácias maduras por fragmentação microangiopática",
+      "Sequestro esplênico periférico de hemácias e outras células sanguíneas"
+    ],
+    "a": 1,
+    "explanations": [
+      "A hemólise imune pode elevar a bilirrubina indireta. Entretanto, costuma produzir resposta reticulocitária quando a medula consegue compensar e não explica o padrão de macro-ovalócitos e hipersegmentação.",
+      "A síntese de DNA prejudicada provoca maturação megaloblástica e morte de precursores dentro da medula. Isso eleva LDH e bilirrubina apesar da baixa produção de reticulócitos circulantes.",
+      "A fragmentação microangiopática é periférica e favorece esquizócitos no esfregaço. Deficiência grave de vitamina B12 pode imitar microangiopatia, mas a morfologia megaloblástica e a reticulocitopenia relativa favorecem eritropoese ineficaz.",
+      "Hiperesplenismo pode produzir citopenias por retenção periférica. Não explica a hipersegmentação neutrofílica nem a dissociação entre lise intensa e escassa resposta reticulocitária."
+    ],
+    "why": "No padrão megaloblástico, LDH e bilirrubina indireta podem subir pela morte intramedular de precursores. A baixa resposta reticulocitária ajuda a distinguir esse mecanismo de hemólise periférica compensada.",
+    "sourceUrl": "https://doi.org/10.1182/blood-2016-10-569186"
+  },
+  "m6_1": {
+    "q": "Um adulto desenvolve hemólise após primaquina. A atividade de G6PD medida durante a crise fica na faixa de referência e há reticulocitose. Qual estratégia laboratorial é mais adequada se a suspeita persistir?",
+    "o": [
+      "Encerrar a investigação de G6PD porque o exame quantitativo veio normal durante os sintomas",
+      "Repetir a atividade de G6PD após recuperação, em cerca de três meses",
+      "Repetir a atividade de G6PD na semana seguinte, no pico da resposta reticulocitária",
+      "Usar teste direto de antiglobulina para confirmar ou excluir a deficiência de G6PD"
+    ],
+    "a": 1,
+    "explanations": [
+      "Na crise, hemácias mais deficientes podem já ter sido destruídas. A amostra restante pode mostrar atividade aparentemente normal apesar da deficiência.",
+      "Reticulócitos têm mais atividade da enzima do que hemácias maduras. Repetir o exame depois de resolvida a crise e recuperada a população eritrocitária reduz a chance de falso normal. Transfusão recente também interfere no resultado.",
+      "Repetir durante a reticulocitose pode reproduzir o viés do primeiro exame. Prefira intervalo suficiente após a hemólise e considere eventual transfusão.",
+      "O teste direto de antiglobulina pesquisa anticorpos ou complemento ligados às hemácias e ajuda a avaliar hemólise imune. Ele não mede a atividade de G6PD."
+    ],
+    "why": "Uma atividade de G6PD normal durante a hemólise não exclui deficiência. Repita a dosagem após recuperação, considerando transfusões e reticulocitose.",
+    "sourceUrl": "https://arupconsult.com/ati/glucose-6-phosphate-dehydrogenase"
+  },
+  "m8_2": {
+    "q": "Um adulto em quimioterapia recebe avaliação inicial com temperatura de 38,5 °C, neutrófilos de 300/mm³ e nenhum foco evidente. Qual conduta inicial é indicada enquanto se avalia o risco?",
+    "o": [
+      "Colher hemoculturas e aguardar a primeira identificação para escolher o tratamento inicial",
+      "Colher culturas sem atrasar antibioticoterapia empírica adequada na primeira hora da triagem",
+      "Colher marcadores inflamatórios e iniciar antibiótico se uma nova febre confirmar a suspeita",
+      "Colher culturas e iniciar antifúngico como cobertura inicial enquanto se procura um foco"
+    ],
+    "a": 1,
+    "explanations": [
+      "As culturas ajudam a direcionar o tratamento posteriormente. A espera pela identificação atrasa antibiótico em um quadro com risco de deterioração rápida.",
+      "A febre com neutrófilos abaixo de 500/mm³ exige primeira dose precoce de tratamento empírico. Procure um foco, colha culturas se isso não atrasar a dose e adapte a cobertura à estratificação clínica e ao protocolo local.",
+      "Marcadores inflamatórios podem apoiar a avaliação, mas o valor de 38,5 °C com neutropenia já justifica agir. A ausência de foco ou de uma segunda febre não reduz a urgência.",
+      "Terapia antifúngica pode ser necessária em casos selecionados, como febre persistente de alto risco ou suspeita de fungo invasivo. Ela não substitui a antibacteriana empírica inicial."
+    ],
+    "why": "Febre e neutropenia profunda exigem avaliação urgente e tratamento empírico rápido, mesmo sem foco. A diretriz ASCO/IDSA orienta administrar a primeira dose dentro de uma hora da triagem.",
+    "sourceUrl": "https://www.idsociety.org/practice-guideline/fever-and-neutropenia-in-adults-with-cancer/"
+  },
+  "m9_2": {
+    "q": "Um adulto tem 3.200 leucócitos/mm³, com 62% de linfócitos, 32% de neutrófilos e 6% de outras células. Os intervalos de referência do laboratório são 1.000 a 4.000 linfócitos/mm³ e 1.500 a 7.500 neutrófilos/mm³. Como interpretar o diferencial?",
+    "o": [
+      "Linfocitose absoluta com contagem de neutrófilos preservada",
+      "Linfócitos em faixa absoluta normal com neutropenia",
+      "Linfocitose absoluta acompanhada de redução de neutrófilos",
+      "Linfopenia absoluta com contagem de neutrófilos preservada"
+    ],
+    "a": 1,
+    "explanations": [
+      "O percentual de linfócitos é alto, mas o valor absoluto é 1.984/mm³. A contagem de neutrófilos é 1.024/mm³, abaixo do intervalo fornecido.",
+      "Multiplique a contagem total pela fração correspondente. Há 1.984 linfócitos/mm³, dentro da faixa informada, e 1.024 neutrófilos/mm³, o que caracteriza neutropenia.",
+      "A contagem de neutrófilos está reduzida. A predominância percentual de linfócitos decorre, neste resultado, da menor participação dos neutrófilos e não corresponde a linfocitose absoluta.",
+      "A contagem de linfócitos está acima do limite inferior informado e a de neutrófilos está abaixo do limite. Usar apenas a porcentagem pode inverter a interpretação."
+    ],
+    "why": "Diferencial relativo e contagem absoluta respondem a perguntas diferentes. Calcule o valor de cada população antes de classificar uma citopenia ou citose.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10065839/"
+  },
+  "m11_2": {
+    "q": "Uma pessoa com pancitopenia e sangramento gengival tem fibrinogênio baixo e promielócitos anormais com feixes de bastonetes de Auer no sangue periférico. Enquanto se investiga PML::RARA, qual medida deve ser tomada?",
+    "o": [
+      "Iniciar suporte hemostático e esperar a confirmação molecular para começar a terapia de diferenciação",
+      "Iniciar ácido all-trans-retinoico na suspeita e tratar a coagulopatia sob hematologia",
+      "Iniciar indução convencional de leucemia mieloide aguda enquanto se aguarda o teste molecular",
+      "Iniciar trióxido de arsênio na suspeita e reservar o retinoide para depois da confirmação"
+    ],
+    "a": 1,
+    "explanations": [
+      "O suporte hemostático é urgente, mas não cobre todo o risco precoce. Na forte suspeita de leucemia promielocítica aguda, iniciar ATRA antes da confirmação é recomendado.",
+      "O conjunto de morfologia sugestiva e coagulopatia caracteriza uma emergência. Inicia-se ATRA com suporte hemostático e monitorização enquanto se busca confirmação molecular.",
+      "A indução convencional de outras leucemias mieloides agudas não substitui a abordagem inicial específica da leucemia promielocítica. O esquema definitivo será definido conforme confirmação e estratificação.",
+      "Trióxido de arsênio integra esquemas após a confirmação em contextos apropriados. Ele não substitui o início de ATRA na forte suspeita clínica e morfológica."
+    ],
+    "why": "A forte suspeita de leucemia promielocítica aguda exige ATRA e suporte da coagulopatia prontamente. Faça a confirmação molecular em paralelo.",
+    "sourceUrl": "https://doi.org/10.1182/blood-2019-01-894980"
+  }
+};
+/* Fim das revisões editoriais do curso. */
 /* Curso de Hemograma em camadas. Texto autoral, com as referências em REFS.
    Progresso salvo em store.study.hemo. */
 const HemoCourse=(()=>{
@@ -263,7 +374,7 @@ const CASES=[
  answer:['Eritrocitose absoluta com leucocitose e trombocitose: panmielose.','Eritropoetina baixa e saturação normal afastam causa secundária por hipóxia.','Prurido aquagênico é pista clássica.','Hipótese: policitemia vera. Confirmar com pesquisa de mutação de JAK2.','Risco principal: trombose arterial e venosa. Tratamento: sangrias para manter o hematócrito abaixo de 45% e aspirina em dose baixa; citorredução nos pacientes de alto risco.']}
 ];
 
-return CourseKit.create({extraHome:()=>window.LabFerro?LabFerro.entry():'',global:'HemoCourse',key:'hemo',route:'hemo',label:'Hemograma',title:'Curso de Hemograma',
+return CourseKit.create({revisions:window.MASTER_HEMO_QUESTION_REVISIONS,extraHome:()=>window.LabFerro?LabFerro.entry():'',global:'HemoCourse',key:'hemo',route:'hemo',label:'Hemograma',title:'Curso de Hemograma',
  heading:'Curso de <em>Hemograma</em>',lead:'Da coleta ao raciocínio clínico: como ler cada série e chegar ao diagnóstico.',
  notice:'Material educacional: valores de referência variam entre laboratórios, e pontos de corte e condutas devem ser conferidos na diretriz vigente.',
  pathHint:'Siga a ordem: os índices do módulo 2 são usados em todos os módulos de anemia.',

@@ -2155,3 +2155,79 @@ window.EMERGENCY_CONTENT.push(...[
   "slide": null
  }
 ]);
+
+/* Revisões editoriais de dezembro de 2026. As versões anteriores são preservadas. */
+window.UE_FIXATION_REVISIONS = {
+  "sepse_2": {
+    "q": "Adulto com hipoperfusão induzida por sepse precisa de expansão volêmica. Segundo a Surviving Sepsis Campaign 2026, qual plano inicial combina quantidade, tempo e reavaliação?",
+    "o": [
+      "Iniciar cristaloide IV, com referência de pelo menos 30 mL/kg em três horas e reavaliação.",
+      "Iniciar cristaloide IV em volume fixo de dois litros para adultos e reavaliar ao término.",
+      "Iniciar cristaloide IV apenas depois de definir a responsividade pela primeira medida de lactato.",
+      "Iniciar reposição em alíquotas até normalizar o lactato, usando-o como critério único de parada."
+    ],
+    "a": 0,
+    "why": "A SSC 2026 sugere esse volume inicial na hipoperfusão induzida por sepse ou choque séptico. A recomendação é condicional e a administração deve ser ajustada ao contexto e à resposta hemodinâmica.",
+    "sourceUrl": "https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+    "explanations": [
+      "A SSC 2026 sugere esse volume inicial na hipoperfusão induzida por sepse ou choque séptico. A recomendação é condicional e a administração deve ser ajustada ao contexto e à resposta hemodinâmica.",
+      "Um volume fixo ignora porte corporal, resposta e risco de congestão. A referência é baseada no peso e vai acompanhada de reavaliação.",
+      "Lactato ajuda na avaliação de hipoperfusão, mas não mede de forma isolada a responsividade a fluidos. Não adie o suporte inicial à espera dele.",
+      "Lactato pode permanecer alto por outros mecanismos. Integre medidas de perfusão, resposta a fluidos e sinais de sobrecarga, sem forçar volume até normalizar um marcador."
+    ]
+  },
+  "intox_4": {
+    "q": "Paciente com suspeita de overdose de antidepressivo tricíclico tem QRS progressivamente alargado e hipotensão. Que interpretação leva à conduta específica mais apropriada?",
+    "o": [
+      "Suspeitar de bloqueio de canais de sódio e administrar bicarbonato IV sob monitorização.",
+      "Interpretar o QRS como aberrância supraventricular e priorizar adenosina antes da avaliação toxicológica.",
+      "Tratar o QRS como efeito antimuscarínico isolado e usar fisostigmina para reverter a cardiotoxicidade.",
+      "Tratar a hipotensão como efeito hemodinâmico isolado e acompanhar o QRS antes de terapia dirigida."
+    ],
+    "a": 0,
+    "why": "QRS largo e hipotensão após tricíclico indicam cardiotoxicidade por bloqueio de canais de sódio. Bicarbonato IV é recomendado na cardiotoxicidade ameaçadora à vida, com monitorização de ECG, perfusão, pH e eletrólitos.",
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation",
+    "explanations": [
+      "QRS largo e hipotensão após tricíclico indicam cardiotoxicidade por bloqueio de canais de sódio. Bicarbonato IV é recomendado na cardiotoxicidade ameaçadora à vida, com monitorização de ECG, perfusão, pH e eletrólitos.",
+      "Adenosina pode ser considerada em taquicardia regular monomórfica e estável em outro contexto. Não trata o bloqueio de canais de sódio desta intoxicação.",
+      "Sinais antimuscarínicos podem coexistir, mas QRS largo reflete bloqueio de sódio. Fisostigmina não é tratamento desse bloqueio e é inadequada quando há cardiotoxicidade por tricíclico.",
+      "Suporte hemodinâmico é importante, mas a alteração elétrica já é um sinal de cardiotoxicidade. Não postergue a intervenção específica esperando piora do traçado."
+    ]
+  },
+  "tireoide_4": {
+    "q": "Pessoa com provável coma mixedematoso tem hipotermia, rebaixamento e bradicardia. Qual tratamento inicial integra o suporte e a reposição hormonal?",
+    "o": [
+      "Oferecer suporte intensivo, iniciar glicocorticoide de estresse e proceder à reposição tireoidiana IV.",
+      "Oferecer suporte e reposição tireoidiana IV, reservando glicocorticoide até o resultado do cortisol.",
+      "Oferecer suporte e glicocorticoide inicialmente, aguardando resolução da hipotermia para repor o hormônio.",
+      "Oferecer suporte intensivo e iniciar reposição oral até documentar falha de absorção clínica."
+    ],
+    "a": 0,
+    "why": "Coma mixedematoso exige suporte das funções vitais e levotiroxina IV prontamente. A cobertura empírica com glicocorticoide precede a reposição pela possibilidade de insuficiência adrenal associada.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4267409/",
+    "explanations": [
+      "Coma mixedematoso exige suporte das funções vitais e levotiroxina IV prontamente. A cobertura empírica com glicocorticoide precede a reposição pela possibilidade de insuficiência adrenal associada.",
+      "A reposição é urgente, mas a ATA recomenda cobertura empírica com glicocorticoide antes de iniciar levotiroxina. O resultado do cortisol não deve atrasar a abordagem.",
+      "A hipotermia é manifestação da descompensação e não deve atrasar a reposição hormonal. Suporte, cobertura e tratamento específico integram a abordagem inicial.",
+      "A via IV é preferida na apresentação grave, em que absorção enteral e proteção da via aérea podem estar comprometidas."
+    ]
+  },
+  "paliativos_1": {
+    "q": "O prontuário registra uma ordem de não iniciar RCP em caso de parada, sem documentar outras limitações. Como interpretar seu alcance?",
+    "o": [
+      "Limitar RCP se ocorrer parada e conduzir os demais cuidados conforme as metas acordadas.",
+      "Limitar RCP e presumir que a pessoa também recusou suporte ventilatório antes de uma parada.",
+      "Limitar RCP e converter o plano em conforto exclusivo, sem avaliar causas reversíveis dos sintomas.",
+      "Limitar RCP e suspender novos tratamentos até que a ordem seja substituída por um plano mais amplo."
+    ],
+    "a": 0,
+    "why": "A ordem de não reanimar define uma decisão sobre RCP em parada. Analgesia, oxigênio quando indicado e outras medidas compatíveis com as metas continuam disponíveis.",
+    "sourceUrl": "https://code-medical-ethics.ama-assn.org/ethics-opinions/orders-not-attempt-resuscitation-dnar",
+    "explanations": [
+      "A ordem de não reanimar define uma decisão sobre RCP em parada. Analgesia, oxigênio quando indicado e outras medidas compatíveis com as metas continuam disponíveis.",
+      "Suporte ventilatório fora da parada é uma decisão distinta. Consulte as preferências e outras limitações acordadas.",
+      "Conforto deve ser preservado. O alcance de intervenções sobre causas reversíveis depende de seus benefícios, da carga e dos valores da pessoa.",
+      "Uma ordem específica pode coexistir com intervenções proporcionais. Não é necessário suspender cuidados correntes enquanto as demais metas são esclarecidas."
+    ]
+  }
+};

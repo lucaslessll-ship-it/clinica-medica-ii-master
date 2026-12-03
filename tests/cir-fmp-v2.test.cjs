@@ -35,7 +35,7 @@ const results=ids=>Object.fromEntries(ids.map(id=>[id,{answer:0,correct:true,rev
 test('originais permanecem disponíveis e 29 revisões possuem IDs exclusivos',()=>{
  const x=setup(),a=x.CIR.pool(),v=x.win.CIR_QUALITY_V2;
  assert.equal(a.length,432);
- assert.equal(Object.keys(v.items).length,29);
+ assert.equal(Object.keys(v.items).length,31);
  assert.ok(a.some(q=>q.id==='cirproc-24'+v.suffix));
  assert.ok(!a.some(q=>q.id==='cirproc-24'));
  for(const [id,edit] of Object.entries(v.items)){

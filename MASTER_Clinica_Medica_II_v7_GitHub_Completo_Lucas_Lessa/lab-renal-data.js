@@ -1326,3 +1326,713 @@ window.MASTER_LAB_RENAL={
     }
   ]
 };
+
+/* Revisões editoriais de dezembro de 2026. As versões anteriores são preservadas. */
+window.MASTER_LAB_RENAL_REVISIONS = {
+  "eq_c1s1": {
+    "ask": "Como interpretar a variação do sódio ao planejar as próximas horas?",
+    "o": [
+      "Subiu 6 mmol/L e já alcançou a meta usual do grupo, exigindo reavaliar o ritmo.",
+      "Subiu 6 mmol/L e ainda está abaixo da meta mínima de aumento, justificando manter o ritmo.",
+      "Subiu 6 mmol/L e já excedeu o limite diário do grupo, confirmando sobrecorreção."
+    ],
+    "a": 0,
+    "explanations": [
+      "A desnutrição confere alto risco de desmielinização. Uma subida de 4 a 6 mmol/L é a meta usual no grupo, e a tendência deve ser acompanhada de perto.",
+      "O limite de 8 mmol/L em 24 horas não serve como meta mínima. Manter a trajetória pode ultrapassá-lo.",
+      "Seis mmol/L já é suficiente como objetivo inicial, mas ainda não excede o limite de 8 mmol/L em 24 horas sugerido para alto risco."
+    ],
+    "why": "A variação é 114 − 108 = 6 mmol/L. Reavalie as medidas que elevam o sódio e observe sódio e diurese para prevenir sobrecorreção.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10843202/"
+  },
+  "eq_c3s2": {
+    "ask": "Que mecanismo deve orientar a monitorização depois da queda inicial?",
+    "o": [
+      "A insulina aumentou a eliminação renal, então o risco principal agora é perda adicional de potássio.",
+      "A insulina redistribuiu o potássio, então basta acompanhar o potássio e espaçar a glicemia.",
+      "A insulina redistribuiu o potássio, então é preciso avaliar eliminação e acompanhar possível rebote."
+    ],
+    "a": 2,
+    "explanations": [
+      "A ação aguda da insulina é aumentar a entrada de potássio nas células. A excreção continua limitada pela lesão renal aguda.",
+      "O efeito redistributivo pode ser transitório e a insulina pode causar hipoglicemia. A queda do potássio não autoriza espaçar a glicemia imediatamente.",
+      "À medida que a ação redistributiva diminui, o potássio sérico pode voltar a subir. Siga monitorando potássio e glicose e avalie meios de eliminação conforme gravidade."
+    ],
+    "why": "A redistribuição compra tempo. A lesão renal limita a excreção, a hipercalemia pode recorrer e a insulina também pode causar hipoglicemia.",
+    "sourceUrl": "https://guidelines.ukkidney.org/hyperkalaemia/6-summary-of-clinical-practice-guideline-for-hyperkalaemia/6-2-section-ii-hospital/"
+  },
+  "eq_c4s1": {
+    "ask": "Qual hipótese melhor explica a resposta incompleta à reposição?",
+    "o": [
+      "Deficiência de magnésio e perdas renais de potássio ligadas ao diurético.",
+      "Deficiência de magnésio e retenção de potássio pelos rins induzida pelo diurético.",
+      "Redistribuição do potássio e menor excreção renal causada pelo magnésio baixo."
+    ],
+    "a": 0,
+    "explanations": [
+      "Magnésio baixo favorece perda renal de potássio. O diurético também pode sustentar perdas, por isso é preciso reavaliar ambos.",
+      "A deficiência de magnésio pode contribuir, mas retenção de potássio não explica bem a persistência da hipocalemia neste cenário.",
+      "Magnésio baixo tende a facilitar a secreção renal de potássio, em vez de reduzir sua excreção."
+    ],
+    "why": "Na hipocalemia refratária, avalie magnésio, diurese, função renal e perdas em curso. A correção do potássio pode ser difícil enquanto persistir a deficiência de magnésio.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5881435/"
+  },
+  "eq_c4s2": {
+    "ask": "Qual resultado combina a conversão correta com a finalidade do exercício?",
+    "o": [
+      "250 mL/h como resultado aritmético, com adequação clínica a verificar separadamente.",
+      "25 mL/h como resultado aritmético, com adequação clínica a verificar separadamente.",
+      "250 mL/h como resultado aritmético suficiente para confirmar a taxa clínica de infusão."
+    ],
+    "a": 0,
+    "explanations": [
+      "10 mEq/h ÷ 40 mEq/L = 0,25 L/h. A concentração final e a via, o volume e o protocolo continuam sujeitos a conferência.",
+      "Com a concentração informada, 25 mL/h fornecem 1 mEq/h. Falta um fator de 10 na conversão.",
+      "O valor numérico está correto, mas não valida a vazão para um paciente. Avalie volume, acesso, função renal e monitorização."
+    ],
+    "why": "Na divisão, mEq se cancela e sobra L/h. Converter para mL/h finaliza a aritmética, sem definir a prescrição.",
+    "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8367a2ae-dfd9-4515-838c-529920291ca0"
+  },
+  "eq_c5s1": {
+    "ask": "O que explica melhor a diferença entre as duas medidas de cálcio?",
+    "o": [
+      "O cálcio total reduzido mostra queda da fração ionizada apesar do valor direto normal.",
+      "A albumina baixa pode reduzir a fração ligada, mantendo o ionizado dentro do intervalo.",
+      "A albumina baixa pode reduzir o cálcio total ao aumentar a quantidade de cálcio ligado."
+    ],
+    "a": 1,
+    "explanations": [
+      "O cálcio total inclui frações distintas. O valor direto de ionizado informa a fração livre nas condições da coleta.",
+      "Menos albumina pode significar menos cálcio ligado. Avalie o ionizado junto ao pH e aos sintomas.",
+      "Albumina baixa reduz a disponibilidade de locais de ligação. A hipótese de aumento da fração ligada não explica o total baixo."
+    ],
+    "why": "A concentração total inclui cálcio ligado e livre. Cálcio total baixo e ionizado normal podem coexistir na hipoalbuminemia.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/42479742/"
+  },
+  "eq_c6s1": {
+    "ask": "Qual alternativa reúne o ânion gap (AG), a correção pela albumina e a comparação da PaCO₂ com a fórmula de Winter?",
+    "o": [
+      "AG 24, AG corrigido 29 e PaCO₂ acima do intervalo previsto.",
+      "AG 24, AG corrigido 19 e PaCO₂ dentro do intervalo previsto.",
+      "AG 12, AG corrigido 17 e PaCO₂ abaixo do intervalo previsto."
+    ],
+    "a": 0,
+    "explanations": [
+      "AG = 140 − 104 − 12 = 24. Corrigindo a albumina de 2 g/dL, soma-se 5. A PaCO₂ esperada é de 24 a 28 mmHg, abaixo dos 40 medidos.",
+      "A baixa albumina exige adicionar, não subtrair, 5 do valor calculado. A PaCO₂ medida também excede a esperada.",
+      "Do sódio subtraem-se cloreto e bicarbonato, o que resulta em 24. A PaCO₂ de 40 mmHg está acima da previsão."
+    ],
+    "why": "O ânion gap corrigido está elevado. A PaCO₂ acima de 1,5 × 12 + 8 ± 2 mmHg indica componente de acidose respiratória junto à acidose metabólica.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/"
+  },
+  "eq_c6s2": {
+    "ask": "Que uso do lactato é mais apropriado agora?",
+    "o": [
+      "Usar a concentração para inferir hipovolemia e definir a quantidade inicial de fluido.",
+      "Interpretar a concentração com perfusão, causas prováveis e tendência após a avaliação.",
+      "Usar a concentração para atribuir a acidose à sepse e confirmar o mecanismo do choque."
+    ],
+    "a": 1,
+    "explanations": [
+      "Uma elevação pode acompanhar hipovolemia. O valor isolado não demonstra esse mecanismo nem define o volume de reposição.",
+      "Exame de perfusão, história, fármacos e função orgânica ajudam a interpretar produção e depuração. A tendência agrega informação.",
+      "Lactato elevado pode aparecer na sepse e em outros quadros. A concentração não confirma infecção nem identifica sozinha o mecanismo de choque."
+    ],
+    "why": "O lactato é um dado de gravidade e evolução. É preciso interpretar por que está alto e observar a resposta clínica, sem confundir o marcador com o diagnóstico.",
+    "sourceUrl": "https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026"
+  },
+  "eq1q1": {
+    "q": "Paciente com insuficiência cardíaca descompensada tem edema, congestão, sódio de 127 mmol/L e osmolalidade sérica baixa. Quais mudanças no conteúdo corporal de água e sódio explicam melhor o achado?",
+    "o": [
+      "Água corporal aumentada, com sódio corporal total reduzido.",
+      "Água e sódio corporais aumentados, com ganho proporcionalmente maior de água.",
+      "Água corporal reduzida, com perda proporcionalmente maior de sódio.",
+      "Água e sódio corporais aumentados, com ganho proporcionalmente maior de sódio."
+    ],
+    "a": 1,
+    "explanations": [
+      "A retenção de água pode baixar a concentração, mas a insuficiência cardíaca congestiva também costuma reter sódio.",
+      "A retenção de ambos favorece edema, e o ganho relativo maior de água reduz a concentração de sódio.",
+      "Perder mais sódio que água pode gerar hiponatremia hipovolêmica. Edema e congestão favorecem outro padrão.",
+      "Um ganho proporcionalmente maior de sódio tenderia a aumentar sua concentração, em vez de reduzi-la."
+    ],
+    "why": "Sódio sérico é uma concentração. Na hiponatremia congestiva, a água corporal aumenta proporcionalmente mais que o sódio corporal, apesar da retenção de ambos.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5407738/"
+  },
+  "eq1q2": {
+    "q": "Pessoa desnutrida internada com hiponatremia crônica grave melhorou dos sintomas iniciais. O sódio passou de 108 para 114 mmol/L em 12 horas. Qual interpretação orienta a próxima etapa?",
+    "o": [
+      "Como o sódio ainda está abaixo de 120, manter a velocidade de correção nas próximas 12 horas.",
+      "Como não atingiu 8 mmol/L de aumento, acelerar a correção para chegar à meta em 12 horas.",
+      "Como a subida já foi de 6 mmol/L, reavaliar a correção e acompanhar sódio e diurese de perto.",
+      "Como a subida já foi de 6 mmol/L, tratar como sobrecorreção confirmada e reduzir o sódio imediatamente."
+    ],
+    "a": 2,
+    "explanations": [
+      "A segurança depende da variação acumulada e dos fatores de risco. A concentração absoluta ainda baixa não autoriza manter o mesmo ritmo.",
+      "Em pacientes de alto risco, 8 mmol/L em 24 horas é um limite e não uma meta mínima.",
+      "A subida já alcançou a faixa usual de 4 a 6 mmol/L para alto risco. Reavaliar a correção e a diurese ajuda a prevenir ultrapassar o limite.",
+      "Uma subida de 6 mmol/L pode estar dentro da meta em alto risco. A decisão de reduzir o sódio depende do limite, da trajetória e da evolução clínica."
+    ],
+    "why": "Em hiponatremia crônica com alto risco de desmielinização osmótica, vise uma correção inicial modesta e monitore de perto. Diurese aquosa pode acelerar a subida mesmo depois de ajustar a infusão.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10843202/"
+  },
+  "eq1q3": {
+    "q": "As recomendações americana e europeia compiladas no módulo usam NaCl a 3% para sintomas graves de hiponatremia. Como interpretar os bolus iniciais de 100 e 150 mL?",
+    "o": [
+      "São volumes iniciais de protocolos diferentes, com reavaliação para eventual repetição.",
+      "São volumes consecutivos de um protocolo único, com reavaliação após o segundo.",
+      "São volumes definidos pelo sódio basal, com 150 mL reservado aos valores mais baixos.",
+      "São volumes definidos pela cronicidade, com 100 mL reservado aos quadros agudos."
+    ],
+    "a": 0,
+    "explanations": [
+      "A recomendação americana usa bolus inicial de 100 mL e a europeia, de 150 mL. A equipe segue o protocolo escolhido e reavalia a resposta.",
+      "Os volumes iniciais pertencem a esquemas distintos. Somá-los de rotina aumenta a oferta e pode acelerar demais a correção.",
+      "O valor absoluto de sódio não seleciona o volume entre dois protocolos diferentes. Sintomas e resposta ajudam a guiar o manejo.",
+      "A hiponatremia crônica muda o risco de sobrecorreção, mas não é o critério que explica a diferença entre esses bolus."
+    ],
+    "why": "Os bolus são alternativas de documentos distintos. Reavalie sintomas e sódio após tratamento inicial e siga o protocolo escolhido para decidir repetição.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5407738/"
+  },
+  "eq1q4": {
+    "q": "Em um cálculo didático, a água corporal total é de 36 L e o sódio é de 154 mmol/L. Qual é o déficit de água estimado para um sódio de referência de 140 mmol/L, antes de incluir perdas em curso?",
+    "o": [
+      "0,36 L.",
+      "3,27 L.",
+      "39,6 L.",
+      "3,60 L."
+    ],
+    "a": 3,
+    "explanations": [
+      "Como 154/140 − 1 é 0,10, o produto por 36 L é 3,60 L e não 0,36 L.",
+      "Esse valor resulta de usar 154 no denominador da variação relativa. A fórmula de déficit usa a concentração de referência de 140.",
+      "39,6 L é a água total após acrescentar o déficit calculado. A questão pede o volume faltante.",
+      "Déficit = 36 × (154/140 − 1) = 36 × 0,10 = 3,60 L."
+    ],
+    "why": "O cálculo estima um déficit estático. Na prática, perdas contínuas, estado circulatório e evolução do sódio influenciam o plano de reposição.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10175862/"
+  },
+  "eq2q4": {
+    "q": "Em cálculo didático, uma solução final contém 40 mEq de potássio por litro. Qual vazão corresponde aritmeticamente a 10 mEq/h, sem avaliar a adequação clínica?",
+    "o": [
+      "25 mL/h.",
+      "250 mL/h.",
+      "400 mL/h.",
+      "4.000 mL/h."
+    ],
+    "a": 1,
+    "explanations": [
+      "A 25 mL/h, a solução forneceria 1 mEq/h, um décimo do valor do exercício.",
+      "10 mEq/h ÷ 40 mEq/L = 0,25 L/h, ou 250 mL/h.",
+      "A 400 mL/h, a solução forneceria 16 mEq/h.",
+      "A razão é dose por hora dividida por concentração. Invertê-la não produz a vazão correta."
+    ],
+    "why": "Converta dose por tempo em volume por tempo dividindo pela concentração final. Verificar o cálculo não dispensa conferir a apresentação, o acesso, o volume e a monitorização antes de prescrever.",
+    "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8367a2ae-dfd9-4515-838c-529920291ca0"
+  },
+  "eq2q6": {
+    "q": "Adulto com cetoacidose diabética inicia hidratação e monitorização. O potássio antes da insulina é de 3,0 mmol/L. Qual sequência está de acordo com o consenso de 2024?",
+    "o": [
+      "Começar insulina e reposição de potássio ao mesmo tempo.",
+      "Começar insulina em taxa reduzida e repor potássio após a primeira reavaliação.",
+      "Repor potássio e iniciar insulina após o valor superar 3,5 mmol/L.",
+      "Repor potássio e iniciar insulina assim que o ECG estiver sem alterações."
+    ],
+    "a": 2,
+    "explanations": [
+      "A insulina pode baixar ainda mais o potássio antes de a reposição corrigir a hipocalemia.",
+      "Uma taxa reduzida ainda favorece a entrada celular de potássio. A reposição deve começar antes.",
+      "O consenso orienta repor quando o valor inicial é inferior a 3,5 mmol/L e aguardar que ultrapasse esse limiar antes da insulina.",
+      "Um ECG normal não exclui risco de arritmia se a insulina acentuar a hipocalemia."
+    ],
+    "why": "Potássio inicial de 3,0 mmol/L altera a ordem da terapia. A insulina desloca potássio para dentro das células e pode agravar a hipocalemia.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11272983/"
+  },
+  "eq3q1": {
+    "q": "Pessoa com albumina baixa tem cálcio total abaixo da referência, cálcio ionizado medido dentro da referência e pH normal no mesmo momento. Qual interpretação é mais adequada?",
+    "o": [
+      "O cálcio total baixo estabelece redução da fração livre mesmo com ionizado normal.",
+      "A hipoalbuminemia eleva a fração ligada e esconde uma elevação da fração livre.",
+      "A menor fração ligada pode reduzir o cálcio total, com cálcio livre ainda normal.",
+      "O cálcio total corrigido por albumina deve prevalecer sobre a medida da fração livre."
+    ],
+    "a": 2,
+    "explanations": [
+      "O total inclui as frações livre e ligadas. Sua redução não estabelece que a fração livre esteja baixa.",
+      "Com menor concentração de albumina, a quantidade de cálcio ligada a ela tende a diminuir.",
+      "A albumina carrega parte do cálcio circulante. Sua redução pode baixar o total sem hipocalcemia ionizada.",
+      "Fórmulas de correção são estimativas e podem classificar incorretamente o cálcio. Uma medida direta tecnicamente adequada informa melhor a fração livre."
+    ],
+    "why": "Interprete a discordância separando cálcio total de ionizado. O pH, a qualidade da amostra e os sintomas ajudam a contextualizar a medida.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/42479742/"
+  },
+  "eq3q3": {
+    "q": "Segundo a bula da apresentação de gluconato de cálcio a 100 mg/mL usada no módulo, quanto do sal e quanto de cálcio elementar há em 10 mL?",
+    "o": [
+      "1.000 mg do sal e 46,5 mg de cálcio elementar.",
+      "1.000 mg do sal e 93 mg de cálcio elementar.",
+      "1.000 mg do sal e 273 mg de cálcio elementar.",
+      "100 mg do sal e 9,3 mg de cálcio elementar."
+    ],
+    "a": 1,
+    "explanations": [
+      "A massa do sal está correta. A bula informa 9,3 mg de cálcio elementar por mL, o que dá 93 mg em 10 mL.",
+      "Multiplique cada conteúdo por mL por 10 mL. O resultado é 1.000 mg do sal e 93 mg de cálcio elementar.",
+      "A quantidade de cálcio elementar depende do sal. Nessa apresentação de gluconato, 10 mL fornecem 93 mg.",
+      "Os valores correspondem a 1 mL. O volume solicitado é de 10 mL."
+    ],
+    "why": "A concentração do sal e o conteúdo de cálcio elementar são informações diferentes da mesma apresentação. Converta ambas pelo volume e confira a bula do produto em uso.",
+    "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3cbf6bf7-2415-4435-b3df-41855514a05d"
+  },
+  "eq3q4": {
+    "q": "Durante o tratamento da cetoacidose diabética em adulto, o fosfato cai para 0,8 mmol/L. O paciente está melhorando, sem fraqueza muscular ou comprometimento cardíaco ou respiratório. Qual conduta está de acordo com o consenso de 2024?",
+    "o": [
+      "Iniciar fosfato intravenoso pelo resultado estar abaixo de 1,0 mmol/L.",
+      "Monitorar o fosfato e a evolução clínica, sem reposição intravenosa de rotina.",
+      "Iniciar fosfato intravenoso antes de manter a insulina para prevenir nova queda.",
+      "Iniciar fosfato de potássio para prevenir acidose residual apesar da melhora."
+    ],
+    "a": 1,
+    "explanations": [
+      "O valor deve ser interpretado em conjunto com sintomas e repercussão clínica. Isoladamente, ele não determina reposição nesse contexto.",
+      "O consenso não recomenda reposição de rotina durante a cetoacidose. Fraqueza com comprometimento respiratório ou cardíaco muda a avaliação.",
+      "A queda isolada nesse patamar não exige interromper a insulina que trata a cetoacidose.",
+      "Fosfato não é a medida para prevenir acidose residual. A formulação com potássio também exige avaliar a carga desse eletrólito."
+    ],
+    "why": "A concentração de fosfato pode cair durante o tratamento. A indicação de reposição depende do quadro clínico, da concentração e da segurança da formulação.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11272983/"
+  },
+  "eq3q5": {
+    "q": "A equipe avalia uma prescrição de fosfato de potássio intravenoso. Qual conferência verifica melhor tanto a dose quanto o risco da formulação?",
+    "o": [
+      "Conferir a dose de fósforo, o volume final e o cálcio sérico, usando a taxa padrão do setor.",
+      "Conferir o potássio total, o fósforo sérico e a função renal, sem revisar a mistura proposta.",
+      "Conferir fósforo, concentração final e compatibilidade, considerando o potássio separadamente.",
+      "Conferir fósforo, carga de potássio, função renal, concentração final e compatibilidade."
+    ],
+    "a": 3,
+    "explanations": [
+      "O volume e o cálcio são relevantes. Ainda é preciso contabilizar o potássio junto da função renal e conferir a preparação.",
+      "Esses dados orientam risco do paciente, mas não confirmam concentração e compatibilidade da preparação.",
+      "Potássio precisa entrar na mesma conferência. O sal escolhido já fornece uma carga que se soma às outras fontes.",
+      "A conferência relaciona a quantidade de cada eletrólito, a capacidade de excreção e a compatibilidade da infusão. Cálcio sérico e outros eletrólitos também entram na avaliação clínica."
+    ],
+    "why": "O fosfato de potássio fornece fósforo e potássio. Além da monitorização dos eletrólitos e da função renal, confira a concentração e a compatibilidade da preparação.",
+    "sourceUrl": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=41a85cca-c463-4f39-9335-177b04c290a9"
+  },
+  "eq3q6": {
+    "q": "Durante alcalemia aguda, uma pessoa apresenta parestesias. O cálcio total permanece estável, mas o ionizado medido cai. Qual mecanismo explica melhor a diferença?",
+    "o": [
+      "Menor ligação à albumina com menor fração livre de cálcio.",
+      "Maior ligação à albumina com menor fração livre de cálcio.",
+      "Maior perda urinária com menor massa total de cálcio circulante.",
+      "Menor absorção intestinal com perda aguda da fração livre de cálcio."
+    ],
+    "a": 1,
+    "explanations": [
+      "Diminuir a ligação tenderia a aumentar a fração livre. A alcalemia favorece a alteração em sentido contrário.",
+      "O pH mais alto favorece a ligação do cálcio à albumina, podendo reduzir o ionizado sem mudar o total.",
+      "Perda urinária não explica bem a redistribuição imediata com cálcio total mantido.",
+      "Alteração da absorção pode influir nas reservas ao longo do tempo. Ela não é o mecanismo dessa mudança aguda entre as frações."
+    ],
+    "why": "O cálcio ionizado representa a fração livre. A alcalemia pode alterar seu equilíbrio com a fração ligada, e a possibilidade de sintomas deve ser interpretada com a medida e o contexto.",
+    "sourceUrl": "https://www.ncbi.nlm.nih.gov/books/NBK279129/"
+  },
+  "eq4q5": {
+    "q": "Um paciente em avaliação no pronto atendimento tem lactato de 4,1 mmol/L. A causa do quadro ainda está em investigação. Qual interpretação orienta a conduta inicial?",
+    "o": [
+      "Usar o grau da elevação para identificar hipovolemia como mecanismo predominante.",
+      "Usar a elevação para classificar o quadro como sepse antes de avaliar possível foco.",
+      "Usar o lactato inicial como meta suficiente para definir o volume de ressuscitação.",
+      "Integrar a elevação aos sinais de perfusão, às causas possíveis e a medidas seriadas."
+    ],
+    "a": 3,
+    "explanations": [
+      "Hipovolemia é uma possibilidade. Outros mecanismos podem aumentar a produção ou reduzir a depuração, e o exame isolado não distingue essas causas.",
+      "Lactato pode apoiar a avaliação de gravidade, mas o diagnóstico de sepse exige considerar infecção e disfunção orgânica.",
+      "A necessidade de volume depende também da perfusão, da causa e da resposta a intervenções.",
+      "Contexto clínico e tendência do lactato ajudam a orientar a avaliação de perfusão sem atribuir uma etiologia antecipadamente."
+    ],
+    "why": "Lactato elevado pode ocorrer com hipoperfusão e por outros mecanismos. Examine perfusão, história e evolução, e use medidas seriadas quando pertinentes.",
+    "sourceUrl": "https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026"
+  },
+  "eq4q6": {
+    "q": "A equipe precisa quantificar a PaO₂ e comparar a PaCO₂ medida com a compensação prevista pela fórmula de Winter em acidose metabólica. Qual estratégia de amostragem atende aos dois objetivos?",
+    "o": [
+      "Usar gasometria venosa periférica para obter os dois valores de pressão parcial.",
+      "Usar oximetria para estimar a PaO₂ e gasometria venosa periférica para medir a PaCO₂.",
+      "Usar gasometria arterial e registrar condições de coleta e suporte de oxigênio.",
+      "Usar a gasometria venosa para prever a PaCO₂ e estimar a PaO₂ pela diferença venosa."
+    ],
+    "a": 2,
+    "explanations": [
+      "A amostra venosa pode ajudar a avaliar pH em alguns contextos. Suas pressões parciais não são valores arteriais.",
+      "A oximetria mede saturação, não pressão arterial de oxigênio. A PCO₂ venosa também não é a PaCO₂ exigida pela comparação.",
+      "Uma amostra arterial fornece PaO₂ e PaCO₂. Conhecer suporte de oxigênio e condições de coleta ajuda a interpretar o resultado.",
+      "A PO₂ venosa depende da extração de oxigênio e não pode ser convertida de modo confiável em PaO₂ por diferença fixa."
+    ],
+    "why": "A fórmula de Winter compara a PaCO₂ arterial medida com a resposta esperada para o bicarbonato. PaO₂ também exige amostra arterial para medida direta.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/"
+  },
+  "renal_c4s1": {
+    "ask": "Qual é a interpretação inicial mais segura diante desse EAS?",
+    "o": [
+      "Classificar como cistite pela associação de leucócitos e bactérias.",
+      "Rever coleta e quadro clínico antes de classificar o achado.",
+      "Usar o nitrito para decidir se há indicação de antibiótico."
+    ],
+    "a": 1,
+    "explanations": [
+      "Piúria e bactérias podem ocorrer em amostra contaminada ou bacteriúria assintomática. A paciente não apresenta a síndrome clínica de cistite.",
+      "A ausência de sintomas e a suspeita de contaminação exigem rever indicação e qualidade da coleta antes de atribuir o resultado a uma ITU.",
+      "Nitrito pode apoiar uma hipótese de bacteriúria em contexto apropriado. Seu resultado isolado não estabelece a necessidade de tratamento."
+    ],
+    "why": "Em adulta não grávida sem sintomas urinários, EAS alterado não caracteriza por si só ITU sintomática. Considere a indicação do exame e o modo de coleta. Em outros contextos, como gestação ou procedimento urológico com trauma de mucosa, a bacteriúria tem recomendações próprias.",
+    "sourceUrl": "https://www.idsociety.org/practice-guideline/asymptomatic-bacteriuria"
+  },
+  "r1q4": {
+    "q": "O laboratório informa ureia total de 60 mg/dL e creatinina de 1,5 mg/dL. Qual estimativa da razão BUN/creatinina usa o analito correto?",
+    "o": [
+      "Cerca de 40, dividindo diretamente a ureia total pela creatinina.",
+      "Cerca de 7, usando a concentração molar de ureia no numerador.",
+      "Cerca de 86, dividindo pela fração de nitrogênio antes de calcular.",
+      "Cerca de 19, convertendo a ureia total em nitrogênio ureico."
+    ],
+    "a": 3,
+    "explanations": [
+      "60 ÷ 1,5 fornece a razão ureia total/creatinina. O valor muda quando o numerador é nitrogênio ureico.",
+      "Ureia de 60 mg/dL equivale a cerca de 10 mmol/L. Misturar esse valor com creatinina em mg/dL não produz a razão pedida.",
+      "Dividir por 0,467 faz a conversão de BUN para ureia total. A operação aqui é a inversa.",
+      "60 × 0,467 ≈ 28 mg/dL de nitrogênio ureico. A divisão por 1,5 resulta em aproximadamente 19."
+    ],
+    "why": "BUN é a massa de nitrogênio da ureia, cerca de 46,7% da massa da molécula. Identifique o analito e confira as unidades antes de dividir. A razão é um dado de contexto, influenciado, por exemplo, pelo catabolismo e pelo sangramento digestivo.",
+    "sourceUrl": "https://elabdoc-prod.roche.com/LifeScience/Document/36a21972-f3c5-e511-739a-00215a9b3428#page=2"
+  },
+  "r2q1": {
+    "q": "Adulto tem TFGe de 75 mL/min/1,73 m² e RAC de 12 mg/g, sem outro marcador de dano renal. Qual registro melhor descreve os dados?",
+    "o": [
+      "Confirmar DRC pela TFGe abaixo do intervalo da categoria G1.",
+      "Confirmar DRC pela albumina detectável na amostra de urina.",
+      "Descrever G2 e A1, com dados insuficientes para diagnosticar DRC.",
+      "Diagnosticar DRC se a mesma TFGe permanecer estável por três meses."
+    ],
+    "a": 2,
+    "explanations": [
+      "TFGe de 75 situa-se em G2. Nessa faixa, a classificação de DRC exige evidência de dano renal.",
+      "RAC de 12 mg/g pertence à faixa A1. Detectar albumina em baixa quantidade é comum e tem significado diferente de albuminúria aumentada.",
+      "Os valores correspondem às categorias G2 e A1. Sem outro marcador de dano, eles não satisfazem os critérios diagnósticos.",
+      "A persistência importa quando existe alteração que preenche critério de DRC. Uma TFGe estável em G2 com RAC A1 precisa de outro marcador de dano."
+    ],
+    "why": "Use a categoria de filtração junto com a de albuminúria e os demais dados clínicos. Uma TFGe entre 60 e 89 mL/min/1,73 m², com RAC abaixo de 30 mg/g e sem outro marcador de dano renal, é insuficiente para estabelecer DRC.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng203/chapter/Recommendations"
+  },
+  "r2q4": {
+    "q": "A relação albumina/creatinina inicial é de 85 mg/mmol em amostra adequada. Segundo a NICE NG203, qual é o próximo passo?",
+    "o": [
+      "Repetir a primeira urina da manhã antes de iniciar a avaliação.",
+      "Registrar DRC estabelecida pela magnitude da albuminúria nesta amostra.",
+      "Adiar investigação até verificar a persistência do resultado por três meses.",
+      "Prosseguir a avaliação sem exigir segunda amostra para confirmar a proteinúria."
+    ],
+    "a": 3,
+    "explanations": [
+      "A confirmação em amostra da manhã é recomendada para RAC inicialmente elevada abaixo de 70 mg/mmol. O valor do caso ultrapassa esse limiar.",
+      "O resultado indica albuminúria importante. A cronicidade requer duração documentada ou outras evidências, conforme o contexto.",
+      "A duração ajuda a caracterizar DRC. Na presença de albuminúria importante, a avaliação pode avançar enquanto se esclarece a persistência.",
+      "A NG203 dispensa essa confirmação específica quando a RAC inicial é de pelo menos 70 mg/mmol. A função renal e a origem do achado ainda precisam de avaliação."
+    ],
+    "why": "Na NG203, uma RAC inicial de 85 mg/mmol permite investigar a proteinúria sem aguardar a amostra confirmatória prevista para valores menores. O resultado não estabelece por si só a duração da alteração.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng203/chapter/Recommendations"
+  },
+  "r2q5": {
+    "q": "Adulto clinicamente estável e sem resultados anteriores apresenta TFGe de 58 mL/min/1,73 m². Qual plano inicial segue a NICE NG203?",
+    "o": [
+      "Registrar DRC G3a e iniciar acompanhamento anual após o primeiro resultado.",
+      "Programar nova TFGe após três meses como primeiro controle da alteração.",
+      "Rever fatores agudos e repetir a TFGe em até duas semanas.",
+      "Solicitar uma medida de filtração por referência antes da reavaliação clínica."
+    ],
+    "a": 2,
+    "explanations": [
+      "A filtração está na faixa G3a. A denominação DRC exige evidência de cronicidade, que ainda não está presente.",
+      "A avaliação aos três meses pode estabelecer persistência. Também é necessário confirmar precocemente um primeiro resultado abaixo de 60.",
+      "A NG203 orienta repetir em até duas semanas. Sinais de lesão renal aguda antecipam a avaliação conforme a gravidade.",
+      "A medida de referência pode ser útil quando alta precisão muda uma decisão. Aqui, a prioridade é avaliar causas agudas e acompanhar a tendência."
+    ],
+    "why": "Uma TFGe reduzida pela primeira vez pode refletir variação analítica, alteração aguda ou doença crônica. A repetição precoce em paciente estável esclarece a tendência inicial. O diagnóstico de DRC depende de evidência separada de cronicidade.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng203/chapter/Recommendations"
+  },
+  "r3q5": {
+    "q": "Paciente com lesão renal aguda e suspeita de infecção em sistema urinário obstruído está em avaliação. Qual estratégia inicial de imagem segue a NICE NG148?",
+    "o": [
+      "Fazer ultrassonografia em até 24 horas, após o primeiro antibiótico.",
+      "Fazer ultrassonografia em até seis horas, com suporte em paralelo.",
+      "Fazer tomografia após a cultura para definir a necessidade de drenagem.",
+      "Fazer radiografia inicial e ultrassonografia após reavaliar a diurese."
+    ],
+    "a": 1,
+    "explanations": [
+      "A janela de 24 horas pode se aplicar à LRA com risco de obstrução sem a suspeita de pionefrose. Infecção associada exige imagem mais imediata.",
+      "A suspeita de pionefrose justifica ultrassonografia imediata, dentro de seis horas da avaliação. Suporte e abordagem infecciosa avançam em paralelo.",
+      "A tomografia pode complementar casos selecionados. A cultura não deve atrasar a avaliação de um foco que pode exigir drenagem.",
+      "Radiografia simples e tendência da diurese não avaliam prontamente uma possível obstrução infectada. A prioridade é a ultrassonografia urgente."
+    ],
+    "why": "A associação de infecção e obstrução pode levar a deterioração rápida. Na LRA com suspeita de pionefrose, a NG148 orienta ultrassonografia em até seis horas. Conforme a avaliação, acione a equipe responsável pelo controle do foco.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations"
+  },
+  "r3q6": {
+    "q": "Após choque, paciente desenvolve lesão renal aguda. O sedimento contém células epiteliais tubulares e cilindros granulosos castanhos. Qual mecanismo o sedimento mais favorece?",
+    "o": [
+      "Lesão tubular aguda no contexto de hipoperfusão renal.",
+      "Alteração pré-renal transitória com sedimento pouco ativo.",
+      "Glomerulonefrite aguda com cilindros de origem glomerular.",
+      "Obstrução ureteral com lesão de origem pós-renal."
+    ],
+    "a": 0,
+    "explanations": [
+      "Células epiteliais tubulares e cilindros granulosos castanhos resultam de lesão e descamação do epitélio tubular. O choque oferece um mecanismo compatível.",
+      "A hipoperfusão pode produzir LRA pré-renal com sedimento pouco ativo. Células tubulares e cilindros granulosos sustentam lesão tubular estabelecida.",
+      "Hemácias dismórficas e cilindros hemáticos apoiariam origem glomerular. Os elementos descritos têm predomínio tubular.",
+      "Obstrução exige avaliação anatômica no contexto clínico. O sedimento descrito sinaliza lesão tubular, sem indicar onde estaria uma obstrução."
+    ],
+    "why": "A lesão tubular pode fazer parte da evolução de um episódio de choque. O padrão combinado do sedimento sustenta essa hipótese. Integre a microscopia à creatinina, à diurese e às demais causas possíveis de LRA.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11303840/"
+  },
+  "cl_c1s1": {
+    "ask": "Somando a dor descrita no caso e a lipase, o que já se pode concluir?",
+    "o": [
+      "Dor típica e lipase quatro vezes o limite atendem a dois critérios diagnósticos.",
+      "Lipase quatro vezes o limite atende a um critério e exige confirmação por imagem.",
+      "Dor típica e lipase quatro vezes o limite caracterizam pancreatite aguda grave."
+    ],
+    "a": 0,
+    "explanations": [
+      "240 ÷ 60 = 4. Dor compatível e valor enzimático acima de três vezes o limite preenchem dois critérios de Atlanta.",
+      "A imagem pode ser necessária quando o diagnóstico está incerto. Neste caso, a dor típica já fornece o segundo critério.",
+      "Esses dados sustentam o diagnóstico inicial. Gravidade pela Atlanta depende especialmente da presença e duração da falência orgânica."
+    ],
+    "why": "Dor compatível e enzima de pelo menos três vezes o limite superior são suficientes para sustentar pancreatite aguda. A próxima etapa usa a evolução clínica para avaliar gravidade e necessidade de imagem.",
+    "sourceUrl": "https://gut.bmj.com/content/62/1/102"
+  },
+  "cl_c1s2": {
+    "ask": "Qual classificação de gravidade é compatível com os dados disponíveis até agora?",
+    "o": [
+      "Forma grave porque a coleção local determina a categoria de gravidade.",
+      "Forma moderadamente grave pela complicação local, conforme a evolução orgânica.",
+      "Forma leve porque ainda não há falência orgânica persistente documentada."
+    ],
+    "a": 1,
+    "explanations": [
+      "Coleção local é uma complicação relevante. A forma grave é definida por falência orgânica persistente.",
+      "Complicação local na ausência de falência orgânica persistente é compatível com forma moderadamente grave. A classificação precisa ser revista se a função orgânica piorar.",
+      "A forma leve exige ausência de falência orgânica e de complicações locais ou sistêmicas. A coleção muda essa classificação."
+    ],
+    "why": "Atlanta distingue complicação local de falência orgânica persistente. Uma coleção pode acompanhar pancreatite moderadamente grave e, por si só, não demonstra infecção. Reavalie a categoria à luz da evolução clínica.",
+    "sourceUrl": "https://gut.bmj.com/content/62/1/102"
+  },
+  "cl_c2s2": {
+    "ask": "Como usar o valor do laudo para avaliar o critério de BUN do BISAP?",
+    "o": [
+      "Registrar um ponto porque o valor informado de ureia supera 25 mg/dL.",
+      "Converter ureia total em BUN antes de comparar com o limite do escore.",
+      "Registrar um ponto se a creatinina estiver alta, em substituição ao valor ausente."
+    ],
+    "a": 1,
+    "explanations": [
+      "O limite de 25 mg/dL usa nitrogênio ureico, com valor aproximado menor que o da ureia total na mesma unidade.",
+      "Ureia total de 30 mg/dL corresponde a BUN de cerca de 14 mg/dL. Com a conversão conferida, esse critério não pontua.",
+      "Creatinina ajuda a avaliar função renal, mas o BISAP atribui o ponto desse item pelo BUN acima de 25 mg/dL."
+    ],
+    "why": "O item do BISAP pede BUN acima de 25 mg/dL nas primeiras 24 horas. Multiplicar ureia total por cerca de 0,467 fornece o nitrogênio ureico na mesma unidade. A interpretação da função renal continua além do escore.",
+    "sourceUrl": "https://gut.bmj.com/content/57/12/1698.short"
+  },
+  "cl_c3s2": {
+    "ask": "Qual estratificação da ASGE corresponde à suspeita de coledocolitíase neste cenário?",
+    "o": [
+      "Risco intermediário pela dilatação do colédoco sem cálculo visualizado.",
+      "Alto risco pela associação de bilirrubina elevada e colédoco dilatado.",
+      "Alto risco pela demonstração direta de cálculo na imagem do colédoco."
+    ],
+    "a": 1,
+    "explanations": [
+      "Dilatação isolada pode colocar a pessoa em risco intermediário. Junto com bilirrubina total acima de 4 mg/dL, ela satisfaz o critério composto de alto risco.",
+      "Bilirrubina de 5,2 mg/dL supera 4 e colédoco de 8 mm supera 6, com vesícula in situ. O conjunto preenche o critério.",
+      "Visualizar um cálculo é outro critério de alto risco. O laudo desta etapa fornece a medida do ducto e a bilirrubina, sem mostrar diretamente um cálculo."
+    ],
+    "why": "A ASGE considera alto risco quando bilirrubina total acima de 4 mg/dL se associa à dilatação do colédoco. Com vesícula in situ, a dilatação usada nesse critério é superior a 6 mm. A equipe interpreta o conjunto para planejar a abordagem endoscópica.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8594622/"
+  },
+  "cl_c4s1": {
+    "ask": "Como os achados são classificados pelos critérios TG18?",
+    "o": [
+      "Suspeita de colangite, ainda aguardando um achado do grupo de imagem.",
+      "Diagnóstico de colangite sustentado pelos três grupos presentes no caso.",
+      "Suspeita de obstrução biliar, com dados insuficientes de inflamação sistêmica."
+    ],
+    "a": 1,
+    "explanations": [
+      "Colestase e inflamação já justificariam suspeita. Nesta etapa, também há imagem compatível, que completa os grupos.",
+      "Inflamação sistêmica, colestase e achado de imagem preenchem a combinação A + B + C da TG18.",
+      "A febre com calafrios constitui evidência clínica de inflamação. O padrão colestático e a dilatação devem ser interpretados em conjunto com ela."
+    ],
+    "why": "Os três grupos da TG18 estão representados, o que sustenta o diagnóstico de colangite no quadro clínico. A gravidade e a necessidade de suporte ou drenagem devem ser avaliadas separadamente.",
+    "sourceUrl": "https://onlinelibrary.wiley.com/doi/10.1002/jhbp.512"
+  },
+  "cl_c4s2": {
+    "ask": "Diante da piora hemodinâmica e da alteração da consciência, qual plano tem prioridade?",
+    "o": [
+      "Iniciar suporte e antibiótico, reservando drenagem até a normalização dos exames.",
+      "Iniciar suporte e antibiótico e organizar drenagem biliar com urgência.",
+      "Completar estudo por ressonância antes de definir suporte, antibiótico e drenagem."
+    ],
+    "a": 1,
+    "explanations": [
+      "Suporte e antibiótico são necessários. Condicionar controle do foco à normalização laboratorial pode prolongar a disfunção orgânica.",
+      "A evolução sugere disfunção orgânica e exige suporte imediato. Organize controle urgente do foco após as medidas iniciais de estabilização.",
+      "Ressonância pode esclarecer anatomia em casos selecionados. A instabilidade exige iniciar suporte e articular a drenagem sem depender de exame eletivo."
+    ],
+    "why": "Hipotensão e alteração da consciência sinalizam possível colangite grave. A conduta integra ressuscitação e antibiótico precoces com controle do foco biliar assim que possível após o suporte inicial, de acordo com as condições do paciente.",
+    "sourceUrl": "https://onlinelibrary.wiley.com/doi/full/10.1002/jhbp.509"
+  },
+  "cl_c5s2": {
+    "ask": "Como interpretar a unidade e o resultado para orientar a hemostasia nesta etapa?",
+    "o": [
+      "O resultado é 12 mg/dL e aponta para reposição dirigida do componente.",
+      "O resultado é 120 mg/dL e apoia reposição dirigida, com reavaliação.",
+      "O resultado é 120 mg/dL e permite aguardar normalização sem reposição."
+    ],
+    "a": 1,
+    "explanations": [
+      "O fator de conversão de g/L para mg/dL é 100. Portanto, 1,2 g/L corresponde a 120 mg/dL.",
+      "O valor fica abaixo do limiar de 150 mg/dL usado na diretriz em trauma com sangramento maior. A reposição e o controle do foco são paralelos.",
+      "A unidade está correta. O sangramento maior com 120 mg/dL constitui déficit documentado e justifica avaliar reposição e monitorar resposta."
+    ],
+    "why": "Cada g/L equivale a 100 mg/dL. A conversão situa 1,2 g/L abaixo do limiar de reposição no quadro hemorrágico descrito. A recomendação europeia sugere 3 a 4 g iniciais ou crioprecipitado equivalente, com controle de foco e reavaliação.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/"
+  },
+  "cl_c6s2": {
+    "ask": "Que dado orienta melhor o plano perioperatório para o anticoagulante?",
+    "o": [
+      "Autorizar o procedimento pelo INR normal e seguir os cuidados habituais.",
+      "Conferir o fármaco, última dose, função renal e risco do procedimento.",
+      "Programar reversão antes da cirurgia eletiva com base no uso informado."
+    ],
+    "a": 1,
+    "explanations": [
+      "INR normal pode coexistir com efeito de um anticoagulante oral direto. A informação não libera a cirurgia por si só.",
+      "O plano depende do agente, da última tomada, do clearance renal e do risco hemorrágico. Exames específicos podem ser úteis em situações selecionadas.",
+      "Reversão pode ter indicação em hemorragia grave ou procedimento inadiável. Na situação eletiva, a decisão costuma depender de um plano de interrupção individualizado."
+    ],
+    "why": "Testes de coagulação de rotina não quantificam de forma confiável o efeito dos anticoagulantes orais diretos. A decisão perioperatória deve identificar a exposição e integrar características do fármaco e do procedimento conforme protocolo clínico.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng45/chapter/Recommendations"
+  },
+  "clp_q1": {
+    "q": "Pessoa com dor epigástrica típica de pancreatite tem lipase de 240 U/L, com limite superior de 60 U/L. Qual interpretação está correta?",
+    "o": [
+      "Dor típica e lipase quatro vezes o limite preenchem dois critérios.",
+      "Dor típica e lipase quatro vezes o limite definem pancreatite grave.",
+      "Dor típica preenche um critério e a lipase exige cinco vezes o limite.",
+      "Lipase preenche um critério e a imagem é necessária para o segundo."
+    ],
+    "a": 0,
+    "explanations": [
+      "A lipase é quatro vezes o limite superior. O limiar enzimático é de pelo menos três vezes. A dor típica fornece o segundo critério.",
+      "A magnitude da lipase ajuda a preencher o critério diagnóstico. Gravidade depende de evolução, complicações e falência orgânica.",
+      "O limite aceito na classificação de Atlanta é de pelo menos três vezes, e o valor descrito já o ultrapassa.",
+      "A imagem pode somar um critério quando necessária. Com dor típica e enzima no limiar, os dois critérios já estão presentes."
+    ],
+    "why": "Na classificação de Atlanta revisada, dois entre três elementos sustentam o diagnóstico de pancreatite aguda. Dor típica e lipase de 240/60 = quatro vezes o limite já preenchem dois. A necessidade de imagem depende das dúvidas diagnósticas e da evolução.",
+    "sourceUrl": "https://gut.bmj.com/content/62/1/102"
+  },
+  "clp_q6": {
+    "q": "Pessoa com pancreatite aguda e diagnóstico estabelecido tem leucocitose e lipase elevada na admissão. Está estável, sem sinais de colangite ou outra infecção. Qual plano inicial faz mais sentido?",
+    "o": [
+      "Iniciar antibiótico preventivo e acompanhar a evolução dos marcadores inflamatórios.",
+      "Solicitar CPRE precoce e acompanhar a evolução dos exames pancreáticos.",
+      "Avaliar gravidade e etiologia, com suporte e reavaliação clínica seriada.",
+      "Solicitar tomografia contrastada na admissão para classificar gravidade pela imagem."
+    ],
+    "a": 2,
+    "explanations": [
+      "Leucocitose pode decorrer de inflamação estéril. Antibiótico profilático não é recomendado pelo diagnóstico de pancreatite.",
+      "CPRE é útil quando existe indicação biliar, como colangite. Lipase elevada e leucocitose isoladas não fornecem essa indicação.",
+      "A avaliação inicial deve considerar sinais vitais, função orgânica e causas possíveis, incluindo causas biliares. A conduta acompanha a evolução.",
+      "Tomografia é útil diante de dúvida diagnóstica ou evolução desfavorável. Seu uso rotineiro na admissão não melhora a classificação inicial neste caso."
+    ],
+    "why": "Lipase elevada e resposta inflamatória podem ocorrer na pancreatite sem infecção. Priorize suporte, avaliação da gravidade e investigação etiológica. Antibióticos, CPRE e tomografia entram conforme indicações clínicas próprias.",
+    "sourceUrl": "https://webfiles.gi.org/links/journals/AJG-Clinical-Guidelines-Highlights-Acute-Pancreatitis-2024-FINAL.pdf"
+  },
+  "clb_q3": {
+    "q": "Qual combinação mínima da TG18 permite classificar o quadro como suspeita de colangite aguda?",
+    "o": [
+      "Um dado de colestase associado a um achado de imagem.",
+      "Um dado de inflamação associado a colestase ou imagem compatível.",
+      "Inflamação sistêmica e dor biliar sem dados de colestase ou imagem.",
+      "Inflamação sistêmica, colestase e imagem compatível documentadas no mesmo quadro."
+    ],
+    "a": 1,
+    "explanations": [
+      "Colestase e imagem correspondem aos grupos B e C. A tabela requer um achado do grupo A, de inflamação sistêmica.",
+      "A combinação mínima é A mais B ou C. Basta um item de inflamação e um de colestase ou imagem compatível.",
+      "Dor pode apoiar a hipótese clínica. Na tabela, ela não substitui os grupos de colestase e imagem exigidos junto com a inflamação.",
+      "Os três grupos presentes preenchem o conjunto de diagnóstico definido na tabela. A pergunta pede a combinação mínima de suspeita."
+    ],
+    "why": "A TG18 organiza os achados em inflamação sistêmica, colestase e imagem. Para suspeita, combine inflamação com pelo menos um dos outros grupos. Quando os três grupos estão presentes, o diagnóstico é sustentado pelos critérios no contexto clínico.",
+    "sourceUrl": "https://onlinelibrary.wiley.com/doi/10.1002/jhbp.512"
+  },
+  "clb_q5": {
+    "q": "Pessoa com febre e colestase laboratorial não tem dor típica e aguarda a ultrassonografia. Pela TG18, como interpretar uma tríade de Charcot incompleta?",
+    "o": [
+      "Registrar colestase extra-hepática com dados insuficientes para suspeitar de colangite.",
+      "Confirmar colangite pela presença conjunta de febre e colestase laboratorial.",
+      "Priorizar colecistite pela combinação entre febre e alteração bioquímica biliar.",
+      "Manter suspeita de colangite e avaliar imagem e gravidade clínica."
+    ],
+    "a": 3,
+    "explanations": [
+      "Febre representa inflamação sistêmica. Junto com colestase, já alcança o conjunto mínimo de suspeita na TG18.",
+      "A combinação sustenta suspeita. O conjunto de diagnóstico definido pela tabela acrescenta dado de imagem compatível.",
+      "Colecistite pode causar febre, mas requer avaliação de sinais locais e imagem da vesícula. Os achados atuais exigem considerar a via biliar.",
+      "Febre e colestase mantêm a hipótese mesmo sem dor típica. A imagem e a avaliação de disfunção orgânica orientam as decisões seguintes."
+    ],
+    "why": "A tríade de Charcot pode estar incompleta. A TG18 combina inflamação, colestase e imagem para orientar a classificação, com avaliação separada da gravidade. Uma tríade incompleta não deve atrasar essa investigação.",
+    "sourceUrl": "https://onlinelibrary.wiley.com/doi/10.1002/jhbp.512"
+  },
+  "clc_q4": {
+    "q": "Adulto com sangramento traumático importante chega 90 minutos após a lesão, com indicação de TXA. Qual esquema segue a diretriz europeia de trauma de 2023?",
+    "o": [
+      "1 g IV em 10 minutos, seguido de 1 g IV em 8 horas.",
+      "1 g IV em 10 minutos, seguido de 1 g IV após 30 minutos.",
+      "2 g IV em 10 minutos como esquema único no atendimento inicial.",
+      "1 g IV em uma hora, seguido de 1 g IV em 8 horas."
+    ],
+    "a": 0,
+    "explanations": [
+      "É o esquema da recomendação 23. Inicie assim que possível e dentro de três horas do trauma.",
+      "O esquema europeu de trauma usa infusão de manutenção ao longo de oito horas. Uma repetição precoce em bolus pertence a outros protocolos.",
+      "A recomendação citada distribui a dose entre ataque e infusão de manutenção. Dose total semelhante não equivale a esse regime.",
+      "A velocidade de ataque recomendada é de dez minutos. Esse plano prolonga a primeira infusão em relação ao esquema solicitado."
+    ],
+    "why": "No trauma com sangramento ou risco significativo, a diretriz indica TXA precoce dentro de três horas, com ataque em dez minutos e manutenção em oito horas. A administração acompanha a ressuscitação e o controle do foco hemorrágico.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/"
+  },
+  "clc_q6": {
+    "q": "Adulto com sangramento maior após trauma tem fibrinogênio de Clauss de 1,2 g/L. Qual estratégia inicial segue a diretriz europeia de 2023?",
+    "o": [
+      "Repor inicialmente 1 g de fibrinogênio e reavaliar após essa dose.",
+      "Repor inicialmente 3 a 4 g de fibrinogênio e reavaliar.",
+      "Repor inicialmente 6 a 8 g de fibrinogênio e reavaliar.",
+      "Aguardar fibrinogênio abaixo de 1,0 g/L antes de iniciar reposição."
+    ],
+    "a": 1,
+    "explanations": [
+      "A situação justifica repor fibrinogênio. A dose inicial sugerida pelo protocolo de referência é de 3 a 4 g.",
+      "Sangramento maior com fibrinogênio de 1,2 g/L satisfaz o critério de reposição. A dose sugerida é de 3 a 4 g, com novas doses guiadas pela resposta e pelo laboratório.",
+      "Quantidades adicionais podem ser necessárias conforme evolução e novos exames. Esse volume supera a dose inicial sugerida para o cenário descrito.",
+      "A recomendação usa até 1,5 g/L como um dos critérios de reposição no sangramento maior. Esperar nível inferior a 1,0 g/L atrasaria o tratamento."
+    ],
+    "why": "Na hemorragia maior do trauma, déficit documentado por fibrinogênio de Clauss ≤1,5 g/L ou evidência viscoelástica orienta reposição. A diretriz sugere começar com 3 a 4 g de concentrado ou quantidade equivalente de crioprecipitado e reavaliar, em paralelo ao controle do foco.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/"
+  }
+};

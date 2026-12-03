@@ -299,3 +299,42 @@ window.CIR_QUALITY_V2=Object.freeze({
   }
 }
 });
+/* Revisões dos distratores de Cirurgia. */
+Object.assign(window.CIR_QUALITY_V2.items, {
+  "ciresof-20": {
+    "o": [
+      "Aliviar a disfagia com recuperação esperada da peristalse propulsiva do esôfago.",
+      "Adaptar a miotomia ao segmento espástico e acompanhar o refluxo pós-procedimento.",
+      "Padronizar uma miotomia curta e avaliar o espasmo residual se a disfagia persistir.",
+      "Adaptar a miotomia ao espasmo e esperar menos refluxo que após Heller com fundoplicatura."
+    ],
+    "a": 1,
+    "explanations": [
+      "Reduzir a resistência ao esvaziamento pode aliviar a disfagia, mesmo sem normalizar a motilidade. A recuperação de peristalse propulsiva não é um benefício previsível que deva ser prometido.",
+      "Uma miotomia ajustada à extensão do segmento espástico é vantajosa no tipo III. O refluxo após POEM deve ser discutido e avaliado no seguimento.",
+      "Uma miotomia curta pode não alcançar todo o segmento espástico. A extensão deve levar em conta os achados manométricos e a avaliação técnica.",
+      "A extensão adaptada faz sentido. O risco de refluxo, contudo, tende a ser maior após POEM do que após miotomia de Heller associada a fundoplicatura."
+    ],
+    "why": "O POEM facilita a adaptação da miotomia ao espasmo extenso do tipo III. A decisão compartilhada inclui alívio esperado da disfagia, risco de refluxo e seguimento. A melhora do esvaziamento não depende de restabelecer peristalse normal.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9896940/",
+    "version": 2
+  },
+  "ciresof-23": {
+    "o": [
+      "Repetir manometria e indicar nova miotomia se a pressão da junção estiver elevada.",
+      "Pedir esofagograma cronometrado e endoscopia para definir o mecanismo da recidiva.",
+      "Indicar dilatação pneumática com base no reaparecimento da disfagia após a miotomia.",
+      "Tratar o refluxo inicialmente e decidir o resgate pela resposta da queimação ao IBP."
+    ],
+    "a": 1,
+    "explanations": [
+      "A manometria pode complementar a avaliação. Isoladamente, a pressão da junção não demonstra retenção nem exclui causas estruturais de disfagia.",
+      "O esofagograma cronometrado avalia o esvaziamento. A endoscopia pesquisa estenose péptica e outras alterações estruturais. Perda ponderal reforça a necessidade de esclarecer o mecanismo antes de intervir.",
+      "A dilatação pode ser uma opção em pacientes selecionados após miotomia. A recorrência do sintoma, sozinha, não demonstra uma junção que precise ser dilatada.",
+      "Um IBP pode ajudar se houver refluxo. A resposta da queimação não distingue retenção, estenose ou alteração anatômica como causa da disfagia com perda ponderal."
+    ],
+    "why": "O diagnóstico histórico de acalasia não explica toda disfagia após miotomia. O ACG orienta começar a avaliação objetiva de sintomas recorrentes pelo esofagograma cronometrado. A endoscopia esclarece causas estruturais e pépticas, e a manometria é complementar conforme a hipótese.",
+    "sourceUrl": "https://gi.org/guideline/diagnosis-and-management-of-achalasia/",
+    "version": 2
+  }
+});

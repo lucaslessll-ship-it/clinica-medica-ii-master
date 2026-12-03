@@ -1,3 +1,150 @@
+window.MASTER_PCR_PILOT_REVISIONS = {
+  "initial": {
+    "prompt": "Um adulto cai diante da equipe, fica inconsciente, apresenta gasping e não tem pulso central definido após avaliação de até 10 segundos. Qual abordagem inicial tem prioridade?",
+    "options": [
+      "Acionar ajuda, ventilar e repetir a checagem de pulso antes de iniciar compressões.",
+      "Acionar ajuda, iniciar RCP e pedir que conectem o desfibrilador assim que chegar.",
+      "Acionar ajuda, conectar o monitor e aguardar identificar o ritmo antes da RCP.",
+      "Acionar ajuda, obter acesso vascular e iniciar compressões quando houver medicação."
+    ],
+    "a": 1,
+    "rationales": [
+      "Ventilação sem compressões corresponde a outro cenário, como apneia com pulso confirmado. Aqui não se identificou pulso.",
+      "Gasping é respiração anormal. Sem pulso definido em até 10 segundos, inicie RCP e providencie o desfibrilador em paralelo.",
+      "Identificar o ritmo é importante para decidir sobre choque. A primeira compressão não precisa esperar o monitor.",
+      "Acesso e medicações integram o suporte avançado. Começar compressões antes preserva perfusão."
+    ],
+    "why": "Em adulto inconsciente com respiração anormal e pulso indeterminado em até dez segundos, assuma PCR. Acionamento, RCP e obtenção do desfibrilador seguem em paralelo.",
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support"
+  },
+  "rhythm_pea": {
+    "prompt": "Durante a avaliação de um adulto em PCR, o monitor mostra um ritmo elétrico organizado, sem pulso palpável. Qual sequência corresponde ao ritmo atual?",
+    "options": [
+      "Retomar RCP e planejar choque não sincronizado antes da primeira adrenalina.",
+      "Retomar RCP e planejar cardioversão sincronizada se o ritmo persistir.",
+      "Retomar RCP, administrar adrenalina IV/IO precocemente e investigar causas reversíveis.",
+      "Retomar RCP e reservar adrenalina para quando o traçado perder a atividade organizada."
+    ],
+    "a": 2,
+    "rationales": [
+      "Atividade organizada sem pulso é AESP e segue o ramo não chocável.",
+      "Cardioversão sincronizada trata taquiarritmias instáveis selecionadas com pulso. O caso descreve PCR.",
+      "Trate a AESP com compressões, adrenalina o quanto antes e investigação e correção das causas em paralelo.",
+      "AESP e assistolia são ritmos não chocáveis. A adrenalina já é indicada nesta etapa."
+    ],
+    "why": "A presença de atividade elétrica organizada não significa que exista circulação. O tratamento da AESP preserva perfusão com RCP enquanto se administra adrenalina e se aborda a causa.",
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "rhythm_asys": {
+    "prompt": "Durante PCR adulta, o traçado permanece isoelétrico após conferência de cabos, ganho e derivações. Qual é a prioridade a partir dessa confirmação?",
+    "options": [
+      "Manter RCP, administrar adrenalina cedo e procurar causas reversíveis.",
+      "Manter RCP, aplicar um choque e reavaliar antes de administrar adrenalina.",
+      "Manter RCP, administrar amiodarona primeiro e reavaliar o traçado.",
+      "Manter RCP, aguardar dois ciclos e iniciar adrenalina se surgir ritmo organizado."
+    ],
+    "a": 0,
+    "rationales": [
+      "Assistolia confirmada é não chocável. Inicie adrenalina o quanto antes e trate causas reversíveis sem interromper RCP.",
+      "Choque está indicado para FV ou TV sem pulso. O traçado confirmado não mostra esses ritmos.",
+      "Amiodarona é considerada no ramo chocável refratário. Ela não é a medicação inicial da assistolia.",
+      "Não é necessário esperar organização do traçado. O algoritmo não chocável indica adrenalina precocemente."
+    ],
+    "why": "Em assistolia confirmada, continue compressões e siga o ramo não chocável. A conferência do traçado deve ser breve e não atrasar suporte.",
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "rhythm_vtpulse": {
+    "prompt": "Adulto apresenta taquicardia ventricular monomórfica sustentada com pulso, PA de 74/42 mmHg e confusão atribuída à arritmia. Qual intervenção deve ter prioridade?",
+    "options": [
+      "Realizar choque não sincronizado como conduta inicial para a morfologia monomórfica.",
+      "Iniciar infusão antiarrítmica e reavaliar pressão antes de decidir por intervenção elétrica.",
+      "Administrar adenosina diagnóstica e decidir sobre intervenção elétrica após a resposta.",
+      "Realizar cardioversão sincronizada imediata, com sedação quando viável sem atraso."
+    ],
+    "a": 3,
+    "rationales": [
+      "O choque não sincronizado é usado se não for possível sincronizar a tempo em quadro crítico e para outros ritmos, como TV polimórfica sustentada. A TV monomórfica com pulso permite sincronizar.",
+      "Infusão antiarrítmica pode ser considerada na taquicardia de QRS largo estável. A hipotensão e a confusão indicam instabilidade.",
+      "Adenosina pode ser considerada em taquicardia de QRS largo regular e monomórfica estável quando o diagnóstico é incerto. Aqui não deve atrasar a intervenção.",
+      "A instabilidade atribuída à TV monomórfica com pulso indica cardioversão sincronizada imediata."
+    ],
+    "why": "A sincronização reduz o risco de choque durante a repolarização e pode ser feita na TV monomórfica. Pulso, morfologia e instabilidade orientam o algoritmo.",
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support"
+  },
+  "case_0": {
+    "prompt": "Paciente de 58 anos colapsa na sala de espera. Está inconsciente, em gasping e sem pulso central definido em até 10 segundos. Qual distribuição inicial de tarefas você deve ordenar?",
+    "options": [
+      "Destacar alguém para o monitor, enquanto outro confirma ausência de pulso em nova avaliação.",
+      "Destacar alguém para iniciar compressões e outro para acionar ajuda e trazer o desfibrilador.",
+      "Destacar alguém para ventilar e outro para buscar medicação antes de iniciar compressões.",
+      "Destacar alguém para o acesso venoso e outro para obter ECG antes de iniciar compressões."
+    ],
+    "a": 1,
+    "rationales": [
+      "Uma nova busca prolongada de pulso pode atrasar RCP. A avaliação inicial já indicou agir como PCR.",
+      "A delegação permite iniciar compressões sem esperar enquanto a equipe mobiliza apoio e desfibrilador.",
+      "A ventilação é parte da RCP, e a medicação faz parte do suporte avançado. Nenhuma deve postergar a primeira compressão.",
+      "Acesso e ECG podem ser úteis no percurso. Nenhum substitui compressões imediatas e monitor/desfibrilador."
+    ],
+    "why": "Organize tarefas em paralelo para reduzir tempo até a primeira compressão e até a avaliação do ritmo.",
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support"
+  },
+  "case_1": {
+    "prompt": "Durante a RCP, o desfibrilador mostra fibrilação ventricular. Qual é a próxima intervenção específica para interromper o ritmo?",
+    "options": [
+      "Aplicar choque sincronizado e retomar compressões logo depois.",
+      "Aplicar choque não sincronizado na energia indicada e retomar compressões.",
+      "Administrar adrenalina e retomar compressões antes de considerar o primeiro choque.",
+      "Administrar amiodarona e retomar compressões antes de considerar o primeiro choque."
+    ],
+    "a": 1,
+    "rationales": [
+      "A fibrilação ventricular não tem complexos organizados confiáveis para sincronização.",
+      "Na FV, desfibrile prontamente segundo a energia recomendada para o aparelho. Retome RCP imediatamente após o choque.",
+      "Adrenalina entra no algoritmo chocável após tentativas iniciais. O primeiro choque tem prioridade quando disponível.",
+      "Amiodarona pode ser usada em FV/TV sem pulso refratária. Ela não antecede a desfibrilação inicial."
+    ],
+    "why": "Desfibrilação precoce com interrupção curta das compressões trata a fibrilação ventricular. A RCP é retomada após o choque.",
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "case_3": {
+    "prompt": "Na PCR em ritmo chocável, a fibrilação ventricular persistiu e a equipe já aplicou o segundo choque. A RCP foi retomada. Qual medicação o algoritmo AHA 2025 prevê nesta etapa?",
+    "options": [
+      "Administrar amiodarona como primeiro fármaco e reservar adrenalina para o próximo ciclo.",
+      "Administrar lidocaína como primeiro fármaco e aguardar a próxima análise para adrenalina.",
+      "Adiar o primeiro fármaco até novo choque para iniciar adrenalina e amiodarona juntas.",
+      "Administrar adrenalina 1 mg IV/IO a cada 3–5 min durante a RCP."
+    ],
+    "a": 3,
+    "rationales": [
+      "Amiodarona pode ser considerada após o terceiro choque no algoritmo. Adrenalina entra após o segundo.",
+      "Lidocaína é alternativa à amiodarona na FV/TV sem pulso refratária. A etapa atual é a primeira adrenalina.",
+      "O algoritmo AHA não espera o terceiro choque para administrar adrenalina. Ela entra durante as compressões após o segundo.",
+      "Durante o ciclo de RCP após o segundo choque, administre a primeira dose de adrenalina e respeite seu intervalo para as doses subsequentes."
+    ],
+    "why": "No ramo chocável da AHA 2025, adrenalina segue o segundo choque e amiodarona ou lidocaína podem entrar após o terceiro. As medidas farmacológicas não atrasam desfibrilação ou compressões.",
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "case_4": {
+    "prompt": "Após retorno da circulação espontânea, o adulto continua sem seguir comandos e a oximetria já é confiável. Qual plano inicial está alinhado à AHA 2025?",
+    "options": [
+      "Estabilizar via aérea, manter FiO₂ de 100% apesar da leitura confiável e avaliar controle térmico.",
+      "Estabilizar via aérea, titular SpO₂ a 90–98%, aceitar PAM de 55 mmHg e avaliar controle térmico.",
+      "Estabilizar via aérea, titular SpO₂ a 90–98%, manter PAM ≥65 mmHg e instituir controle térmico.",
+      "Estabilizar via aérea, titular SpO₂ a 90–98%, manter PAM ≥65 mmHg e definir prognóstico neurológico imediato."
+    ],
+    "a": 2,
+    "rationales": [
+      "Use oxigênio a 100% enquanto a oxigenação não pode ser medida com confiança. Depois titule para evitar hipo e hiperoxemia.",
+      "A AHA orienta evitar hipotensão, com PAM de pelo menos 65 mmHg em adultos após o retorno.",
+      "Além de buscar a causa da PCR, estabeleça metas de oxigenação e perfusão e use estratégia protocolizada de controle térmico para quem não segue comandos.",
+      "O exame inicial informa gravidade, mas não sustenta prognóstico definitivo. A avaliação deve ser diferida e multimodal."
+    ],
+    "why": "Após o retorno da circulação, estabilize oxigenação, ventilação e perfusão e investigue a causa. A ausência de resposta a comandos orienta controle térmico e avaliação neurológica em etapas.",
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/post-cardiac-arrest-care/"
+  }
+};
+/* Fim das revisões editoriais. */
 /* Clínica Master · PCR: primeira aula com aprendizagem guiada e recuperação ativa. */
 (function createPCRPilot(){
 'use strict';
@@ -30,6 +177,14 @@ const QUESTIONS={
  case_3:{prompt:"Após novo ciclo, a FV persiste, recebe segundo choque e a RCP é retomada. Qual terapia medicamentosa entra agora?",options:["Atropina isolada.","Bicarbonato para todos os casos.","Adenosina.","Adrenalina 1 mg IV/IO durante RCP, repetindo a cada 3–5 minutos conforme algoritmo."],a:3,why:"No ramo chocável do algoritmo AHA, adrenalina é administrada após tentativas iniciais de choque sem sucesso, durante a RCP. Antiarritmias são consideradas para FV/TVSP persistente após choques adicionais."},
  case_4:{prompt:"Surge pulso e pressão arterial; o paciente permanece sem seguir comandos. Qual plano pós-RCE é mais adequado?",options:["Manter oxigênio a 100% por tempo indefinido.","Suspender monitorização e dar alta.","Confirmar via aérea, buscar causa, titular SpO₂ 90–98% com leitura confiável, manter PAM ≥65 e avaliar controle de temperatura.","Concluir prognóstico neurológico irreversível nos primeiros minutos."],a:2,why:"Cuidados pós-PCR têm metas próprias: quando mensuração confiável está disponível, SpO₂ 90–98%, PAM ≥65 mmHg, controle térmico indicado e prognóstico neurológico diferido/multimodal."}
 };
+const previousQuestions={...QUESTIONS};
+const questionRevisions=window.MASTER_PCR_PILOT_REVISIONS||{};
+for(const [id,edit] of Object.entries(questionRevisions)){
+ if(QUESTIONS[id])QUESTIONS[id]={...QUESTIONS[id],...edit};
+}
+const responseKey=id=>questionRevisions[id]?id+'-v2':id;
+const response=(s,id)=>s.answers[responseKey(id)];
+
 const EXPLAIN_ALTERNATIVES={"initial":["ECG e troponina ajudam na investigação posterior; não devem atrasar compressões.","Correto: acionamento, RCP e desfibrilador são intervenções tempo-dependentes.","Atropina não é tratamento inicial de PCR.","Gasping representa respiração agônica, e não permite observação passiva."],"quality":["Frequência e profundidade insuficientes prejudicam o fluxo circulatório.","Correto: frequência, profundidade, retorno torácico e pausas mínimas compõem a qualidade.","Compressões muito profundas e hiperventilação podem causar danos e prejudicar a ressuscitação.","Pausas frequentes reduzem a perfusão construída com compressões."],"rhythm_vf":["Cardioversão sincronizada é usada em arritmias selecionadas com pulso, não em FV/TV sem pulso.","Correto: desfibrilação não sincronizada seguida de retomada da RCP.","Adenosina não trata FV/TV sem pulso.","Acesso venoso é importante, mas não pode atrasar desfibrilação."],"rhythm_pea":["Atividade elétrica organizada sem pulso não indica choque.","Cardioversão sincronizada pressupõe outro cenário, geralmente taquiarritmia com pulso.","Correto: RCP, adrenalina precoce e investigação de causas reversíveis.","Esperar conversão para assistolia atrasa o cuidado."],"rhythm_asys":["Correto: assistolia confirmada é não chocável; RCP, adrenalina e reversíveis.","Desfibrilação não é indicada em assistolia.","Aguardar retorno espontâneo é inadequado.","Adenosina não reverte assistolia."],"rhythm_vtpulse":["Desfibrilar como PCR desconsidera que existe pulso.","Atropina faz parte do algoritmo de bradicardia sintomática, não de TV instável.","Choque circulatório requer atendimento imediato.","Correto: quando a taquiarritmia causa instabilidade com pulso, a cardioversão sincronizada costuma ser indicada."],"case_0":["Exames não substituem reconhecimento de PCR e compressões.","Correto: acionar apoio, compressões e desfibrilador de imediato.","Temperatura pode orientar causas, mas não precede RCP.","Ausculta isolada não deve atrasar intervenções de ressuscitação."],"case_1":["Adenosina não reverte fibrilação ventricular.","Correto: FV é chocável, com energia conforme fabricante/protocolo.","Atropina não é indicada para desfibrilar FV.","Cardioversão sincronizada não é adequada para FV sem pulso."],"case_2":["Correto: retomar compressões imediatamente após o choque.","Palpação prolongada após choque interrompe a perfusão.","Um choque não garante ritmo eficaz nem retorno do pulso.","Transferência sem compressões não corresponde à conduta imediata."],"case_3":["Atropina não é recomendação de rotina na PCR chocável.","Bicarbonato de rotina não substitui o algoritmo de PCR.","Adenosina não trata FV.","Correto: adrenalina 1 mg IV/IO no ciclo apropriado, repetida a cada 3–5 minutos."],"case_4":["Oxigênio a 100% indefinidamente pode causar hiperóxia.","Alta imediata desconsidera instabilidade e risco pós-PCR.","Correto: confirmar estabilização, titular oxigênio, manter perfusão e avaliar controle térmico/neuroprognóstico.","Neuroprognóstico isolado e precoce não é adequado."]};
 const RHYTHMS=[
  {id:"vf",label:"FV / TV sem pulso",note:"Sem pulso. Indicação de desfibrilação."},
@@ -99,14 +254,14 @@ function go(id){
 }
 function answer(id,value){
  const s=state(),q=QUESTIONS[id];
- if(!q||!Number.isInteger(value)||value<0||value>=q.options.length||s.answers[id]!==undefined)return;
- s.answers[id]=value;
+ if(!q||!Number.isInteger(value)||value<0||value>=q.options.length||response(s,id)!==undefined)return;
+ s.answers[responseKey(id)]=value;
  s.lastDecisionAt=Date.now();
  s.attempts=s.attempts||[];
- s.attempts.push({id,choice:value,correct:value===q.a,at:s.lastDecisionAt,hint:!!s.hints[id]});
+ s.attempts.push({id:responseKey(id),choice:value,correct:value===q.a,at:s.lastDecisionAt,hint:!!s.hints[responseKey(id)]});
  if(s.attempts.length>180)s.attempts=s.attempts.slice(-180);
  window.PCRAdaptive?.openSession(s.mode);
- window.PCRAdaptive?.record(id,value===q.a,{hint:!!s.hints[id],type:id.startsWith("case_")?"transfer":"recall",critical:value!==q.a&&(id==="initial"||id==="rhythm_vf"||id==="rhythm_pea"||id==="rhythm_asys"||id==="case_1"||id==="case_2"||id==="case_4")});
+ window.PCRAdaptive?.record(id,value===q.a,{hint:!!s.hints[responseKey(id)],type:id.startsWith("case_")?"transfer":"recall",critical:value!==q.a&&(id==="initial"||id==="rhythm_vf"||id==="rhythm_pea"||id==="rhythm_asys"||id==="case_1"||id==="case_2"||id==="case_4")});
  save();refresh("ue-pcr-question-"+id);
 }
 function confidence(id,level){
@@ -114,8 +269,8 @@ function confidence(id,level){
  save();refresh("ue-pcr-question-"+id);
 }
 function hint(id){
- const s=state();if(!QUESTIONS[id]||s.answers[id]!==undefined)return;
- s.hints[id]=true;save();refresh("ue-pcr-question-"+id);
+ const s=state();if(!QUESTIONS[id]||response(s,id)!==undefined)return;
+ s.hints[responseKey(id)]=true;save();refresh("ue-pcr-question-"+id);
 }
 function selectRhythm(id){
  if(!RHYTHMS.some(x=>x.id===id))return;
@@ -132,29 +287,29 @@ function cycleStep(i){
 }
 function nextCase(){
  const s=state();
- if(s.answers["case_"+s.caseStage]===undefined)return;
+ if(response(s,"case_"+s.caseStage)===undefined)return;
  if(s.caseStage<CASE_SCENES.length-1)s.caseStage++;
  else s.caseCompletedAt=Date.now();
  save();refresh("ue-pcr-step-heading");
 }
 function resetCase(){
  const s=state();
- const total=CASE_SCENES.filter((_,i)=>s.answers["case_"+i]!==undefined).length;
- if(total)s.caseHistory.unshift({date:Date.now(),answered:total,correct:CASE_SCENES.filter((_,i)=>s.answers["case_"+i]===QUESTIONS["case_"+i].a).length});
+ const total=CASE_SCENES.filter((_,i)=>response(s,"case_"+i)!==undefined).length;
+ if(total)s.caseHistory.unshift({date:Date.now(),answered:total,correct:CASE_SCENES.filter((_,i)=>response(s,"case_"+i)===QUESTIONS["case_"+i].a).length});
  if(s.caseHistory.length>30)s.caseHistory=s.caseHistory.slice(0,30);
- for(let i=0;i<CASE_SCENES.length;i++)delete s.answers["case_"+i];
+ for(let i=0;i<CASE_SCENES.length;i++)delete s.answers[responseKey("case_"+i)];
  s.caseStage=0;s.caseCompletedAt=null;
  save();refresh("ue-pcr-step-heading");
 }
 function restart(){
  const s=state(),now=Date.now();
- const tried=Object.keys(s.answers).filter(k=>QUESTIONS[k]);
+ const tried=Object.keys(QUESTIONS).filter(id=>response(s,id)!==undefined);
  if(tried.length){
   s.reviewHistory=s.reviewHistory||[];
-  s.reviewHistory.unshift({at:now,count:tried.length,correct:tried.filter(k=>s.answers[k]===QUESTIONS[k].a).length});
+  s.reviewHistory.unshift({at:now,count:tried.length,correct:tried.filter(k=>response(s,k)===QUESTIONS[k].a).length});
   if(s.reviewHistory.length>30)s.reviewHistory=s.reviewHistory.slice(0,30);
  }
- for(const key of tried)delete s.answers[key];
+ for(const id of tried)delete s.answers[responseKey(id)];
  s.hints={};s.step="start";s.mode="5";s.visited=["start"];s.caseStage=0;s.caseCompletedAt=null;
  s.rhythm="vf";s.cycle="shock";s.cycleIndex=0;
  save();refresh("ue-pcr-step-heading");
@@ -172,12 +327,15 @@ function finish(){
  refresh("ue-pcr-step-heading");
 }
 function question(id){
- const q=QUESTIONS[id],s=state(),selected=s.answers[id],answered=Number.isInteger(selected);
+ const q=QUESTIONS[id],s=state(),selected=response(s,id),answered=Number.isInteger(selected);
  if(!q)return "";
+ const previous=previousQuestions[id],old=s.answers[id];
+ const history=questionRevisions[id]&&Number.isInteger(old)?`<details class="pocus-quiz-history"><summary>Ver minha resposta anterior</summary><p>${esc(previous.prompt)}</p><p><strong>Sua escolha:</strong> ${esc(previous.options[old])}</p><p><strong>Gabarito anterior:</strong> ${esc(previous.options[previous.a])}</p></details>`:'';
+ const explanations=q.rationales||EXPLAIN_ALTERNATIVES[id];
  return `<section class="ue-pcr-question" id="ue-pcr-question-${esc(id)}" aria-label="Decisão clínica">
   <div class="ue-pcr-question-kicker">RECUPERAÇÃO ATIVA · DECIDA ANTES DA EXPLICAÇÃO</div>
-  <h3>${esc(q.prompt)}</h3><div class="ue-pcr-options">${q.options.map((opt,i)=>`<button type="button" ${answered?"disabled":""} class="ue-pcr-option${answered&&i===q.a?" is-correct":""}${answered&&i===selected&&selected!==q.a?" is-incorrect":""}" aria-pressed="${i===selected}" onclick="EmergencyPCR.answer('${id}',${i})"><span class="ue-pcr-opt-letter">${"ABCD"[i]}</span><span>${esc(opt)}</span></button>`).join("")}</div>
-  ${!answered?`<button type="button" class="ue-pcr-help" onclick="EmergencyPCR.hint('${id}')">Preciso de uma pista</button>${s.hints[id]?`<p class="ue-pcr-hint"><strong>Pista:</strong> ${esc(q.hint||"Pense na ameaça imediata e no próximo passo seguro.")}</p>`:""}`:`<div class="ue-pcr-feedback" role="status"><strong>${selected===q.a?"Decisão adequada.":"Revise esta decisão."}</strong><p>${esc(q.why)}</p>${selected!==q.a?`<small>Resposta recomendada: ${"ABCD"[q.a]}. ${esc(q.options[q.a])}</small>`:""}${EXPLAIN_ALTERNATIVES[id]?`<details class="pcr-ai-alternatives"><summary>Por que cada alternativa está correta ou errada?</summary><ol type="A">${EXPLAIN_ALTERNATIVES[id].map((t,i)=>`<li><strong>${"ABCD"[i]}.</strong> ${esc(t)}</li>`).join("")}</ol></details>`:""}<div class="pcr-ai-confidence"><span>Quão seguro estava do raciocínio?</span>${[["low","Chutei"],["medium","Tive dúvida"],["high","Tenho certeza"]].map(([v,label])=>`<button type="button" aria-pressed="${window.PCRAdaptive?.state()?.confidence?.[id]===v}" onclick="EmergencyPCR.confidence('${id}','${v}')">${label}</button>`).join("")}</div></div>`}
+  <h3>${esc(q.prompt)}</h3>${history}<div class="ue-pcr-options">${q.options.map((opt,i)=>`<button type="button" ${answered?"disabled":""} class="ue-pcr-option${answered&&i===q.a?" is-correct":""}${answered&&i!==q.a&&(q.rationales||i===selected)?" is-incorrect":""}" aria-pressed="${i===selected}" onclick="EmergencyPCR.answer('${id}',${i})"><span class="ue-pcr-opt-letter">${"ABCD"[i]}</span><span>${esc(opt)}</span></button>`).join("")}</div>
+  ${!answered?`<button type="button" class="ue-pcr-help" onclick="EmergencyPCR.hint('${id}')">Preciso de uma pista</button>${s.hints[responseKey(id)]?`<p class="ue-pcr-hint"><strong>Pista:</strong> ${esc(q.hint||"Pense na ameaça imediata e no próximo passo seguro.")}</p>`:""}`:`<div class="ue-pcr-feedback" role="status"><strong>${selected===q.a?"Decisão adequada.":"Revise esta decisão."}</strong><p>${esc(q.why)}</p>${selected!==q.a?`<small>Resposta recomendada: ${"ABCD"[q.a]}. ${esc(q.options[q.a])}</small>`:""}${explanations?`<details class="pcr-ai-alternatives"><summary>Por que cada alternativa está correta ou errada?</summary><ol type="A">${explanations.map((t,i)=>`<li><strong>${"ABCD"[i]}.</strong> ${esc(t)}</li>`).join("")}</ol></details>`:""}${q.sourceUrl?`<a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer">Abrir referência desta decisão ↗</a>`:''}<div class="pcr-ai-confidence"><span>Quão seguro estava do raciocínio?</span>${[["low","Chutei"],["medium","Tive dúvida"],["high","Tenho certeza"]].map(([v,label])=>`<button type="button" aria-pressed="${window.PCRAdaptive?.state()?.confidence?.[id]===v}" onclick="EmergencyPCR.confidence('${id}','${v}')">${label}</button>`).join("")}</div></div>`}
   </section>`;
 }
 function overview(){
@@ -263,9 +421,9 @@ function timeline(){
 }
 function caseView(){
  const s=state(),idx=Math.min(Math.max(s.caseStage||0,0),CASE_SCENES.length-1),scene=CASE_SCENES[idx];
- const answered=s.answers["case_"+idx]!==undefined;
+ const answered=response(s,"case_"+idx)!==undefined;
  const completed=idx===CASE_SCENES.length-1&&answered;
- const correct=CASE_SCENES.reduce((n,_,i)=>n+(s.answers["case_"+i]===QUESTIONS["case_"+i].a?1:0),0);
+ const correct=CASE_SCENES.reduce((n,_,i)=>n+(response(s,"case_"+i)===QUESTIONS["case_"+i].a?1:0),0);
  return `<div class="ue-pcr-case-banner"><span class="ue-pcr-mono">SIMULAÇÃO · CENÁRIO ${idx+1} DE ${CASE_SCENES.length}</span><strong>${esc(scene.lead)}</strong><p>${esc(scene.stem)}</p></div>
  <div class="ue-pcr-case-dots" aria-label="Evolução clínica">${CASE_SCENES.map((x,i)=>`<span class="${i<idx?"complete":i===idx?"active":""}" title="Decisão ${i+1}"></span>`).join("")}</div>
  ${question("case_"+idx)}
@@ -281,7 +439,7 @@ function practice(){
  <details class="ue-pcr-expand"><summary>Como usar seus erros na próxima revisão?</summary><p>Erros de reconhecimento pedem treino de sinais e primeiros segundos; erros de ritmo pedem classificação chocável/não chocável; erros após o choque pedem prática de cronologia; erros pós-RCE pedem nova revisão das metas e investigação de causa.</p></details>`;
 }
 function getRecommendation(){
- const s=state(),a=s.answers;
+ const s=state(),a=Object.fromEntries(Object.keys(QUESTIONS).map(id=>[id,response(s,id)]));
  if(a.initial!==undefined&&a.initial!==QUESTIONS.initial.a)return {label:"Revisar reconhecimento e RCP",step:"foundation",why:"A decisão inicial mostrou uma lacuna no primeiro minuto."};
  for(const id of ["rhythm_vf","rhythm_pea","rhythm_asys","rhythm_vtpulse"])if(a[id]!==undefined&&a[id]!==QUESTIONS[id].a)return {label:"Rever ritmos e escolha do algoritmo",step:"algorithm",why:"Uma escolha sobre choque, pulso ou ritmo precisa de reforço."};
  for(let i=0;i<CASE_SCENES.length;i++)if(a["case_"+i]!==undefined&&a["case_"+i]!==QUESTIONS["case_"+i].a)return {label:"Repetir o caso progressivo",step:"case",why:"Houve uma decisão incorreta durante a evolução do paciente."};
@@ -299,8 +457,8 @@ function follow(){
 }
 function summary(){
  const s=state(),adaptive=window.PCRAdaptiveUI;
- const attempted=Object.keys(s.answers).filter(k=>QUESTIONS[k]).length;
- const correct=Object.entries(s.answers).filter(([id,v])=>QUESTIONS[id]&&QUESTIONS[id].a===v).length;
+ const attempted=Object.keys(QUESTIONS).filter(id=>response(s,id)!==undefined).length;
+ const correct=Object.keys(QUESTIONS).filter(id=>QUESTIONS[id].a===response(s,id)).length;
  return `<div class="ue-pcr-summary">
  <div class="ue-pcr-summary-top"><span>SEU PERCURSO</span><strong>${correct} de ${attempted} decisões adequadas</strong></div>
  <p>Indicador descritivo das decisões feitas nesta aula. Não é uma nota clínica validada nem mede sozinho domínio da ressuscitação.</p>

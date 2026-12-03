@@ -54,10 +54,10 @@ function available(f=filter){
  if(f.session){const session=data().sessions.find(s=>s.id===f.session);items=items.filter(q=>(session?.items?.[key(q)]?.hadError||session?.items?.[key(q)]?.ok===false));}
  return items.filter(q=>f.mode==='all'||(f.mode==='new'?!q.answered:f.mode==='due'?pending(q)&&log()[key(q)].due<=Date.now():pending(q))).sort((a,b)=>(log()[key(a)]?.due||0)-(log()[key(b)]?.due||0));
 }
-function registerCourse({bank,label,modules,state,answer,open,visual}){
+function registerCourse({bank,label,modules,state,answer,open,visual,itemId=(m,qi)=>m.id+'_'+qi}){
  QNav.registrarBanco(bank,{rotulo:label,records:true,
-  items:()=>modules.flatMap((m,mi)=>m.quiz.map((q,qi)=>{const value=state().quiz[m.id+'_'+qi];return {...q,id:m.id+'_'+qi,t:m.id,tema:m.title,result:Number.isInteger(value)?{correct:value===q.a,answer:value}:undefined,mi,qi,visual:visual?()=>visual(q):null};})),
-  answer:(id,oi)=>{for(let mi=0;mi<modules.length;mi++){const qi=modules[mi].quiz.findIndex((_,j)=>modules[mi].id+'_'+j===id);if(qi>=0){return answer(mi,qi,oi);}}return false;},
+  items:()=>modules.flatMap((m,mi)=>m.quiz.map((q,qi)=>{const id=itemId(m,qi),value=state().quiz[id];return {...q,id,t:m.id,tema:m.title,result:Number.isInteger(value)?{correct:value===q.a,answer:value}:undefined,mi,qi,visual:visual?()=>visual(q):null};})),
+  answer:(id,oi)=>{for(let mi=0;mi<modules.length;mi++){const qi=modules[mi].quiz.findIndex((_,j)=>itemId(modules[mi],j)===id);if(qi>=0){return answer(mi,qi,oi);}}return false;},
   tema:tid=>{const mi=modules.findIndex(m=>m.id===tid);if(mi>=0)open(mi);}
  });
 }
@@ -107,13 +107,19 @@ function answer(oi){
 function next(){if(!run||!Object.hasOwn(run.answers,run.step))return;run.step++;render();focusQuestion();}
 function original(bank,tid){const d=banks()[bank];(d?.original||d?.tema)?.(tid);}
 function leave(){run=null;active=null;render();}
+function optionComments(q){
+ const reasons=q.rationales||q.explanations;
+ if(!q.version||reasons?.length!==q.o.length)return '';
+ return `<ol class="p2-option-comments">${reasons.map((reason,i)=>`<li><b>${String.fromCharCode(65+i)} · ${i===q.a?'Correta':'Incorreta'}</b> ${esc(text(reason))}</li>`).join('')}</ol>`
+  +(q.sourceUrl?`<a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer">Abrir referência desta questão ↗</a>`:'');
+}
 function runner(){
  const r=run;
  if(r.step>=r.items.length){const right=Object.values(r.answers).filter(a=>a.ok).length,wrong=r.items.length-right;
   return `<section class="card pad qr-result" aria-label="Resultado da revisão"><span class="kicker">RODADA CONCLUÍDA</span><h2>${right} de ${r.items.length} corretas</h2><p>${wrong?`${wrong} ${wrong===1?'questão volta':'questões voltam'} amanhã. Você também pode refazer os erros agora.`:'Nenhuma questão desta rodada ficou pendente.'} As acertadas saíram da fila automática.</p><div class="btn-row">${wrong?`<button type="button" class="btn primary" onclick="QuestionReview.open('all','wrong','${esc(r.sid)}')">Refazer os erros desta sessão</button>`:''}<button type="button" class="btn" onclick="QuestionReview.leave()">Voltar à central</button></div></section>`;
  }
  const q=r.items[r.step],a=r.answers[r.step],def=banks()[q.b];
- return `<section class="card pad qr-question" aria-label="Rodada de questões"><div class="status-row"><span class="kicker">${esc(def.rotulo||q.b)} · ${esc(q.tema)}</span><span>${r.step+1} de ${r.items.length}</span></div><h2>${esc(q.q)}</h2>${q.visual?q.visual():''}<fieldset class="qr-options"><legend class="visually-hidden">Escolha uma alternativa</legend>${q.o.map((o,i)=>`<button type="button" class="btn qr-option${a?(i===q.a?' is-correct':i===a.oi?' is-wrong':''):''}" ${a?'disabled':''} onclick="QuestionReview.answer(${i})"><b>${String.fromCharCode(65+i)}</b><span>${esc(text(o))}</span></button>`).join('')}</fieldset>${a?`<div class="qr-feedback" role="status"><h3>${a.ok?'Correto — saiu da fila automática.':'Ainda precisa de revisão — volta amanhã.'}</h3><p><strong>Resposta:</strong> ${esc(text(q.o[q.a]))}</p><p>${esc(text(q.why||q.comment||'Consulte a resolução e o conteúdo do tema para entender a decisão.'))}</p></div><button type="button" class="btn primary" onclick="QuestionReview.next()">${r.step===r.items.length-1?'Ver resultado':'Próxima questão'}</button>`:''}<div class="btn-row"><button type="button" class="btn ghost" onclick="QuestionReview.leave()">Encerrar e voltar à central</button>${q.t&&def.tema?`<button type="button" class="btn ghost" onclick="QuestionReview.original('${esc(q.b)}','${esc(q.t)}')">Abrir tema original</button>`:''}</div></section>`;
+ return `<section class="card pad qr-question" aria-label="Rodada de questões"><div class="status-row"><span class="kicker">${esc(def.rotulo||q.b)} · ${esc(q.tema)}</span><span>${r.step+1} de ${r.items.length}</span></div><h2>${esc(q.q)}</h2>${q.visual?q.visual():''}<fieldset class="qr-options"><legend class="visually-hidden">Escolha uma alternativa</legend>${q.o.map((o,i)=>`<button type="button" class="btn qr-option${a?(i===q.a?' is-correct':i===a.oi?' is-wrong':''):''}" ${a?'disabled':''} onclick="QuestionReview.answer(${i})"><b>${String.fromCharCode(65+i)}</b><span>${esc(text(o))}</span></button>`).join('')}</fieldset>${a?`<div class="qr-feedback" role="status"><h3>${a.ok?'Correto — saiu da fila automática.':'Ainda precisa de revisão — volta amanhã.'}</h3><p><strong>Resposta:</strong> ${esc(text(q.o[q.a]))}</p><p>${esc(text(q.why||q.comment||'Consulte a resolução e o conteúdo do tema para entender a decisão.'))}</p>${optionComments(q)}</div><button type="button" class="btn primary" onclick="QuestionReview.next()">${r.step===r.items.length-1?'Ver resultado':'Próxima questão'}</button>`:''}<div class="btn-row"><button type="button" class="btn ghost" onclick="QuestionReview.leave()">Encerrar e voltar à central</button>${q.t&&def.tema?`<button type="button" class="btn ghost" onclick="QuestionReview.original('${esc(q.b)}','${esc(q.t)}')">Abrir tema original</button>`:''}</div></section>`;
 }
 function suggestion(){
  const items=available({bank:'all',mode:'wrong'}),n=items.length;if(!n||data().dismissed===day())return '';

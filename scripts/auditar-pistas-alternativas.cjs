@@ -37,7 +37,13 @@ function extractBanks() {
     var setTimeout = () => {};
     var escapeHtml = String;
     var CourseKit = {create(config) {
-      window.audit[config.route] = {modules: config.MODULES, cases: config.CASES};
+      const previous = window.audit.coursePrevious || (window.audit.coursePrevious = []);
+      const modules = config.MODULES.map(m=>({...m,quiz:m.quiz.map((q,i)=>{
+        const change=config.revisions?.[q.id||m.id+'_'+i];
+        if(!change)return q;
+        previous.push(q);return {...q,...change};
+      })}));
+      window.audit[config.route] = {modules, cases:config.CASES};
       return {};
     }};
   `, context, {timeout: 1000});
@@ -75,10 +81,23 @@ function extractBanks() {
   run('questions.js');
   const p1Base = win.MASTER_P1_QUESTIONS.slice();
   const p2Base = win.MASTER_QUESTIONS.slice();
-  add('Clínica Médica P1 · legado', 'p1_questions.js', p1Base, {order: 'embaralhada no treino/prova'});
-  add('Clínica Médica P2 · legado', 'questions.js', p2Base, {order: 'embaralhada no treino/prova'});
+  const legacyQuestions = [];
+  for (const [period,file,bank] of [['P1','p1_questions.js',p1Base],['P2','questions.js',p2Base]]) {
+    const revisions = win['MASTER_'+period+'_QUESTION_REVISIONS'] || {};
+    const current = bank.map((q,i)=>{
+      const change=revisions[i];
+      if(!change)return q;
+      legacyQuestions.push(q);return {...q,...change};
+    });
+    add('Clínica Médica '+period+' · legado',file,current,{order:'embaralhada no treino/prova'});
+  }
+  if(legacyQuestions.length)add('Clínica Médica · legado substituído','questions.js + p1_questions.js',legacyQuestions,{status:ARCHIVE});
   run('banca_questions.js');
-  add('Banco da Banca · questões', 'banca_questions.js', win.MASTER_BANK_QUESTIONS, {order: 'embaralhada no treino/prova'});
+  const bancaRevisions = win.MASTER_BANK_QUESTION_REVISIONS || {};
+  const oldBanca = win.MASTER_BANK_QUESTIONS.filter((_,i) => bancaRevisions[i]);
+  const activeBanca = win.MASTER_BANK_QUESTIONS.map((q,i) => bancaRevisions[i] ? {...q,...bancaRevisions[i]} : q);
+  add('Banco da Banca · questões', 'banca_questions.js', activeBanca, {order: 'embaralhada no treino/prova'});
+  if (oldBanca.length) add('Banco da Banca · questões substituídas', 'banca_questions.js', oldBanca, {status: ARCHIVE});
   const p2Append = win.MASTER_QUESTIONS.length;
   run('topic-training-questions.js');
   add('Clínica Médica P1 · treino por tema', 'topic-training-questions.js', win.MASTER_P1_QUESTIONS.slice(p1Base.length), {order: 'embaralhada no treino/prova'});
@@ -111,7 +130,11 @@ function extractBanks() {
       win.audit.microBefore.filter(item => revisedIds.has(item.id)), {status: ARCHIVE, order: 'ordem fixa exibida'});
   }
   run('decision-lab-cases.js');
-  run('banca.js');
+  run('banca.js', [
+    'const byId=Object.fromEntries(cases.map(x=>[x.id,x]));',
+    'window.audit.bancaPrevious = [...legacyStages.values()]; const byId=Object.fromEntries(cases.map(x=>[x.id,x]));',
+  ]);
+  if (win.audit.bancaPrevious.length) add('Decision Lab · decisões substituídas', 'decision-lab-cases.js + banca.js', win.audit.bancaPrevious, {status: ARCHIVE});
   const expandedCaseIds = new Set(win.MASTER_DECISION_CASES.map(item => item.id));
   add('Decision Lab · expansão', 'decision-lab-cases.js',
     win.BANCA.cases.filter(item => expandedCaseIds.has(item.id)), {order: 'ordem fixa exibida'});
@@ -128,20 +151,33 @@ function extractBanks() {
   emergencyFiles.forEach(file => run(file));
   for (const stage of ['P1', 'P2']) {
     const lessons = win.Emergency.ordered(win.Emergency.all.filter(module => module.stage === stage));
-    const base = lessons.map(({id, quiz}) => ({id, quiz}));
+    const base = lessons.map(({id, quiz}) => ({id, quiz:quiz.map((q,i)=>({...q,...win.UE_FIXATION_REVISIONS?.[id+'_'+i]}))}));
     const mastery = lessons.map(({id}) => ({id, questions: win.UE_MASTERY_CONTENT[id]?.questions}));
     add(`Urgência ${stage} · fixação da aula`, 'emergency-content.js', base, {order: 'CourseKit reposiciona na aula; banco embaralha'});
     add(`Urgência ${stage} · Mastery`, 'emergency-mastery-content.js + emergency-mastery-assessments.js', mastery, {order: 'embaralhada no banco de Urgência'});
   }
-  add('Urgência · residência autoral', 'emergency-bank-data.js', win.UE_BANK_EXTRA.filter(q => q.kind !== 'prova'), {order: 'embaralhada no banco de Urgência'});
-  add('Urgência · questões adaptadas', 'emergency-bank-data.js', win.UE_BANK_EXTRA.filter(q => q.kind === 'prova'), {order: 'embaralhada no banco de Urgência'});
-  run('emergency-pcr-pilot.js', ['const QUESTIONS={', 'const QUESTIONS=window.audit.pcr={']);
+  const masteryArchive = Object.values(win.UE_MASTERY_CONTENT).flatMap(item => item.archivedQuestions || []);
+  if (masteryArchive.length) add('Urgência · revisões Mastery substituídas', 'emergency-mastery-library.js', masteryArchive, {status: ARCHIVE});
+  const extraRevisions = win.UE_BANK_QUESTION_REVISIONS || {};
+  const oldExtras = win.UE_BANK_EXTRA.filter(q=>extraRevisions[q.id]);
+  const newExtras = win.UE_BANK_EXTRA.filter(q=>q.kind!=='prova').map(q=>extraRevisions[q.id]?{...q,...extraRevisions[q.id]}:q);
+  add('Urgência · residência autoral', 'emergency-bank-data.js', newExtras, {order: 'embaralhada no banco de Urgência'});
+  if(oldExtras.length)add('Urgência · residência autoral substituídas', 'emergency-bank-data.js', oldExtras, {status: ARCHIVE});
+  add('Urgência · questões adaptadas', 'emergency-bank-data.js', win.UE_BANK_EXTRA.filter(q=>q.kind==='prova').map(q=>extraRevisions[q.id]?{...q,...extraRevisions[q.id]}:q), {order: 'embaralhada no banco de Urgência'});
+  run('emergency-pcr-pilot.js', ['const previousQuestions={...QUESTIONS};', 'const previousQuestions=window.audit.pcrPrevious={...QUESTIONS};window.audit.pcr=QUESTIONS;']);
   add('Urgência · trilha PCR', 'emergency-pcr-pilot.js', win.audit.pcr, {order: 'auditoria da fonte'});
-  run('pcr-adaptive-engine.js');
+  run('pcr-adaptive-engine.js', ['const ORIGINAL_ITEMS=[','const ORIGINAL_ITEMS=window.audit.retestPrevious=[']);
   add('Urgência · retestes PCR', 'pcr-adaptive-engine.js', win.PCRAdaptive.items);
+  const pcrArchive = [
+    ...Object.keys(win.MASTER_PCR_PILOT_REVISIONS||{}).map(id=>win.audit.pcrPrevious[id]).filter(Boolean),
+    ...win.audit.retestPrevious.filter(q=>win.MASTER_PCR_RETEST_REVISIONS?.[q.id]),
+  ];
+  if(pcrArchive.length)add('Urgência · PCR versões substituídas','emergency-pcr-pilot.js + pcr-adaptive-engine.js',pcrArchive,{status:ARCHIVE});
 
-  run('ecg-course.js', ['const MODULES=[', 'const MODULES=window.audit.ecg=[']);
-  run('pocus-course.js', ['const MODULES=[', 'const MODULES=window.audit.pocus=[']);
+  run('ecg-course.js', ['const previousQuiz=new Map();', 'const previousQuiz=window.audit.ecgPrevious=new Map(); window.audit.ecg=MODULES;']);
+  if(win.audit.ecgPrevious.size)add('ECG · versões substituídas','ecg-course.js',[...win.audit.ecgPrevious.values()],{status:ARCHIVE});
+  run('pocus-course.js', ['const previousQuiz=new Map();', 'const previousQuiz=window.audit.pocusPrevious=new Map(); window.audit.pocus=MODULES;']);
+  if (win.audit.pocusPrevious.size) add('POCUS · versões substituídas', 'pocus-course.js', [...win.audit.pocusPrevious.values()], {status: ARCHIVE});
   for (const file of ['hemo-course.js', 'atb-course.js', 'rad-course.js']) run(file);
   for (const [name, route, source] of [
     ['ECG', 'ecg', 'ecg-course.js'], ['POCUS', 'pocus', 'pocus-course.js'],
@@ -149,6 +185,7 @@ function extractBanks() {
     ['Radiologia', 'rad', 'rad-course.js'],
   ]) add(name, source, win.audit[route], {order: ['hemo', 'atb', 'rad'].includes(route)
     ? 'CourseKit reposiciona no carregamento' : 'auditoria da fonte'});
+  if(win.audit.coursePrevious?.length)add('Cursos e fixação de Urgência · versões substituídas','course-kit.js + dados dos cursos',win.audit.coursePrevious.slice(),{status:ARCHIVE});
   run('radio-course.js');
   add('Radiologia · acervo sem rota', 'radio-course.js', win.audit.radio, {status: ARCHIVE});
 
@@ -164,12 +201,37 @@ function extractBanks() {
       CASES: data.CASES.filter(item => !excluded.has(item.id)),
     };
   };
-  add('Laboratório · renal', 'lab-renal-data.js', partition(win.MASTER_LAB_RENAL, [win.MASTER_LAB_EQUILIBRIO, win.MASTER_LAB_CIRURGIA]));
-  add('Laboratório · eletrólitos/gasometria', 'lab-equilibrio-data.js', win.MASTER_LAB_EQUILIBRIO);
-  add('Laboratório · Cirurgia', 'lab-cirurgia-data.js', win.MASTER_LAB_CIRURGIA);
-  add('Laboratório · ferropenia', 'lab-ferropenia-data.js', win.MASTER_LAB_FERROPENIA);
-  add('Laboratório · urocultura/antibiograma', 'micro-course-data.js', win.MASTER_MICRO_COURSE);
-  add('Laboratório Master · aulas e casos', 'lab-academy-data.js', win.MASTER_LAB_ACADEMY.PACKS);
+  const labPrevious = [];
+  function reviewedLab(data, revisions = {}) {
+    const revised = q => {
+      const patch = revisions[q.id];
+      if (!patch) return q;
+      labPrevious.push(q);
+      return {...q,...patch};
+    };
+    return {MODULES: data.MODULES.map(m=>({...m,quiz:m.quiz.map(revised)})),
+      CASES: data.CASES.map(c=>({...c,stages:c.stages?.map(revised)}))};
+  }
+  const renalRevisions = win.MASTER_LAB_RENAL_REVISIONS;
+  add('Laboratório · renal', 'lab-renal-data.js', reviewedLab(partition(win.MASTER_LAB_RENAL, [win.MASTER_LAB_EQUILIBRIO, win.MASTER_LAB_CIRURGIA]), renalRevisions));
+  add('Laboratório · eletrólitos/gasometria', 'lab-equilibrio-data.js', reviewedLab(win.MASTER_LAB_EQUILIBRIO,renalRevisions));
+  add('Laboratório · Cirurgia', 'lab-cirurgia-data.js', reviewedLab(win.MASTER_LAB_CIRURGIA,renalRevisions));
+  add('Laboratório · ferropenia', 'lab-ferropenia-data.js', reviewedLab(win.MASTER_LAB_FERROPENIA,win.MASTER_LAB_FERROPENIA_REVISIONS));
+  if (labPrevious.length) add('Laboratório · versões substituídas', 'lab-renal-data.js + lab-ferropenia-data.js', labPrevious, {status: ARCHIVE});
+  add('Laboratório · urocultura/antibiograma', 'micro-course-data.js', reviewedLab(win.MASTER_MICRO_COURSE,win.MASTER_MICRO_COURSE_REVISIONS));
+  const academyRevisions=win.MASTER_LAB_ACADEMY_REVISIONS||{};
+  const academyPrevious=[];
+  function revisedPack(pack,kind,records) {
+    return records.map((q,i)=>{
+      const patch=academyRevisions[pack.id+':'+kind+':'+i];
+      if(!patch)return q;
+      academyPrevious.push(q);return {...q,...patch};
+    });
+  }
+  const academy=win.MASTER_LAB_ACADEMY.PACKS.map(pack=>({...pack,quiz:revisedPack(pack,'quiz',pack.quiz),
+    case:{...pack.case,stages:revisedPack(pack,'case',pack.case.stages)}}));
+  add('Laboratório Master · aulas e casos', 'lab-academy-data.js', academy);
+  if(academyPrevious.length)add('Laboratório Master · versões substituídas', 'lab-academy-data.js', academyPrevious, {status: ARCHIVE});
 
   // O HTML embarcado tem seu próprio aplicativo. Só executamos as declarações
   // estáticas anteriores à inicialização e à persistência desse aplicativo.
@@ -179,9 +241,10 @@ function extractBanks() {
   const dataEnd = source.indexOf('const FLASH=', dataStart);
   if (dataStart < 0 || dataEnd < 0) throw new Error('Adaptador fora de sincronia: microcitose');
   vm.runInContext(source.slice(dataStart, dataEnd) +
-    'window.audit.embedded = {cases: CASES, quiz: QUIZ, profiles: PROFILE_DATA.map(p => ({id: p.id, a: p.dx, o: DX_OPTIONS}))};',
+    'window.audit.visualPrevious=visualArchive; window.audit.embedded = {cases: CASES, quiz: QUIZ, profiles: PROFILE_DATA.map(p => ({id: p.id, a: p.dx, o: DX_OPTIONS}))};',
   context, {filename: embedded, timeout: 3000, displayErrors: false});
   add('Laboratório visual · microcitose', embedded, win.audit.embedded);
+  if(win.audit.visualPrevious.length)add('Laboratório visual · microcitose substituídas',embedded,win.audit.visualPrevious,{status:ARCHIVE});
 
   // Lote público versionado. Não percorre inbox/, review/ nem uploads.
   const approvedFile = 'question-bank/approved/treino-p1-p2-49.jsonl';

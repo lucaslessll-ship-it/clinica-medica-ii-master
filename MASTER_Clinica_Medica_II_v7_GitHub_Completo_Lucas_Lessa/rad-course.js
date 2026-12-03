@@ -1,5 +1,224 @@
+window.MASTER_RAD_QUESTION_REVISIONS = {
+  "m1_0": {
+    "q": "Uma pessoa adulta tem dor em fossa ilíaca direita há 24 horas, febre e defesa localizada. Qual solicitação de imagem melhor informa o problema e ajuda a selecionar o protocolo?",
+    "o": [
+      "Dor em fossa ilíaca direita há 24 horas, febre e defesa. Avaliar apendicite e complicações",
+      "Dor abdominal aguda e febre nas últimas 24 horas. Avaliar alterações dentro do abdome",
+      "Leucocitose e dor abdominal de início recente. Comparar com o exame mais recente, se disponível",
+      "Suspeita de apendicite. Solicitar protocolo sem contraste antes de informar outros dados clínicos"
+    ],
+    "a": 0,
+    "explanations": [
+      "Localização, duração e sinais de inflamação fornecem o contexto para selecionar uma modalidade e um protocolo. A pergunta informa quais achados e complicações podem modificar a conduta.",
+      "Duração e febre são relevantes, mas falta indicar onde a dor e a defesa se concentram e qual hipótese motivou o exame. Avaliar alterações abdominais em geral é uma pergunta menos útil.",
+      "Comparação pode ser valiosa quando existe um exame anterior pertinente. Não substitui informar a topografia, os sinais clínicos atuais e a dúvida diagnóstica.",
+      "Nomear apendicite é útil. Escolher de antemão um protocolo sem contraste, sem informar indicação clínica ou contraindicação ao contraste, retira dados necessários à seleção do exame."
+    ],
+    "why": "Um pedido de imagem deve reunir localização, tempo, achados relevantes e a pergunta clínica que mudará a conduta. O protocolo decorre desse cenário e dos fatores de segurança individuais.",
+    "sourceUrl": "https://gravitas.acr.org/PPTS/GetDocumentView?docId=74"
+  },
+  "m1_2": {
+    "q": "Após trauma fechado, um adulto tem suspeita de hemorragia, hipotensão e deterioração apesar das primeiras medidas. O tomógrafo exige transporte para outro setor. Qual abordagem vem primeiro?",
+    "o": [
+      "Continuar a ressuscitação, usar imagem imediata quando ela direcionar a intervenção e priorizar controle da causa",
+      "Encaminhar para TC de corpo inteiro se houver monitorização durante o transporte e tratar após o laudo",
+      "Realizar radiografia portátil e adiar o controle da hemorragia se o resultado inicial for inconclusivo",
+      "Solicitar ultrassonografias seriadas e condicionar qualquer intervenção à demonstração de líquido livre"
+    ],
+    "a": 0,
+    "explanations": [
+      "Na instabilidade persistente, limite a imagem ao que pode ser necessário para dirigir a intervenção. Ressuscitação e controle da causa seguem em paralelo conforme os achados e a condição clínica.",
+      "TC pode fornecer informações abrangentes em pacientes estáveis ou que respondem à ressuscitação. A disponibilidade de um monitor durante o transporte não elimina o risco de deterioração nem o atraso no controle.",
+      "Radiografia portátil pode orientar intervenções em cenários selecionados. Resultado inconclusivo não justifica postergar a ressuscitação e o controle de uma hemorragia suspeita.",
+      "Ultrassom focal pode ajudar a localizar sangramento, mas resultado negativo não exclui hemorragia. Repetir exames até visualizar líquido pode atrasar intervenção necessária."
+    ],
+    "why": "Quando há choque traumático persistente, a imagem serve às decisões imediatas. Priorize ressuscitação e controle do sangramento e evite deslocamentos que retardem esses passos.",
+    "sourceUrl": "https://www.nice.org.uk/guidance/ng39/chapter/recommendations"
+  },
+  "m2_1": {
+    "q": "Ao comparar uma radiografia com uma captura do mesmo exame, a orientação da imagem parece diferente. Antes de registrar a lateralidade de um achado, o que deve ser conferido?",
+    "o": [
+      "O marcador de lateralidade e a orientação no exame original",
+      "A posição da alteração na tela conforme a convenção mais habitual",
+      "O lado em que o achado aparece no exame anterior usado para comparação",
+      "A lateralidade prevista no pedido a partir dos sintomas informados"
+    ],
+    "a": 0,
+    "explanations": [
+      "Confirme o marcador direito ou esquerdo e a orientação no exame original. Se houver ausência ou discordância de identificação, esclareça com o serviço de imagem antes de emitir uma lateralidade conclusiva.",
+      "O posicionamento na tela pode mudar com a configuração de exibição, inversão ou recorte. A convenção habitual não comprova a orientação de uma imagem específica.",
+      "O exame anterior fornece contexto, mas a comparação não substitui verificar a orientação e o marcador do exame atual.",
+      "A lateralidade do sintoma pode ajudar a perceber uma discordância. Ela não comprova que a imagem foi exibida ou identificada corretamente."
+    ],
+    "why": "A identificação do lado pertence ao exame original. Confirme marcador e orientação e peça verificação ao serviço de imagem se esses dados estiverem ausentes ou divergentes.",
+    "sourceUrl": "https://www.sor.org/learning-advice/professional-body-guidance-and-publications/documents-and-publications/policy-guidance-document-library/use-of-anatomical-side-markers"
+  },
+  "m3_1": {
+    "q": "Em radiografia de tórax, qual padrão favorece pneumotórax quando a imagem tem qualidade suficiente?",
+    "o": [
+      "Linha da pleura visceral sem trama vascular pulmonar além dela",
+      "Linha periférica nítida com vasos pulmonares visíveis dos dois lados",
+      "Opacidade basal com menisco e apagamento do seio costofrênico",
+      "Opacidade segmentar com brônquios preenchidos por ar no interior"
+    ],
+    "a": 0,
+    "explanations": [
+      "A linha separa o pulmão da região ocupada por ar no espaço pleural. A ausência de vasos além dela é um sinal importante quando técnica e contexto são compatíveis.",
+      "Uma dobra de pele pode criar uma linha que imita a pleura. Vasos visíveis além da linha favorecem um artefato ou outro mimetizador.",
+      "O menisco basal e o apagamento do recesso sugerem líquido pleural em técnica apropriada. Isso corresponde a um padrão diferente do ar pleural isolado.",
+      "Brônquios com ar dentro de opacidade formam broncograma aéreo, mais compatível com ocupação alveolar, como consolidação."
+    ],
+    "why": "Procure a linha pleural visceral e verifique se há marcas pulmonares além dela. Cruce o achado com a técnica, possíveis artefatos e a condição do paciente.",
+    "sourceUrl": "https://publications.ersnet.org/lookup/doi/10.1183/20734735.0172-2023"
+  },
+  "m3_2": {
+    "q": "Uma radiografia mostra derrame pleural e a equipe considera toracocentese em um adulto estável. Qual informação de imagem mais ajuda a escolher um sítio seguro no momento do procedimento?",
+    "o": [
+      "Ultrassom na posição da punção para delimitar líquido, diafragma e estruturas vizinhas",
+      "Altura do menisco na radiografia em ortostase para escolher o espaço intercostal",
+      "Localização do líquido em uma TC prévia em decúbito para usar o mesmo ponto na punção",
+      "Estimativa do volume pelo grau de velamento do hemitórax para orientar a entrada"
+    ],
+    "a": 0,
+    "explanations": [
+      "Ultrassom por profissional treinado, com o paciente na posição do procedimento, confirma a janela, a profundidade do líquido e a relação com estruturas que devem ser evitadas.",
+      "O menisco apoia o diagnóstico e a estimativa em radiografia. Não delimita uma janela segura nem a proximidade do diafragma e de órgãos no ponto de punção.",
+      "TC prévia pode ajudar a caracterizar derrame complexo. Um ponto visto em posição diferente não deve ser transferido diretamente à punção sem localização adequada no momento do procedimento.",
+      "Um velamento amplo pode indicar líquido, mas também pode ter outros componentes. A extensão da opacidade não indica por si só a profundidade líquida nem um ponto seguro."
+    ],
+    "why": "Para planejar toracocentese, confirme por ultrassom a janela na posição em que será feita a punção. A radiografia contribui para suspeitar de derrame.",
+    "sourceUrl": "https://thorax.bmj.com/content/78/Suppl_3/s43"
+  },
+  "m4_0": {
+    "q": "Na TC, uma massa pulmonar periférica está em contato com a pleura. O enunciado do laudo não descreve outro sinal de extensão. Qual interpretação é apropriada?",
+    "o": [
+      "Descrever o contato e avaliar sinais adicionais e contexto antes de inferir invasão",
+      "Confirmar invasão pleural pela interface entre a massa e a superfície pleural",
+      "Classificar a lesão como de origem pleural porque a massa toca a pleura",
+      "Excluir invasão pleural se estiver preservada a cortical dos arcos costais próximos"
+    ],
+    "a": 0,
+    "explanations": [
+      "Contato é uma relação anatômica. Outros achados de imagem e o contexto clínico podem mudar a suspeita, e invasão pleural visceral pode necessitar de confirmação anatomopatológica.",
+      "Contato pode aumentar a suspeita em algumas lesões, mas a mera presença de uma interface não demonstra penetração na pleura.",
+      "Massas pulmonares periféricas também podem tocar a pleura. A interface isolada não define a origem anatômica da lesão.",
+      "Lesão dos arcos costais pode sugerir extensão à parede em cenários específicos. A cortical preservada não exclui invasão pleural visceral."
+    ],
+    "why": "Separe a descrição anatômica da conclusão de extensão. Contato pleural isolado orienta avaliação adicional, sem comprovar invasão.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/38193838/"
+  },
+  "m4_1": {
+    "q": "Em um adulto com massa pulmonar recém-identificada, qual conjunto de dados adicionais mais ajuda a qualificar a suspeita de malignidade antes da confirmação?",
+    "o": [
+      "História de tabagismo, neoplasia prévia e comparação com exames anteriores",
+      "Oximetria basal, frequência respiratória e tolerância a esforços habituais",
+      "Função renal, reação prévia ao contraste e medicamentos de uso contínuo",
+      "Hemograma, temperatura atual e concentração sérica de proteína C reativa"
+    ],
+    "a": 0,
+    "explanations": [
+      "Exposição ao tabaco, histórico oncológico e crescimento ou estabilidade em exames prévios ajudam a caracterizar a probabilidade e a escolher o próximo passo. Nenhum deles confirma histologia.",
+      "Oxigenação e capacidade funcional são úteis na avaliação clínica e no planejamento de procedimentos. Elas informam menos diretamente o risco de a massa ser maligna.",
+      "Função renal, reações e medicações orientam segurança do contraste e planejamento de exames. Esses dados não substituem a história oncológica e a evolução radiológica.",
+      "Marcadores inflamatórios podem contribuir para levantar hipótese infecciosa. São inespecíficos e, isoladamente, não estimam tão bem a probabilidade de malignidade quanto fatores de risco e comparação temporal."
+    ],
+    "why": "História de exposição, neoplasia anterior e evolução em exames ajudam a orientar o diferencial e a investigação de uma lesão pulmonar.",
+    "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3749714/"
+  },
+  "m6_0": {
+    "q": "Entre os conjuntos de achados abaixo, qual sustenta mais o diagnóstico de apendicite aguda em adulto?",
+    "o": [
+      "Apêndice espessado com inflamação da gordura adjacente e dor focal compatível",
+      "Apendicolito com calibre apendicular preservado e gordura adjacente sem inflamação",
+      "Pequeno volume de líquido pélvico com apêndice preservado e dor difusa",
+      "Apêndice de calibre limítrofe preenchido por gás e sem reação adjacente"
+    ],
+    "a": 0,
+    "explanations": [
+      "A associação de alteração do próprio apêndice, inflamação ao redor e clínica focal favorece apendicite. A TC também pode ajudar a identificar complicações e achar diagnósticos diferenciais.",
+      "Apendicolito aumenta a preocupação em alguns pacientes e pode influenciar o tratamento de apendicite confirmada. Sem alteração apendicular ou reação adjacente, o achado pode ser incidental.",
+      "Pouco líquido livre é inespecífico. Sem evidência de inflamação do apêndice, o conjunto exige considerar outras causas da dor.",
+      "Calibre limítrofe pode ser variação, sobretudo sem sinais inflamatórios secundários. Gás intraluminal não confirma nem exclui apendicite isoladamente."
+    ],
+    "why": "O diagnóstico é mais sustentado quando a clínica coincide com sinais apendiculares e inflamação adjacente. Apendicolito, líquido livre e calibre isolados precisam de contexto.",
+    "sourceUrl": "https://acsearch.acr.org/docs/69345/Narrative/"
+  },
+  "m7_1": {
+    "q": "Um adulto cai sobre a mão e mantém dor focal no punho. A única incidência disponível não mostra traço de fratura. Qual conclusão é apropriada?",
+    "o": [
+      "Registrar a limitação da incidência e complementar a avaliação conforme a suspeita clínica",
+      "Afastar fratura do carpo se houver alinhamento preservado na única projeção disponível",
+      "Concluir contusão de partes moles se a continuidade cortical parecer preservada na imagem",
+      "Dispensar novas incidências e reavaliar a hipótese apenas se surgir deformidade no seguimento"
+    ],
+    "a": 0,
+    "explanations": [
+      "Uma incidência isolada pode esconder uma fratura por sobreposição ou orientação do traço. Complete as incidências apropriadas e, se persistir suspeita com estudo inicial negativo, considere proteção e reavaliação dirigida.",
+      "Alinhamento preservado reduz a suspeita de algumas luxações ou desvios. Fraturas do carpo sem desvio podem manter o alinhamento e passar despercebidas.",
+      "Cortical aparentemente contínua na projeção disponível não estabelece contusão. A dor focal após trauma exige integrar exame físico e imagem adequada.",
+      "Fraturas ocultas podem permanecer sem deformidade. Dor focal persistente e mecanismo compatível justificam reavaliação antes de qualquer desvio visível."
+    ],
+    "why": "Uma única projeção permite descrever o que aparece nela. Persistência de suspeita após trauma exige reconhecer a limitação e planejar avaliação complementar.",
+    "sourceUrl": "https://acsearch.acr.org/docs/69418/Narrative/"
+  },
+  "m8_0": {
+    "q": "No trauma de um membro, o RX confirma fratura e há uma ferida de pele na mesma região. Qual característica define fratura exposta?",
+    "o": [
+      "Comunicação entre a ferida e a fratura ou seu hematoma, pela avaliação clínica",
+      "Exteriorização visível de um fragmento ósseo na inspeção direta da ferida",
+      "Presença de ar nas partes moles ao redor dos fragmentos na radiografia",
+      "Deslocamento importante de fragmento em direção à pele na radiografia do segmento"
+    ],
+    "a": 0,
+    "explanations": [
+      "A exposição é definida pela comunicação do foco fraturário ou hematoma com o exterior. Pode existir mesmo com uma ferida pequena e sem osso visível.",
+      "Exteriorização é uma forma evidente de exposição. Sua ausência não exclui comunicação com o foco por uma ferida menor.",
+      "Ar em partes moles pode apoiar a suspeita quando presente, mas o diagnóstico depende da ferida e de sua comunicação com o foco. A falta de ar visível no RX não exclui exposição.",
+      "Deslocamento e ameaça à pele aumentam a urgência, mas podem ocorrer em fratura fechada. A radiografia não determina por si só se a ferida comunica com o foco."
+    ],
+    "why": "Fratura exposta é definida pela comunicação com o meio externo. Uma ferida sobre ou próxima a uma fratura exige avaliação clínica cuidadosa, mesmo sem osso visível.",
+    "sourceUrl": "https://orthoinfo.aaos.org/diseases--conditions/broken-bones/open-fractures/"
+  },
+  "m9_0": {
+    "q": "Um exame mostra múltiplas lesões líticas na calota craniana. Com base nesse padrão isoladamente, qual conclusão é sustentada?",
+    "o": [
+      "Descrever as lesões e investigar a etiologia com dados clínicos, laboratoriais e radiológicos",
+      "Diagnosticar mieloma pela multiplicidade e usar os exames adicionais apenas para estadiamento",
+      "Diagnosticar metástases pela distribuição e usar a investigação para procurar o tumor primário",
+      "Considerar doença restrita ao crânio se a imagem não mostra alterações de partes moles"
+    ],
+    "a": 0,
+    "explanations": [
+      "O padrão lítico multifocal orienta a investigação de condições como mieloma, metástases e outras causas. A identificação depende da distribuição e dos dados clínicos e laboratoriais apropriados.",
+      "Lesões líticas podem ser compatíveis com mieloma. A confirmação exige avaliação de proliferação plasmocitária clonal junto aos critérios de doença e à atribuição dos achados à condição.",
+      "Metástases podem causar lesões líticas, mas a multiplicidade na calota também ocorre em outras condições. História, distribuição e testes adicionais são necessários para distinguir as causas.",
+      "Ausência de alteração local de partes moles não demonstra que o processo esteja restrito ao crânio. A necessidade de avaliação sistêmica depende do padrão e do contexto."
+    ],
+    "why": "Múltiplas lesões líticas cranianas são um padrão, com diagnósticos concorrentes. Descreva as lesões e investigue a causa antes de concluir a etiologia.",
+    "sourceUrl": "https://pubmed.ncbi.nlm.nih.gov/25439696/"
+  },
+  "m9_1": {
+    "q": "Em um arquivo didático, a imagem da pelve mostra padrão ósseo misto com importante componente esclerótico, mas a legenda diz ‘mieloma’. Qual conduta preserva a qualidade da interpretação?",
+    "o": [
+      "Descrever o padrão misto e conferir a fonte, o exame original e o contexto clínico",
+      "Manter o rótulo de mieloma e interpretar a esclerose como apresentação habitual da doença",
+      "Substituir a legenda por metástases osteoblásticas com base no componente esclerótico da pelve",
+      "Tratar o caso como resposta ao tratamento do mieloma e conservar a descrição apenas como controle"
+    ],
+    "a": 0,
+    "explanations": [
+      "Registre a mistura de densidades observadas. Conferir imagem original, contexto e legenda pode esclarecer se há erro, condição associada ou apresentação incomum.",
+      "O padrão ósseo convencional do mieloma é lítico. Apresentações escleróticas e síndromes plasmocitárias relacionadas existem, mas a legenda isolada não justifica assumir essa causa.",
+      "Doença secundária osteoblástica é uma possibilidade em contextos específicos, mas esclerose não determina etiologia. Trocar o rótulo sem dados repete o erro de concluir pela aparência.",
+      "Alterações após tratamento podem modificar a imagem. Sem exames comparativos nem história terapêutica documentada, não se pode atribuir o padrão a resposta do mieloma."
+    ],
+    "why": "Diante de discordância entre legenda e imagem, preserve a descrição e verifique a procedência e a história. Um padrão misto com importante componente esclerótico não estabelece uma etiologia.",
+    "sourceUrl": "https://www.myeloma.org/international-myeloma-working-group-imwg-criteria-diagnosis-multiple-myeloma"
+  }
+};
+/* Fim das revisões editoriais do curso. */
 /* Curso autoral de Radiologia. Integra as chaves rad_m1…rad_m9 do catálogo privado existente; não redistribui imagens. */
-const RadCourse=CourseKit.create({
+const RadCourse=CourseKit.create({revisions:window.MASTER_RAD_QUESTION_REVISIONS,
   "key": "rad",
   "route": "rad",
   "label": "Radiologia",

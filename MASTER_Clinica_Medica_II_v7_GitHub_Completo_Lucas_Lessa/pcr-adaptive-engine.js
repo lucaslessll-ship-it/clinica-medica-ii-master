@@ -1,3 +1,142 @@
+window.MASTER_PCR_RETEST_REVISIONS = {
+  "rev_comp_a": {
+    "prompt": "Que parâmetros de compressão a equipe deve manter durante RCP manual em um adulto de porte médio?",
+    "options": [
+      "100–120/min e 5–6 cm, com retorno completo e pausas curtas.",
+      "80–100/min e 5–6 cm, com retorno completo e pausas curtas.",
+      "100–120/min e 3–4 cm, com retorno completo e pausas curtas.",
+      "120–140/min e 5–6 cm, mantendo pressão de apoio entre compressões."
+    ],
+    "answer": 0,
+    "why": [
+      "A faixa combina a frequência indicada, profundidade suficiente e retorno do tórax. Minimize as interrupções.",
+      "Profundidade e retorno são adequados. Parte da faixa de frequência está abaixo da recomendação.",
+      "Frequência e retorno estão adequados. A profundidade proposta é insuficiente para o adulto médio.",
+      "Frequência acima de 120/min tende a comprometer a qualidade. Apoiar-se sobre o tórax também reduz o retorno completo."
+    ],
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support"
+  },
+  "rev_non_a": {
+    "prompt": "Em PCR adulta, há ritmo organizado no monitor e ausência de pulso central. A equipe já retomou compressões. Como avançar?",
+    "options": [
+      "Manter compressões, desfibrilar ao fim do ciclo e administrar adrenalina após novo ritmo.",
+      "Manter compressões, administrar adrenalina logo e buscar causas reversíveis em paralelo.",
+      "Manter compressões, preparar cardioversão sincronizada e administrar adrenalina após a tentativa.",
+      "Manter compressões, tratar causas reversíveis primeiro e reservar adrenalina para assistolia."
+    ],
+    "answer": 1,
+    "why": [
+      "Atividade organizada sem pulso segue algoritmo não chocável. Não espere choque para iniciar adrenalina.",
+      "AESP exige RCP, adrenalina precoce e identificação e correção de causas reversíveis.",
+      "Cardioversão sincronizada destina-se a determinadas taquiarritmias instáveis com pulso.",
+      "A adrenalina já está indicada para AESP. A busca da causa ocorre em paralelo."
+    ],
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "rev_non_b": {
+    "prompt": "Adulto segue em PCR e o monitor mostra linha aparentemente isoelétrica em uma derivação recém-conectada. Qual conduta é mais segura?",
+    "options": [
+      "Aplicar um choque de teste e conferir o monitor durante o próximo ciclo.",
+      "Verificar cabos, ganho e derivações sem atrasar RCP e adrenalina.",
+      "Interromper compressões até obter traçado completo de 12 derivações.",
+      "Repetir palpação de pulso por mais tempo antes de reiniciar as compressões."
+    ],
+    "answer": 1,
+    "why": [
+      "Um traçado isoelétrico aparente exige verificação técnica. Choque depende de documentar ritmo chocável.",
+      "A checagem breve evita confundir problema técnico com assistolia e pode ser feita sem postergar as medidas para PCR.",
+      "Obter um ECG de 12 derivações não é pré-requisito para continuar ressuscitação e decidir se o ritmo é chocável.",
+      "Uma busca prolongada de pulso interrompe o fluxo gerado pela RCP. Retome compressões se o pulso continuar indefinido."
+    ],
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "rev_pharm_a": {
+    "prompt": "Qual esquema de adrenalina integra a ressuscitação de um adulto em PCR, com início conforme o ramo do ritmo?",
+    "options": [
+      "0,1 mg IV/IO a cada 3–5 minutos durante a RCP.",
+      "1 mg IV/IO a cada 3–5 minutos durante a RCP.",
+      "1 mg IV/IO a cada 1–2 minutos durante a RCP.",
+      "1 mg IV/IO a cada 8–10 minutos durante a RCP."
+    ],
+    "answer": 1,
+    "why": [
+      "Essa dose é menor que a dose inicial padrão em PCR de adulto.",
+      "O esquema padrão é 1 mg a cada 3–5 minutos. Tente acesso IV primeiro e use IO quando o IV não for viável.",
+      "O intervalo proposto é menor que o recomendado e pode aumentar a exposição a adrenalina.",
+      "O intervalo proposto é maior que o do algoritmo, embora a dose isolada esteja correta."
+    ],
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "rev_pharm_b": {
+    "prompt": "A fibrilação ventricular persiste após o terceiro choque em PCR adulta. A equipe retomou RCP e a dose anterior de adrenalina ainda está dentro do intervalo. Que medicação adicional pode ser considerada?",
+    "options": [
+      "Administrar amiodarona 300 mg IV/IO para o ritmo chocável refratário.",
+      "Administrar adenosina IV para interromper o ritmo chocável refratário.",
+      "Administrar atropina IV para restaurar atividade elétrica organizada.",
+      "Administrar nova dose de adrenalina IV/IO sem aguardar seu intervalo."
+    ],
+    "answer": 0,
+    "why": [
+      "Amiodarona pode ser considerada na FV/TV sem pulso refratária. Lidocaína é alternativa dentro do mesmo ramo.",
+      "Adenosina atua no nó AV e não interrompe fibrilação ventricular.",
+      "Atropina pode ajudar na bradicardia sintomática com pulso. Não é tratamento da FV em PCR.",
+      "A adrenalina mantém seu intervalo de administração em vez de ser antecipada pelo terceiro choque. Este é o ponto de considerar o antiarrítmico."
+    ],
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "rev_post_b": {
+    "prompt": "Após retorno da circulação, um adulto segue sem responder a comandos e recebe sedação para ventilação. Qual estratégia neurológica é mais apropriada?",
+    "options": [
+      "Instituir controle térmico e definir prognóstico pelo exame nas primeiras horas.",
+      "Observar a temperatura e decidir o prognóstico por um único exame complementar.",
+      "Instituir controle térmico e planejar avaliação prognóstica diferida e multimodal.",
+      "Adiar o controle térmico até esclarecer o prognóstico pela recuperação do despertar."
+    ],
+    "answer": 2,
+    "why": [
+      "Controle térmico é apropriado. O exame precoce pode ser alterado por sedação, temperatura e a própria lesão pós-PCR.",
+      "A interpretação prognóstica deve integrar modalidades e controlar fatores que confundem a avaliação.",
+      "Em quem não segue comandos, o controle térmico é aplicado conforme protocolo. O prognóstico é consolidado depois de tempo apropriado e sem fatores confundidores relevantes.",
+      "Esperar o despertar para iniciar controle térmico inverte a sequência indicada nesta população."
+    ],
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/post-cardiac-arrest-care/"
+  },
+  "rev_trans_a": {
+    "prompt": "Durante PCR em AESP, RCP e adrenalina estão em curso. Uma imagem obtida sem prolongar pausas, combinada ao contexto, indica tamponamento cardíaco. Qual é a próxima ação?",
+    "options": [
+      "Manter a RCP e desfibrilar para tentar restaurar perfusão no traçado organizado.",
+      "Manter a RCP e aguardar retorno da circulação antes de abordar o derrame.",
+      "Suspender a RCP por um ciclo para revisar a imagem e confirmar a causa.",
+      "Manter a RCP e mobilizar tratamento urgente do tamponamento em paralelo."
+    ],
+    "answer": 3,
+    "why": [
+      "AESP é ritmo não chocável. O choque não corrige a restrição ao enchimento cardíaco do tamponamento.",
+      "O tamponamento pode impedir retorno da circulação enquanto persistir. A causa reversível deve ser abordada ainda durante a ressuscitação.",
+      "Dados adicionais podem ser úteis, mas não devem exigir pausa prolongada na RCP.",
+      "Continue o suporte e providencie alívio urgente do tamponamento por equipe habilitada."
+    ],
+    "sourceUrl": "https://professional.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf"
+  },
+  "rev_trans_b": {
+    "prompt": "Em PCR testemunhada, o monitor já identificou fibrilação ventricular e o desfibrilador está pronto. A equipe propõe uma pausa para ultrassom antes do choque. Como coordenar a sequência?",
+    "options": [
+      "Autorizar ultrassom durante a pausa e aplicar o choque depois de concluir a imagem.",
+      "Priorizar choque e compressões, reservando ultrassom que não prolongue pausas.",
+      "Repetir o monitor e usar ultrassom para confirmar a FV antes de aplicar o choque.",
+      "Retomar compressões e adiar o choque até obter uma avaliação ultrassonográfica."
+    ],
+    "answer": 1,
+    "why": [
+      "Na FV, adiar o choque por uma imagem prolonga tempo sem tratar o ritmo e pode reduzir a fração de compressões.",
+      "POCUS pode ser considerado para causas reversíveis por equipe experiente se não interromper a ressuscitação.",
+      "FV é identificada pelo monitor. Ultrassom não é necessário para confirmar o ritmo.",
+      "Compressões são essenciais e complementam a desfibrilação. A imagem não deve atrasar choque indicado."
+    ],
+    "sourceUrl": "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support"
+  }
+};
+/* Fim das revisões editoriais. */
 /* Clínica Master Adaptive — PCR: competência, revisão e indicadores locais; modelo de intervalos heurístico, não FSRS. */
 (function createAdaptive(){
 'use strict';
@@ -20,7 +159,7 @@ case_3:["pharmacology","transfer"],case_4:["postrosc","transfer"],
 "pcr_0":["recognition","shockable"],"pcr_1":["nonshockable"],"pcr_2":["compressions"],
 "pcr_3":["reversible"],"pcr_4":["postrosc"]
 };
-const ITEMS=[
+const ORIGINAL_ITEMS=[
 {id:"rev_recog_a",skill:"recognition",tag:"transfer",prompt:"Um paciente cai na frente da equipe. Não responde, apresenta gasping e o profissional treinado não identifica pulso central em até 10 segundos. Qual é a sequência prioritária?",options:["ECG e troponina antes de qualquer medida.","Acionar emergência, iniciar RCP e conectar desfibrilador.","Aguardar ventilação espontânea por um minuto.","Administrar atropina antes da RCP."],answer:1,why:["ECG e troponina não podem atrasar compressões.","Reconhecimento de PCR exige RCP imediata e desfibrilador.","Gasping é respiração agônica, não respiração normal.","Atropina não é conduta inicial da PCR."],critical:[0,2,3]},
 {id:"rev_recog_b",skill:"recognition",tag:"transfer",prompt:"Após queda súbita, o paciente não responde, respira de modo agônico e o pulso é incerto depois da avaliação rápida. Como agir?",options:["Esperar um especialista confirmar o pulso por 60 segundos.","Considerar respiração agônica uma ventilação adequada.","Tratar como PCR: pedir ajuda, compressões e DEA/desfibrilador.","Solicitar radiografia de tórax."],answer:2,why:["Não prolongar checagem de pulso.","Gasping não é normal.","Na dúvida após até 10 segundos, o profissional treinado inicia RCP.","Imagem não precede RCP."],critical:[0,1,3]},
 {id:"rev_comp_a",skill:"compressions",tag:"recall",prompt:"Qual conjunto descreve a RCP adulta de alta qualidade?",options:["100–120 compressões/min, 5–6 cm, retorno completo e poucas pausas.","80 compressões/min e 3 cm.","140 compressões/min com longas pausas.","Checar pulso a cada 20 segundos."],answer:0,why:["Parâmetros recomendados de RCP adulta.","Frequência e profundidade insuficientes.","Compressões excessivamente rápidas e pausas prejudicam qualidade.","Checagens frequentes interrompem perfusão."],critical:[1,2,3]},
@@ -38,7 +177,9 @@ const ITEMS=[
 {id:"rev_trans_a",skill:"transfer",tag:"transfer",prompt:"Paciente com PCR em AESP recebe RCP e adrenalina, mas persiste em choque sem pulso; ecocardiografia rápida sem aumentar pausas mostra derrame pericárdico com fisiologia de tamponamento. Qual raciocínio correto?",options:["Desfibrilar por ser AESP.","Suspender compressões para discutir diagnóstico.","Dar adenosina.","Manter RCP e providenciar tratamento do tamponamento como causa reversível."],answer:3,why:["AESP não é chocável.","Pausas prolongadas pioram perfusão.","Adenosina não trata tamponamento.","Correção de causas reversíveis acompanha RCP."],critical:[0,1,2]},
 {id:"rev_trans_b",skill:"transfer",tag:"transfer",prompt:"Durante PCR testemunhada por FV, um membro da equipe quer retirar compressões para captar imagem ultrassonográfica prolongada. Qual decisão?",options:["Permitir pausa longa por diagnóstico.","Priorizar compressões e desfibrilação; POCUS não pode prolongar pausas.","Esperar ultrassom para escolher ritmo.","Manter apenas ventilação."],answer:1,why:["Pausas reduzem perfusão.","POCUS auxilia quando não atrasa RCP e choque.","Ritmo chocável é determinado pelo monitor.","Ventilação isolada não substitui compressões."],critical:[0,2,3]}
 ];
-const MAP=Object.fromEntries(ITEMS.map(q=>[q.id,q.skill]));
+const revisions=window.MASTER_PCR_RETEST_REVISIONS||{};
+const ITEMS=ORIGINAL_ITEMS.map(q=>revisions[q.id]?{...q,...revisions[q.id],id:q.id+'-v2'}:q);
+const MAP=Object.fromEntries([...ORIGINAL_ITEMS,...ITEMS].map(q=>[q.id,q.skill]));
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function state(){
  const parent=store.study||(store.study={});
@@ -48,7 +189,7 @@ function state(){
  return s;
 }
 function save(){stateSave();}
-function item(id){return ITEMS.find(x=>x.id===id);}
+function item(id){return ITEMS.find(x=>x.id===id)||ORIGINAL_ITEMS.find(x=>x.id===id);}
 function skill(id){return SKILLS.find(x=>x.id===id);}
 function skillEvents(id){return state().events.filter(e=>(e.skills||[]).includes(id));}
 function skillStats(id){
