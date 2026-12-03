@@ -489,20 +489,76 @@ test('release URL versions local assets and preserves recovery callbacks',async(
  const rootHtml=await fs.readFile(path.join(process.cwd(),'index.html'),'utf8');const version=rootHtml.match(/target\.searchParams\.set\('v', '([^']+)'\)/)?.[1];assert.ok(version);assert.equal(new URL(p.url()).searchParams.get('v'),version);
  const unversioned=await p.evaluate(()=>[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(e=>e.src||e.href).filter(url=>new URL(url).origin===location.origin&&!new URL(url).searchParams.has('v')));assert.deepEqual(unversioned,[]);await t.close();
 });
-test('Decision Lab has 24 stable cases with 20 P2 items, valid answers and references',async()=>{
+test('Decision Lab publishes 24 revised items with balanced, non-sequential keys',async()=>{
  const t=await open({session:true}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
- const report=await p.evaluate(()=>({n:EVIDENCE.caseItems.length,p2:EVIDENCE.caseItems.filter(c=>c.period==='P2').length,ids:EVIDENCE.caseItems.map(c=>c.id),invalid:EVIDENCE.caseItems.filter(c=>!c.title||!c.question||c.options.length!==3||!Number.isInteger(c.correct)||c.correct<0||c.correct>2||!c.why||!c.short||!window.MASTER_REVIEW.sources[c.ref]||!c.topic).map(c=>c.id)}));
- assert.equal(report.n,24);assert.equal(report.p2,20);assert.equal(new Set(report.ids).size,24);assert.deepEqual(report.ids.slice(0,3),['qrs','gb','lpa']);assert.deepEqual(report.invalid,[]);await t.close();
+ const items=await p.evaluate(()=>EVIDENCE.caseItems.map(c=>({
+  id:c.id,period:c.period,correct:c.correct,
+  valid:Boolean(c.title&&c.question&&c.options.length===3&&new Set(c.options).size===3&&
+   c.optionComments?.length===3&&c.optionComments.every(Boolean)&&c.why&&c.short&&c.topic&&
+   c.sourceUrl?.startsWith('https://')&&Number.isInteger(c.correct)&&c.correct>=0&&c.correct<3),
+ })));
+ assert.equal(items.length,24);
+ assert.equal(items.filter(c=>c.period==='P2').length,20);
+ assert.equal(new Set(items.map(c=>c.id)).size,24);
+ assert.deepEqual(items.slice(0,3).map(c=>c.id),['qrs-v2','gb-v2','lpa-v2']);
+ assert.ok(items.every(c=>c.valid));
+ assert.deepEqual([0,1,2].map(i=>items.filter(c=>c.correct===i).length),[8,8,8]);
+ assert.doesNotMatch(items.map(c=>c.correct).join(''),/([012]{3})\1\1/);
+ await t.close();
 });
-test('Decision Lab hides explanation, preserves old answers and filters/navigates without losing progress',async()=>{
- const t=await open({session:true,remote:[{storage_key:keys[4],payload:{'case-qrs':0}}]}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.evaluate(()=>navigate('decisionlab'));await text(p,'.decision-progress',/1\/24/);await visible(p,'.ev-feedback');
- await p.locator('#decision-period').selectOption('P2');assert.equal(await p.locator('#decision-case option').count(),20);assert.equal(await p.locator('.ev-feedback').count(),0);await p.locator('.ev-option').first().click();await visible(p,'.ev-feedback');const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('MASTER_EVIDENCE_UI_v5')));assert.equal(saved['case-qrs'],0);
- await p.evaluate(()=>EVIDENCE.answerCase(2));assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('MASTER_EVIDENCE_UI_v5'))),saved);await p.getByRole('button',{name:'Próximo caso',exact:false}).click();assert.equal(await p.locator('.ev-feedback').count(),0);await p.locator('#decision-period').selectOption('P1');assert.equal(await p.locator('#decision-case option').count(),4);await t.close();
+test('Decision Lab preserves the answered version and saves revised results independently',async()=>{
+ const remote=[{storage_key:keys[4],payload:{'case-qrs':0}}];
+ const t=await open({session:true,remote}),p=t.page;
+ await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
+ await p.evaluate(()=>navigate('decisionlab'));
+ await text(p,'.decision-progress',/0\/24 respondidos · 0 acertos · 1 na versão anterior/);
+ assert.equal(await p.locator('.ev-feedback,.ev-option-comment,.ev-option-status').count(),0);
+ await p.getByRole('button',{name:'Ver minha resposta anterior'}).click();
+ await text(p,'.ev-lab-case',/VERSÃO ANTERIOR/);
+ await text(p,'.ev-option.is-correct',/Verificar pulso/);
+ await text(p,'.ev-option.is-wrong',/Solicitar EEG.*Sua escolha/);
+ await p.evaluate(()=>{EVIDENCE.answerCase(1);EVIDENCE.resetCase();});
+ await p.getByRole('button',{name:'Voltar ao caso atualizado'}).click();
+ assert.equal(await p.locator('.ev-feedback,.ev-option-comment').count(),0);
+ await p.locator('.ev-option').first().click();
+ assert.equal(await p.locator('.ev-option.is-wrong').count(),2);
+ await text(p,'.ev-option.is-wrong',/Sua escolha/);
+ await text(p,'.ev-feedback',/Reveja a decisão/);
+ const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('MASTER_EVIDENCE_UI_v5')));
+ assert.equal(saved['case-qrs'],0);assert.equal(saved['case-qrs-v2'],0);
+ await p.evaluate(()=>EVIDENCE.answerCase(2));
+ assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('MASTER_EVIDENCE_UI_v5'))),saved);
+ await p.reload();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
+ await text(p,'.decision-progress',/1\/24 respondidos · 0 acertos · 1 na versão anterior/);
+ await p.getByRole('button',{name:'Refazer',exact:false}).click();
+ const reset=await p.evaluate(()=>JSON.parse(localStorage.getItem('MASTER_EVIDENCE_UI_v5')));
+ assert.equal(reset['case-qrs'],0);assert.equal(reset['case-qrs-v2'],undefined);
+ await p.locator('#decision-period').selectOption('P2');
+ assert.equal(await p.locator('#decision-case option').count(),20);
+ assert.equal(await p.locator('.ev-feedback').count(),0);
+ await p.locator('.ev-option').first().click();await visible(p,'.ev-feedback');
+ await p.getByRole('button',{name:'Próximo caso',exact:false}).click();
+ assert.equal(await p.locator('.ev-feedback').count(),0);
+ await p.locator('#decision-period').selectOption('P1');
+ assert.equal(await p.locator('#decision-case option').count(),4);
+ await t.close();
 });
-test('all Decision Lab cases render, answer and explain correctly on a narrow screen',async()=>{
- const t=await open({session:true,viewport:{width:390,height:844}}),p=t.page;await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.evaluate(()=>navigate('decisionlab'));
- for(let i=0;i<24;i++){await p.evaluate(i=>EVIDENCE.chooseCase(i),i);const expected=await p.evaluate(i=>EVIDENCE.caseItems[i].correct,i);await p.locator('.ev-option').nth(expected).click();await text(p,'.ev-feedback',/Boa decisão/);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
- await text(p,'.decision-progress',/24\/24 respondidos · 24 acertos/);await p.screenshot({path:'work/decision-lab-mobile.png'});await t.close();
+test('all Decision Lab cases show their own three explanations after answering at phone width',async()=>{
+ const t=await open({session:true,viewport:{width:390,height:844}}),p=t.page;
+ await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
+ await p.evaluate(()=>navigate('decisionlab'));
+ for(let i=0;i<24;i++){
+  await p.evaluate(i=>EVIDENCE.chooseCase(i),i);
+  assert.equal(await p.locator('.ev-option-comment,.ev-option-status').count(),0);
+  const {correct,optionComments}=await p.evaluate(i=>EVIDENCE.caseItems[i],i);
+  await p.locator('.ev-option').nth(correct).click();
+  await text(p,'.ev-feedback',/Boa decisão/);
+  await text(p,'.ev-option.is-correct',/Correta · Sua escolha/);
+  assert.deepEqual(await p.locator('.ev-option-comment').allTextContents(),optionComments);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }
+ await text(p,'.decision-progress',/24\/24 respondidos · 24 acertos/);
+ await p.screenshot({path:'work/decision-lab-mobile.png'});await t.close();
 });
 test('sidebar exposes requested panels and opens Decision Lab directly on desktop and phone',async()=>{
  for(const width of [1440,390]){

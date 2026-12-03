@@ -16,6 +16,14 @@ Este padrão se aplica a novos cadernos e revisões editoriais no Clínica Maste
 10. Estruture leitura e revisão como marcações manuais, exercícios por meta de questões distintas e flashcards pela revisão do conjunto. Meça atividade concluída separadamente de acurácia e de retenção. Registre confiança voluntária. Use o caderno de erros para ligar exercícios, teoria e cartões. Programe reteste D+0 e revisões D+1, D+3, D+7 e D+14, ajustáveis. Identifique o método como agenda heurística por intervalos fixos. Priorize questões diferentes da mesma competência ou conceito.
 11. Teste diretamente os links da barra lateral, acesso por URL, filtros, correção, histórico, retomada, cronômetro, foco, marca-texto e anotações. Revise legibilidade no iPhone, iPad e desktop, nos dois temas. Rode os scripts existentes e confirme a ausência de regressões de Clínica Médica e OSCE. Confira o conteúdo com as fontes e registre o que ainda requer revisão docente.
 
+## Revisão de alternativas
+
+- Escolha uma competência e um ponto de decisão por questão. Defina o momento da decisão, a gravidade e os dados que diferenciam condutas plausíveis.
+- Escreva distratores a partir de erros clínicos identificáveis, como confundir indicação, prioridade, limiar, mecanismo ou contexto. Cada comentário deve explicar o erro naquele caso e, quando útil, quando a alternativa faria sentido.
+- Confira o enunciado, o título, os rótulos de assunto e as alternativas em conjunto. Procure pistas de extensão, detalhamento, redação absoluta, concordância, repetição de palavras, diagnósticos nomeados no título e sequências de gabaritos. Mantenha opções paralelas e só uma melhor resposta.
+- Em microdecisões, três opções bem construídas são suficientes. Distribua as letras no conjunto e confira se a sequência permite antecipar a próxima resposta. Na correção, mostre o resultado de cada opção com texto e a sua justificativa.
+- Use a auditoria automática como triagem e priorize a leitura clínica dos itens sinalizados. Uma alternativa longa ou uma concentração de letras indica onde revisar. A qualidade do distrator depende do conteúdo e deve ser conferida editorialmente.
+
 ## Estrutura dos dados
 
 O piloto usa um registro com chave estável por assunto e `schemaVersion`, `edition` e `scientificReview`. Separe conteúdo, mídia, componentes, fontes, prioridades e dados pessoais. As seções têm slug estável que liga aula, questões e flashcards.

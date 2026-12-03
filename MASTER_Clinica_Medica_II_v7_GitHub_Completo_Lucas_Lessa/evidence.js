@@ -20,26 +20,134 @@ function lesson(period,tid,i){const k=period+':'+tid+':'+i,m=DB.map[k];if(!m)ret
    <div class="ev-safety"><span aria-hidden="true">⚑</span><div><b>Prescrição e segurança clínica</b><p>${esc(m.safety)}</p><p class="ev-subtle">Antes de prescrever: confirmar indicação, alergias, peso, idade, gestação, função renal/hepática, interações, dose, via, diluição, velocidade, monitorização e protocolo institucional.</p></div></div>
    <details class="ev-references"><summary><span>▦ &nbsp;Ver bibliografia e diretrizes originais desta aula</span><span class="ev-count">${m.guidelines.length} diretriz(es) · ${m.books.length} livro(s)</span></summary><div class="ev-ref-content"><div><h4>Diretrizes e consensos específicos</h4><div class="ev-links">${guidelines}</div></div><div><h4>Bibliografia da cadeira</h4><div class="ev-links">${books}</div></div><p class="ev-disclosure"><strong>Nota de qualidade:</strong> a edição de cada livro é a indicada no plano da disciplina. Não foi feita confrontação de página por página da íntegra licenciada. O cotejo das diretrizes concentrou-se nas recomendações centrais e nos pontos de alto risco, não equivale a revisão por pares ou validação de toda afirmação do capítulo.</p></div></details>
  </section>`;}
-const cases=[
+const legacyCases=[
  {id:'qrs',label:'Emergência',kicker:'DECISÃO 01 · ELETROCARDIOLOGIA',title:'Colapso súbito durante exercício',clinical:'Adolescente com QT longo conhecido apresenta síncope durante esporte. O monitor mostra taquiarritmia ventricular e há sinais de má perfusão.',question:'Qual é o primeiro passo que não pode ser atrasado?',options:['Solicitar EEG antes de agir','Verificar pulso e estabilidade, preparar intervenção elétrica conforme o ritmo','Dar alta após melhora espontânea'],correct:1,why:'Risco arrítmico com hipoperfusão exige avaliar pulso e instabilidade. Ritmo sem pulso chocável é tratado com desfibrilação; taquiarritmia instável com pulso segue cardioversão/algoritmo apropriado. O ECG define o caminho.',ref:'AHA',short:'Ritmo + pulso + perfusão → decisão elétrica adequada'},
  {id:'gb',label:'Neurologia',kicker:'DECISÃO 02 · NEUROMUSCULAR',title:'Fraqueza ascendente e disfagia',clinical:'Paciente com 5 dias de fraqueza progressiva e arreflexia tem disfagia nova e CVF em queda após síndrome infecciosa.',question:'O que determina a prioridade imediata?',options:['Aguardar LCR após 14 dias antes de monitorar','Avaliar ventilação, deglutição e disautonomia; monitorização de alto risco','Prescrever corticosteroide isolado como terapia padrão'],correct:1,why:'Na SGB, função respiratória, bulbar e autonômica determinam prognóstico imediato. A investigação confirma, mas o monitoramento e suporte não devem esperar.',ref:'GBS',short:'Respiração + bulbar + autonômico → suporte e terapia'},
  {id:'lpa',label:'Hematologia',kicker:'DECISÃO 03 · HEMATOLOGIA',title:'Sangramento, blastos e coagulopatia',clinical:'Paciente com pancitopenia, promielócitos atípicos, sangramento gengival e alterações de coagulação levanta suspeita de LPA.',question:'Qual ação é tempo-dependente?',options:['Esperar a confirmação molecular antes de iniciar tudo','Iniciar ATRA e suporte hemostático imediatamente sob equipe especializada','Dar anticoagulação profilática em todos'],correct:1,why:'LPA suspeita é emergência hematológica. ATRA e suporte da coagulopatia não devem aguardar confirmação de PML::RARA.',ref:'APL',short:'Suspeitar LPA → ATRA + correção hemostática imediatos'}
 ];
-cases.forEach(c=>Object.assign(c,{topic:{qrs:'p1arr',gb:'neuro2',lpa:'hema'}[c.id],period:c.id==='qrs'?'P1':'P2'}));
-cases.push(...(window.MASTER_MICRO_DECISION_CASES||[]).map((c,i)=>({...c,kicker:'DECISÃO '+String(i+4).padStart(2,'0')+' · '+c.period})));
-let picked=0,choice=null,labPeriod='all';
-function visibleCases(){return cases.map((c,i)=>({c,i})).filter(({c})=>labPeriod==='all'||c.period===labPeriod)}
-function filterCases(value){labPeriod=['P1','P2'].includes(value)?value:'all';picked=visibleCases()[0]?.i||0;refreshLab()}
-function labPage(){window.MasterActivity?.setContext('microdecisao:'+cases[picked].id,'case_open');return header('MICRODECISÕES','Da pista à <em>decisão.</em>','Microcasos autorais para praticar hipótese, investigação e primeira conduta. A explicação aparece somente depois da escolha.')+'<div id="ev-lab-frame">'+lab()+'</div>'}
+legacyCases.forEach(c => Object.assign(c, {
+  topic: {qrs: 'p1arr', gb: 'neuro2', lpa: 'hema'}[c.id],
+  period: c.id === 'qrs' ? 'P1' : 'P2'
+}));
+legacyCases.push(...(window.MASTER_MICRO_DECISION_CASES || []).map((c, i) => ({
+  ...c, kicker: 'DECISÃO ' + String(i + 4).padStart(2, '0') + ' · ' + c.period
+})));
+const revisions = new Map((window.MASTER_MICRO_DECISION_REVISIONS || []).map(revision => [revision.id, revision]));
+const cases = legacyCases.map(legacy => {
+  const revision = revisions.get(legacy.id);
+  return revision ? {...legacy, ...revision, id: legacy.id + '-v' + revision.version} : legacy;
+});
+let picked = 0;
+let labPeriod = 'all';
+let showingPrevious = false;
 
-function lab(){const c=cases[picked],selected=flags['case-'+c.id];return `<section class="ev-lab" aria-labelledby="ev-lab-title"><div class="ev-lab-heading"><span class="ev-overline">MICRODECISÕES · APRENDA POR ESCOLHAS</span><h2 id="ev-lab-title">Clínica viva: <em>da pista à conduta.</em></h2><p>${cases.length} microcasos autorais — ${cases.filter(x=>x.period==='P2').length} de P2 e ${cases.filter(x=>x.period==='P1').length} cumulativos de P1. Escolha antes de consultar a explicação. Não são questões oficiais da banca.</p></div>
-<div class="decision-controls"><label for="decision-period">Percurso<select id="decision-period" onchange="EVIDENCE.filterCases(this.value)">${[['all','Todos'],['P2','P2 · principal'],['P1','P1 · cumulativa']].map(([id,label])=>`<option value="${id}" ${labPeriod===id?'selected':''}>${label}</option>`).join('')}</select></label><label for="decision-case">Selecionar caso<select id="decision-case" onchange="EVIDENCE.chooseCase(Number(this.value))">${visibleCases().map(({c,i})=>`<option value="${i}" ${picked===i?'selected':''}>${i+1}. ${esc(c.label)} · ${esc(c.title)}</option>`).join('')}</select></label><p class="decision-progress" role="status">${cases.filter(x=>flags['case-'+x.id]!==undefined).length}/${cases.length} respondidos · ${cases.filter(x=>flags['case-'+x.id]===x.correct).length} acertos</p></div>
-<div class="ev-lab-main"><div class="ev-lab-case"><span class="ev-overline">${esc(c.kicker)}</span><h3 tabindex="-1">${esc(c.title)}</h3><p>${esc(c.clinical)}</p>${c.id==='qrs'?`<div class="ev-monitor" aria-hidden="true"><svg viewBox="0 0 480 95" preserveAspectRatio="none"><polyline points="0,51 48,51 60,46 76,59 92,51 120,51 132,13 154,81 170,51 221,51 236,44 247,53 273,53 290,28 304,74 319,51 354,51 374,17 388,81 401,51 480,51" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><small>Traçado ilustrativo; não substitui ECG real.</small>`:''}</div><div class="ev-lab-options"><h4>${esc(c.question)}</h4>${c.options.map((o,i)=>`<button type="button" class="ev-option ${selected!==undefined?(i===c.correct?'is-correct':i===selected?'is-wrong':''):''}" ${selected!==undefined?'disabled':''} onclick="EVIDENCE.answerCase(${i})"><span>${'ABC'[i]}</span>${esc(o)}</button>`).join('')}${selected!==undefined?`<div class="ev-feedback" role="status"><b>${selected===c.correct?'✓ Boa decisão':'↺ Reveja a urgência'}</b><p>${esc(c.why)}</p><p><strong>Ponto-chave:</strong> ${esc(c.short)}</p><button class="btn" type="button" onclick="${c.topic.startsWith('p1')?`P1.openTopic('${c.topic}')`:`openTopic('${c.topic}')`}">Revisar tema →</button><a href="${esc(c.sourceUrl||src[c.ref].url)}" target="_blank" rel="noopener noreferrer">Abrir recomendação original ↗</a></div>`:`<div class="ev-help">Escolha a primeira conduta — depois você verá a explicação.</div>`}<div class="ev-lab-actions"><button class="btn secondary" onclick="EVIDENCE.resetCase()">↺ Refazer</button><button class="btn primary" onclick="EVIDENCE.nextCase()">${selected===undefined?'Pular caso →':'Próximo caso →'}</button></div></div></div></section>`;}
-function chooseCase(i){if(!Number.isInteger(i)||i<0||i>=cases.length)return;picked=i;refreshLab();document.querySelector('.ev-lab-case h3')?.focus()}
-function nextCase(){const list=visibleCases().map(x=>x.i);picked=list[(list.indexOf(picked)+1)%list.length];refreshLab();document.querySelector('.ev-lab-case h3')?.focus()}
-function answerCase(i){const c=cases[picked];if(!Number.isInteger(i)||i<0||i>=c.options.length)return;if(flags['case-'+c.id]!==undefined)return;window.MasterActivity?.track('question_answer','microdecisao:'+c.id,{correct:i===c.correct});flags['case-'+c.id]=i;save();refreshLab();}
-function resetCase(){delete flags['case-'+cases[picked].id];save();refreshLab()}
-function refreshLab(){const root=document.getElementById('ev-lab-frame');if(root){root.innerHTML=lab();window.MasterActivity?.setContext('microdecisao:'+cases[picked].id,'case_open');window.MasterActivity?.afterRender();}}
+function savedChoice(c) {
+  const choice = flags['case-' + c.id];
+  return Number.isInteger(choice) && choice >= 0 && choice < c.options.length ? choice : undefined;
+}
+function visibleCases() {
+  return cases.map((c, i) => ({c, i})).filter(({c}) => labPeriod === 'all' || c.period === labPeriod);
+}
+function filterCases(value) {
+  labPeriod = ['P1', 'P2'].includes(value) ? value : 'all';
+  picked = visibleCases()[0]?.i || 0;
+  showingPrevious = false;
+  refreshLab('#decision-period');
+}
+function labPage() {
+  window.MasterActivity?.setContext('microdecisao:' + cases[picked].id, 'case_open');
+  return header('MICRODECISÕES', 'Da pista à <em>decisão.</em>',
+    'Microcasos autorais de diagnóstico e conduta. As alternativas são comentadas após a resposta.')
+    + '<div id="ev-lab-frame">' + lab() + '</div>';
+}
+function renderOption(c, option, index, selected) {
+  const answered = selected !== undefined;
+  const state = index === c.correct ? 'Correta' : 'Incorreta';
+  const mark = answered ? `<small class="ev-option-status">${state}${index === selected ? ' · Sua escolha' : ''}</small>` : '';
+  const comment = answered && c.optionComments?.[index] ?
+    `<p class="ev-option-comment">${esc(c.optionComments[index])}</p>` : '';
+  return `<div class="ev-choice"><button type="button" class="ev-option ${answered ? (index === c.correct ? 'is-correct' : 'is-wrong') : ''}"
+    ${answered ? 'disabled' : ''} onclick="EVIDENCE.answerCase(${index})">
+    <span class="ev-option-letter">${'ABC'[index]}</span><span class="ev-option-copy">${esc(option)}${mark}</span></button>${comment}</div>`;
+}
+function lab() {
+  const current = cases[picked];
+  const previous = legacyCases[picked];
+  const c = showingPrevious ? previous : current;
+  const selected = savedChoice(c);
+  const previouslyAnswered = legacyCases.filter((item, i) => item.id !== cases[i].id && savedChoice(item) !== undefined).length;
+  const canViewPrevious = previous.id !== current.id && savedChoice(previous) !== undefined;
+  const progress = cases.filter(item => savedChoice(item) !== undefined).length;
+  const correct = cases.filter(item => savedChoice(item) === item.correct).length;
+  const previousSummary = previouslyAnswered ? ` · ${previouslyAnswered} na versão anterior` : '';
+  const historyButton = canViewPrevious ? `<button type="button" class="btn secondary ev-history-toggle" onclick="EVIDENCE.togglePrevious()">
+    ${showingPrevious ? 'Voltar ao caso atualizado' : 'Ver minha resposta anterior'}</button>` : '';
+  const feedback = selected === undefined ? '' : `<div class="ev-feedback">
+    <b tabindex="-1">${selected === c.correct ? '✓ Boa decisão' : '↺ Reveja a decisão'}</b>
+    <p>${esc(c.why)}</p><p><strong>Ponto-chave:</strong> ${esc(c.short)}</p>
+    <div class="ev-feedback-links"><button class="btn" type="button" onclick="${c.topic.startsWith('p1') ? `P1.openTopic('${c.topic}')` : `openTopic('${c.topic}')`}">Revisar tema →</button>
+    <a href="${esc(c.sourceUrl || src[c.ref].url)}" target="_blank" rel="noopener noreferrer">Abrir recomendação original ↗</a></div></div>`;
+  return `<section class="ev-lab" aria-labelledby="ev-lab-title">
+    <div class="ev-lab-heading"><span class="ev-overline">MICRODECISÕES · APRENDA POR ESCOLHAS</span>
+    <h2 id="ev-lab-title">Clínica viva: <em>da pista à conduta.</em></h2>
+    <p>${cases.length} microcasos autorais · ${cases.filter(x => x.period === 'P2').length} de P2 e ${cases.filter(x => x.period === 'P1').length} de P1.</p></div>
+    <div class="decision-controls">
+      <label for="decision-period">Percurso<select id="decision-period" onchange="EVIDENCE.filterCases(this.value)">${[['all','Todos'],['P2','P2 · principal'],['P1','P1 · cumulativa']].map(([id, label]) => `<option value="${id}" ${labPeriod === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+      <label for="decision-case">Selecionar caso<select id="decision-case" onchange="EVIDENCE.chooseCase(Number(this.value))">${visibleCases().map(({c, i}) => `<option value="${i}" ${picked === i ? 'selected' : ''}>${i + 1}. ${esc(c.label)} · ${esc(c.title)}</option>`).join('')}</select></label>
+      <p class="decision-progress" role="status">${progress}/${cases.length} respondidos · ${correct} acertos${previousSummary}</p>
+    </div>
+    <div class="ev-lab-main">
+      <div class="ev-lab-case"><span class="ev-overline">${esc(c.kicker)}${showingPrevious ? ' · VERSÃO ANTERIOR' : ''}</span>
+        <h3 tabindex="-1">${esc(c.title)}</h3><p>${esc(c.clinical)}</p>
+        ${c.id === 'qrs' ? `<div class="ev-monitor" aria-hidden="true"><svg viewBox="0 0 480 95" preserveAspectRatio="none"><polyline points="0,51 48,51 60,46 76,59 92,51 120,51 132,13 154,81 170,51 221,51 236,44 247,53 273,53 290,28 304,74 319,51 354,51 374,17 388,81 401,51 480,51" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><small>Traçado ilustrativo; não substitui ECG real.</small>`:''}
+        ${historyButton}
+      </div>
+      <div class="ev-lab-options"><h4>${esc(c.question)}</h4>
+        ${c.options.map((option, index) => renderOption(c, option, index, selected)).join('')}${feedback}
+        <div class="ev-lab-actions">${!showingPrevious && selected !== undefined ? '<button class="btn secondary" type="button" onclick="EVIDENCE.resetCase()">↺ Refazer</button>' : ''}
+        <button class="btn primary" type="button" onclick="EVIDENCE.nextCase()">${selected === undefined ? 'Pular caso →' : 'Próximo caso →'}</button></div>
+      </div>
+    </div>
+  </section>`;
+}
+function chooseCase(i) {
+  if (!Number.isInteger(i) || i < 0 || i >= cases.length) return;
+  picked = i;
+  showingPrevious = false;
+  refreshLab('.ev-lab-case h3');
+}
+function nextCase() {
+  const list = visibleCases().map(x => x.i);
+  chooseCase(list[(list.indexOf(picked) + 1) % list.length]);
+}
+function togglePrevious() {
+  const previous = legacyCases[picked];
+  if (cases[picked].id === previous.id || savedChoice(previous) === undefined) return;
+  showingPrevious = !showingPrevious;
+  refreshLab('.ev-history-toggle');
+}
+function answerCase(i) {
+  const c = cases[picked];
+  if (showingPrevious || !Number.isInteger(i) || i < 0 || i >= c.options.length || savedChoice(c) !== undefined) return;
+  window.MasterActivity?.track('question_answer', 'microdecisao:' + c.id, {correct: i === c.correct});
+  flags['case-' + c.id] = i;
+  save();
+  refreshLab('.ev-feedback b');
+}
+function resetCase() {
+  if (showingPrevious) return;
+  delete flags['case-' + cases[picked].id];
+  save();
+  refreshLab('.ev-option');
+}
+function refreshLab(focusSelector) {
+  const root = document.getElementById('ev-lab-frame');
+  if (!root) return;
+  root.innerHTML = lab();
+  window.MasterActivity?.setContext('microdecisao:' + (showingPrevious ? legacyCases[picked] : cases[picked]).id, 'case_open');
+  window.MasterActivity?.afterRender();
+  if (focusSelector) root.querySelector(focusSelector)?.focus();
+}
 function dashboard(){const reviewed=Object.keys(DB.map).length;return `<div class="ev-dashboard"><div class="ev-dashboard-copy"><div class="ev-overline">MASTER · MEDICINA BASEADA EM EVIDÊNCIAS</div><h2>Você sabe o <em>porquê</em> da conduta?</h2><p>As 54 aulas agora apresentam bibliografia da disciplina, diretrizes originais, alerta terapêutico e fluxo de raciocínio clínico.</p><div class="ev-stats"><div><b>${reviewed}</b><span>aulas com trilha de referências</span></div><div><b>${Object.keys(src).length}</b><span>referências catalogadas</span></div><div><b>2026</b><span>data de cotejo dirigido</span></div></div><div class="ev-dashboard-actions"><button class="btn primary" onclick="EVIDENCE.openGuide()">Explorar diretrizes ↗</button><button class="btn secondary" onclick="navigate('topics')">Começar P2</button></div></div><div class="ev-orbit" aria-hidden="true"><span class="orbit-core">✚<small>CLÍNICA</small></span><span class="orbit-tag a">01&nbsp; Observar</span><span class="orbit-tag b">02&nbsp; Interpretar</span><span class="orbit-tag c">03&nbsp; Decidir</span><span class="orbit-tag d">04&nbsp; Reavaliar</span><span class="orbit-ring r1"></span><span class="orbit-ring r2"></span></div></div><div id="ev-lab-frame">${lab()}</div>`;}
 function library(){const grouper={};for(const [id,s] of Object.entries(src)){const key=s.kind.includes('Livro')?'Bibliografia da cadeira':s.kind.includes('Plano')?'Documento institucional':'Diretrizes, consensos e normas';(grouper[key]||(grouper[key]=[])).push([id,s]);}
  return `<section class="ev-library" id="evidence-library"><div class="ev-library-head"><div><span class="ev-overline">BIBLIOTECA DE DIRETRIZES · VERSÃO 7</span><h2>Fontes rastreáveis, sem citações genéricas</h2><p>Busque por sociedade, doença ou tratamento. Os links externos abrem o documento ou portal de origem.</p></div><span class="ev-status">Atualização consultada: 07/11/2026</span></div><label class="ev-search-label" for="ev-search">Buscar referências</label><input type="search" id="ev-search" placeholder="Ex.: nefrite, EULAR, cardiologia, diabetes..." oninput="EVIDENCE.filterLibrary(this.value)" autocomplete="off"/><div id="ev-search-results" class="ev-search-results" aria-live="polite">${libraryItems('')}</div></section>`;}
@@ -47,6 +155,6 @@ function libraryItems(q){const needle=q.toLocaleLowerCase('pt-BR');let list=Obje
 function filterLibrary(q){const node=document.getElementById('ev-search-results');if(node)node.innerHTML=libraryItems(q)}
 function openGuide(){navigate('sources');setTimeout(()=>{document.getElementById('evidence-library')?.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('ev-search')?.focus({preventScroll:true})},30)}
 function quick(tid,period='P2'){const keys=Object.keys(DB.map).filter(key=>key.startsWith(period+':'+tid+':'));if(!keys.length)return '';const unique=[...new Set(keys.flatMap(k=>DB.map[k].guidelines))].slice(0,4);return `<div class="ev-inline"><b>Diretrizes relacionadas ao módulo:</b> ${unique.map(x=>`<a href="${esc(src[x].url)}" target="_blank" rel="noopener noreferrer">${esc(src[x].label.split(' · ')[0])} (${esc(src[x].year)}) ↗</a>`).join(' · ')}<span>Links temáticos para aprofundar; não constituem conferência individual de cada alternativa ou dose. Veja fontes específicas na aula.</span></div>`;}
-function reload(){flags={};try{flags=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}picked=0;choice=null;labPeriod='all';}
-return {caseItems:cases,filterCases,labPage,reload,lesson,dashboard,library,chooseCase,nextCase,answerCase,resetCase,filterLibrary,openGuide,quick,sourceCount:Object.keys(src).length,lessonCount:Object.keys(DB.map).length};
+function reload(){flags={};try{flags=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}picked=0;showingPrevious=false;labPeriod='all';}
+return {caseItems:cases,filterCases,togglePrevious,labPage,reload,lesson,dashboard,library,chooseCase,nextCase,answerCase,resetCase,filterLibrary,openGuide,quick,sourceCount:Object.keys(src).length,lessonCount:Object.keys(DB.map).length};
 })();
