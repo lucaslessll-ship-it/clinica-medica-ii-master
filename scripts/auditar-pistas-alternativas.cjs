@@ -434,6 +434,7 @@ const limitations = [
   'Maior única exige uma só opção com a maior contagem. O esperado usa chance uniforme por item e exclui empates.',
   'Termos absolutos, repetições e amostras são sinais para inspeção, não vereditos clínicos ou editoriais.',
   'A capitalização permanece na comparação de alternativas, pois pode mudar o significado em notações clínicas.',
+  'As coordenadas das amostras apontam para a fonte. Os índices de posições em listas começam em zero.',
   'Itens públicos espelhados no treino por tema, revisões antigas e acervos fora das rotas ativas ficam separados do total corrente.',
   'Sem banco remoto, provas/fontes privadas, ajustes individuais ou auditoria de UX. Respostas discursivas, imagens e flashcards ficam fora.',
 ];
