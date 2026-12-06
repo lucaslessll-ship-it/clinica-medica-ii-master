@@ -22,7 +22,7 @@ if(finalStation)btn(box,finalStation==='cirrose'?'Estação de cirrose ↗':'Est
   .catch(()=>{if(active())window.navigate?.('superfoco');});
 },true);
 const seen=new Set();for(const [re,course,...ids] of mappings){if(!re.test(name))continue;for(const id of ids){if(seen.has(id))continue;const t=(course==='p1'?window.MASTER_P1_DATA?.topics:window.MASTER_DATA?.topics)?.find(x=>x.id===id);if(!t)continue;seen.add(id);const group=el('div',null,box);group.className='mp-group';el('small',t.title,group);const b=el('div',null,group);b.className='mp-actions';btn(b,'Aula ↗',()=>jump(course,id,'lesson',name));btn(b,'Questões ↗',()=>jump(course,id,'questions'));btn(b,'Super Foco ↗',()=>jump(course,id,'focus'),true);}}if(!seen.size&&!finalStation){el('small','Módulo específico não identificado.',box);btn(box,'Biblioteca',()=>window.navigate?.('topics'));btn(box,'Banco de questões',()=>window.navigate?.('qb-bank'));}return box;}
-function decorate(panel,body,r,p,toggle){panel.classList.add('mp-panel');const intro=panel.querySelector('h2');intro.classList.add('mp-title');const metrics=el('div',null);metrics.className='mp-metrics';for(const [v,l] of [['22','questões recuperadas'],['20','temas prioritários'],['3','finais analisadas']]){const d=el('div',null,metrics);el('strong',v,d);el('small',l,d);}intro.after(metrics);const quick=el('div',null);quick.className='mp-actions';finalLink(quick);btn(quick,'Banco de questões',()=>window.navigate?.('qb-bank'));btn(quick,'Simulados',()=>window.navigate?.('qb-exam'));btn(quick,'Revisão de erros',()=>window.navigate?.('qb-errors'));btn(quick,'Super Foco',()=>window.navigate?.('superfoco'),true);toggle.before(quick);
+function decorate(panel,body,r,p,toggle){panel.classList.add('mp-panel');const intro=panel.querySelector('h2');intro.classList.add('mp-title');const metrics=el('div',null);metrics.className='mp-metrics';for(const [v,l] of [['22','questões recuperadas'],['20','temas prioritários'],['3','finais analisadas']]){const d=el('div',null,metrics);el('strong',v,d);el('small',l,d);}intro.after(metrics);const quick=el('div',null);quick.className='mp-actions';btn(quick,'Banco de questões',()=>window.navigate?.('qb-bank'));btn(quick,'Simulados',()=>window.navigate?.('qb-exam'));btn(quick,'Revisão de erros',()=>window.navigate?.('qb-errors'));btn(quick,'Super Foco',()=>window.navigate?.('superfoco'),true);toggle.before(quick);
 const mission=el('aside',null);mission.className='mp-mission';quick.after(mission);el('small','ROTEIRO INTELIGENTE • SEU PRÓXIMO PASSO',mission);const next=el('h3','',mission),summary=el('p','',mission),track=el('progress',null,mission);track.max=r.checklist.length;track.style.width='100%';const nextActions=el('div',null,mission);function updateMission(){const i=r.checklist.findIndex((_,i)=>!p.checked?.[i]);const n=r.checklist.filter((_,i)=>p.checked?.[i]).length;track.value=n;summary.textContent=n+' de '+r.checklist.length+' objetivos concluídos • '+Math.round(n/r.checklist.length*100)+'%';next.textContent=i<0?'Revisão essencial concluída!':r.checklist[i];nextActions.replaceChildren();if(i>=0){actions(nextActions,r.checklist[i]);btn(nextActions,'Marcar como revisado',()=>{const cb=panel.querySelectorAll('.mp-check input[type=checkbox]')[i];if(cb&&!cb.checked)cb.click();},true);}else btn(nextActions,'Revisar erros',()=>window.navigate?.('qb-errors'),true);}
 body.addEventListener('change',updateMission);updateMission();
 const headings=[...body.querySelectorAll(':scope > h3')],tabs=el('nav',null);tabs.className='mp-tabs';tabs.setAttribute('aria-label','Seções da análise');const names=['Provas','Frequência','Prioridades','Conteúdos','Padrões','Simulação','Cronograma','Checklist','Fontes'];const sections=headings.map((h,i)=>{const sec=el('section');sec.className='mp-section';h.before(sec);let n=h;while(n&&n!==headings[i+1]){const next=n.nextSibling;sec.append(n);n=next;}return sec;});body.prepend(tabs);names.forEach((name,i)=>btn(tabs,name,()=>sections[i]?.scrollIntoView({behavior:'smooth',block:'start'})));
@@ -31,7 +31,18 @@ const sim=sections[5];if(sim){const colors=['#087f82','#3d78b8','#8266b8','#cf8e
 const list=sections[7];if(list){const controls=el('div',null);controls.className='mp-actions';const search=el('input',null,controls);search.type='search';search.placeholder='Buscar no checklist';search.setAttribute('aria-label','Buscar no checklist');let pending=false;const filter=btn(controls,'Somente pendentes',()=>{pending=!pending;filter.textContent=pending?'Todos os itens':'Somente pendentes';apply();});const labels=[...list.querySelectorAll('label')];function apply(){labels.forEach(l=>{l.parentElement.hidden=(pending&&l.querySelector('input')?.checked)||!l.textContent.toLowerCase().includes(search.value.toLowerCase());});}search.oninput=apply;list.insertBefore(controls,labels[0]||null);labels.forEach(l=>{const t=l.textContent;const card=el('div');card.className='mp-check';l.before(card);card.append(l);l.querySelector('input')?.addEventListener('change',apply);actions(card,t);});}}
 const css=`
 .master-auth-locked #final-owner-window,.master-auth-locked #final-owner-link{display:none!important}
-#final-owner-link{display:block;text-align:center;margin:8px 12px;padding:9px 6px;font-size:.8rem;}
+#final-owner-link{display:flex;align-items:center;gap:10px;flex:none;margin:8px 10px 12px;padding:10px 12px;min-height:44px;text-decoration:none;border:1px solid #55ab9c;border-radius:12px;background:#124f4b;color:#fff;font:750 .82rem/1.25 system-ui;letter-spacing:.015em}
+#final-owner-link:hover,#final-home-link:hover{background-color:#12655b}
+.final-study-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;color:#abffe1;font-size:21px}
+.final-study-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#final-home-link{display:flex;align-items:center;gap:16px;padding:clamp(16px,3vw,30px);margin:0 0 22px;border-radius:15px;text-decoration:none;color:#fff;background:linear-gradient(112deg,#103f40,#166956);border:1px solid #4a9c87;min-width:0}
+#final-home-link .final-study-icon{width:48px;height:48px;background:#ffffff13;border:1px solid #ffffff38;border-radius:12px}
+#final-home-link strong{display:block;color:#fff;font:750 clamp(1.14rem,2.8vw,1.8rem)/1.15 system-ui;letter-spacing:-.035em}
+#final-home-link small{display:block;color:#dcf8ef;margin-top:6px;font:500 .88rem/1.4 system-ui}
+#final-home-link .final-open{margin-left:auto;white-space:nowrap;background:#c5fae5;color:#0c3d32;border-radius:8px;padding:9px 13px;font-weight:700}
+#final-home-link:focus-visible{outline:3px solid #edae43;outline-offset:3px}
+@media(min-width:769px){body.side-collapsed #final-owner-link{width:44px;margin:8px auto 12px;padding:0;justify-content:center}body.side-collapsed #final-owner-link .final-label{display:none}}
+@media(max-width:640px){#final-home-link{flex-wrap:wrap;gap:10px}#final-home-link .final-open{margin-left:0}#final-home-link .final-study-icon{display:none}}
 #final-owner-link:focus-visible{outline:2px solid currentColor}
 #master-private-panel .mp-mission{margin:18px 0;border:1px solid var(--mp-line);border-radius:18px;padding:20px;background:linear-gradient(125deg,#0782851c,#07828506)}
 #master-private-panel .mp-mission h3{font-size:1.4rem;margin:8px 0}
@@ -66,16 +77,24 @@ const css=`
 function styles(){if(!document.getElementById('mp-style')){const s=el('style',css,document.head);s.id='mp-style';}}
 
 const finalURL='./index.html?janela=preparatorio-final';
-function finalLink(container){
- const a=el('a','PREPARATÓRIO FINAL',container);
+function finalLink(container,home=false){
+ const a=el('a',null,container);
+ a.id=home?'final-home-link':'final-owner-link';
  a.href=finalURL;a.target='master_preparatorio_final';a.rel='opener';
- a.title='Abrir o preparatório da final em outra janela';
- a.className='btn primary';return a;
+ a.setAttribute('aria-label','PREPARATÓRIO FINAL (abre em outra aba)');
+ a.title='PREPARATÓRIO FINAL · Abrir em outra aba';
+ const icon=el('span',null,a);icon.className='final-study-icon';icon.setAttribute('aria-hidden','true');
+ icon.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7"/></svg>';
+ const label=el('span',null,a);label.className='final-label';
+ el(home?'strong':'span','PREPARATÓRIO FINAL',label);
+ if(home){el('small','Clínica Médica II · Questões, casos clínicos e revisões',label);el('span','Abrir preparatório',a).className='final-open';}
+ return a;
 }
 function mountFinal(){
  if(!row||auth()?.user()?.id!==row.owner_id||document.documentElement.classList.contains('master-auth-locked'))return;
+ styles();
  const nav=document.querySelector('#sidebar-nav');
- if(nav&&!document.getElementById('final-owner-link')){const a=finalLink(null);a.id='final-owner-link';nav.after(a);}
+ if(nav&&!document.getElementById('final-owner-link')){nav.before(finalLink(null));}
  if(new URLSearchParams(location.search).get('janela')!=='preparatorio-final'||document.getElementById('final-owner-window'))return;
  const wrap=el('section',null);wrap.id='final-owner-window';wrap.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b0e16;display:flex;flex-direction:column';
  const bar=el('div',null,wrap);bar.style.cssText='display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px;background:#151b26;color:white;font:600 14px system-ui';
@@ -92,7 +111,7 @@ el('h3','5. Padrões de elaboração da FMP',body);table(body,['Tema','Uma prova
 el('h3','6. Simulação de 10 questões',body);bars(body,r.simulation,10);el('p','Modelo de treinamento, não distribuição oficial.',body);
 el('h3','7. Cronograma otimizado',body);const label=el('label','Horas líquidas: ',body),select=el('select',null,label);[4,6,8,12,16].forEach(h=>{const o=el('option',h+' h',select);o.value=h;});select.value=[4,6,8,12,16].includes(p.hours)?p.hours:8;const plan=el('div',null,body);const status=el('p','',body);status.setAttribute('role','status');function schedule(){plan.replaceChildren();r.schedule.forEach(([n,w],i)=>{const item=el('article',null,plan);item.className='mp-topic';el('small','BLOCO '+(i+1)+' • '+Math.round(Number(select.value)*60*w/100)+' MIN',item);el('h4',n,item);actions(item,n);});}schedule();select.onchange=()=>{p.hours=Number(select.value);schedule();save(status);};
 el('h3','8. Checklist de revisão',body);const count=el('p','',body),progress=el('progress',null,body);progress.max=r.checklist.length;progress.style.width='100%';p.checked=p.checked||{};function refresh(){const n=r.checklist.filter((_,i)=>p.checked[i]===true).length;count.textContent=n+'/'+r.checklist.length+' concluídos';progress.value=n;}r.checklist.forEach((t,i)=>{const l=el('label',null,body);l.style.cssText='display:flex;gap:10px;align-items:center;margin:8px 0';const cb=el('input',null,l);cb.type='checkbox';cb.checked=p.checked[i]===true;el('span',t,l);cb.onchange=()=>{p.checked[i]=cb.checked;refresh();save(status);};});refresh();
-el('h3','9. Fontes e limitações',body);r.sources.forEach(([name,id])=>link(el('p',null,body),name,'https://drive.google.com/drive/folders/'+id));el('p',r.limits,body);decorate(panel,body,r,p,toggle);
+el('h3','9. Fontes e limitações',body);r.sources.forEach(([name,id])=>link(el('p',null,body),name,'https://drive.google.com/drive/folders/'+id));el('p',r.limits,body);decorate(panel,body,r,p,toggle);panel.prepend(finalLink(null,true));
 }
 async function load(){clear();const token=epoch,id=auth()?.user()?.id;if(!id)return;try{const {data,error}=await auth().client().from('master_private_final').select('owner_id,report,progress').eq('owner_id',id).maybeSingle();if(!error&&data&&token===epoch&&auth()?.user()?.id===id){row=data;mount();}}catch{}}
 window.addEventListener('master-auth-ready',load);window.addEventListener('master-auth-ended',clear);window.addEventListener('hashchange',()=>{if(!active())document.getElementById('master-private-panel')?.remove();else mount();});const observer=new MutationObserver(()=>{if(active())mount();else document.getElementById('master-private-panel')?.remove();});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});if(auth()?.user()?.id)load();
