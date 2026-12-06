@@ -53,7 +53,7 @@ function pRows(all=false){
 }
 function curriculumRows(){
  return curriculum.filter(c=>scope==='Todos'||scope===c.block).map(c=>{
- const labels=names().filter(n=>category(n)?.name===c.name);
+ const labels=names().filter(n=>category(n)?.name===c.name||topic(n).guia?.tracks?.includes(c.name));
  return '<details class="curriculum"><summary><span>'+esc(c.name)+'</span>'+pill(c.block)+'</summary><p>'+esc(c.evidence)+'</p><div class="actions">'+labels.map(n=>btn(n,'detail('+arg(n)+')')).join('')+(c.block==='Prática'?btn('Área prática',"go('pratica')"):'')+'</div>'+
  (c.source?'<a href="'+esc(c.source)+'" rel="noopener" target="_blank">'+esc(c.sourceLabel)+'</a>':'')+'</details>';
  }).join('');
@@ -63,7 +63,18 @@ function dueRows(list){return list.map(r=>'<div class="reviewrow"><div class="gr
 function agenda(){let start=plus(today(),-((new Date().getDay()+6)%7)),d=db.reviews.filter(r=>!r.done&&r.due===selectedDay);return '<div class="secHead"><h2>Agenda de revisão</h2>'+I('cal')+'</div><span class="secondary">'+esc(fmt(selectedDay+'T12:00:00',{month:'long',year:'numeric'}))+'</span><div class="week">'+Array.from({length:7},(_,i)=>{let s=plus(start,i);return '<button class="day '+(s===selectedDay?'sel ':'')+(db.reviews.some(r=>!r.done&&r.due===s)?'has':'')+'" onclick="selectedDay='+arg(s)+';render()">'+['SEG','TER','QUA','QUI','SEX','SÁB','DOM'][i]+'<b>'+Number(s.slice(-2))+'</b></button>'}).join('')+'</div>'+(d.length?dueRows(d):'<div class="reviewrow"><span class="iconbox" style="--accent:var(--purple)">'+I('loop')+'</span><div class="grow"><b>Sem revisões para este dia</b><small>Os treinos agendam D+1 e D+7.</small></div></div>')+link('Ver plano completo','plano')}
 function metrics(){let a=attempts(),m=names().length?Math.round(names().reduce((s,n)=>s+matrix(n).reduce((a,b)=>a+b,0),0)/names().length):0;return '<div class="metrics">'+[['target','Domínio geral',m+'<small> / 100</small>','Média entre os temas','var(--mint)'],['layers','Questões resolvidas',uniq(a.map(x=>x.id)).length,'Questões distintas','var(--purple)'],['chart','Taxa de acerto',a.length?pct(a)+'%':'—',a.length+' respostas registradas','#82b5ff'],['loop','Revisões pendentes',db.reviews.filter(r=>!r.done&&r.due<=today()).length,'Vencidas ou para hoje','var(--orange)']].map(([ic,l,v,s,c])=>'<div class="metric"><div class="metrichead"><span class="iconbox" style="--accent:'+c+'">'+I(ic)+'</span>'+l+'</div><strong>'+v+'</strong><small>'+s+'</small></div>').join('')+'</div>'}
 function home(){let r=db.reviews.filter(r=>!r.done&&r.due<=today()).sort((a,b)=>a.due.localeCompare(b.due))[0],n=r?.topic||ranked()[0]?.n||'Clínica Médica II';return head('Painel de estudos','Sua preparação para a prova final de Clínica Médica II.','<span class="date">'+I('cal')+fmt(Date.now(),{day:'numeric',month:'short'})+'</span>')+'<section class="hero">'+trace()+'<span class="eyebrow">'+I('bolt')+' Próximo conteúdo</span><h2>'+esc(n)+'</h2><p>'+(r?'Reteste em aberto no seu plano de revisão.':'Revise os pontos essenciais e teste seu raciocínio clínico.')+'</p>'+btn(r?'Iniciar reteste':'Estudar agora',r?'start(['+arg(r.id)+'],false,'+arg(r.key)+')':'detail('+arg(n)+')',true,'play')+'</section>'+metrics()+'<div class="columns"><section class="panel"><div class="secHead"><h2>Temas prioritários</h2>'+link('Ver todos','prioridades')+'</div>'+pRows()+'</section><section class="panel">'+agenda()+'</section></div><h2 class="sectiontitle">Acesso rápido</h2><div class="quickgrid">'+[['layers','Banco de questões','banco'],['clock','Simular prova','sessoes'],['clip','Prática clínica','pratica']].map(([i,t,p])=>'<button class="tile shortcut" onclick="go('+arg(p)+')">'+I(i)+'<b>'+t+'</b></button>').join('')+'</div>'}
-function detail(n,tab='Teoria'){let t=topic(n),qs=bank().filter(q=>q.topic===n);let notes=db.notes.filter(x=>x.topic===n);modal(n,'<div class="actions">'+['Teoria','Exercícios','Simulação','Revisão rápida'].map(x=>btn(x,'detail('+arg(n)+','+arg(x)+')',x===tab)).join('')+btn('Prática','selectPractical('+arg(n)+')')+'</div><div class="panel">'+(tab==='Teoria'?esc(t.theory):tab==='Revisão rápida'?esc(t.quick):'<p>'+qs.length+' questões disponíveis neste tema.</p><br>'+btn(tab==='Simulação'?'Iniciar prova':'Iniciar treino','start('+arg(qs.map(q=>q.id))+','+(tab==='Simulação')+')',true))+'</div>'+(t.source&&/^https?:\/\//.test(t.source)?'<p class="source"><a rel="noopener" target="_blank" href="'+esc(t.source)+'">Referência clínica</a></p>':'')+notes.map(x=>'<p class="feedback">'+esc(x.text)+'</p>').join(''))}
+function detail(n,tab='Teoria'){
+ const t=topic(n),qs=bank().filter(q=>q.topic===n),notes=db.notes.filter(x=>x.topic===n);
+ const tabs=['Teoria',...(t.guia?.figures?.length?['Atlas de imagens']:[]),'Exercícios','Simulação','Revisão rápida'];
+ const actions=tabs.map(x=>btn(x,'detail('+arg(n)+','+arg(x)+')',x===tab)).join('')+btn('Prática','selectPractical('+arg(n)+')');
+ let body;
+ if(tab==='Teoria')body=guideTheory(t);
+ else if(tab==='Atlas de imagens')body='<h2>Atlas de imagens</h2>'+guideAtlas(t);
+ else if(tab==='Revisão rápida')body='<h2>Para fixar</h2><p class="guide-lead">'+esc(t.quick)+'</p>'+(t.guia?'<details class="guide-key"><summary>Qual achado muda a conduta?</summary><p>'+esc(t.guia.differential)+'</p><p>'+esc(t.guia.treat)+'</p></details>':'');
+ else body='<p>'+qs.length+' questões disponíveis neste tema.</p>'+btn(tab==='Simulação'?'Iniciar prova':'Iniciar treino','start('+arg(qs.map(q=>q.id))+','+(tab==='Simulação')+')',true);
+ modal(n,'<div class="actions">'+actions+'</div><div class="panel">'+body+'</div>'+(!t.guia&&/^https?:\/\//.test(t.source)?'<p class="source"><a rel="noopener" target="_blank" href="'+esc(t.source)+'">Referência clínica</a></p>':'')+notes.map(x=>'<p class="feedback">'+esc(x.text)+'</p>').join(''));
+ if(tab==='Atlas de imagens')drawGuideImage($('dc').querySelector('.guide-atlas'));
+}
 const fields={topic:'Tema',sub:'Subtema',exam:'Prova',prof:'Professor',type:'Tipo de cobrança',level:'Nível'};
 function options(vals,chosen=''){return vals.map(v=>'<option '+(v===chosen?'selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join('')}
 function filterUI(qs){return '<div class="filters">'+Object.entries(fields).map(([k,l])=>'<label>'+l+'<select onchange="filters['+arg(k)+']=this.value;render()"><option value="">Todos</option>'+options(uniq(qs.map(q=>q[k]).filter(Boolean)).sort(),filters[k])+'</select></label>').join('')+'</div>'}
@@ -78,8 +89,8 @@ function optionList(v,choice,revealed){
  return v.options.map((label,i)=>{
   const letter=String.fromCharCode(65+i),selected=i===choice;
   if(!revealed)return '<button aria-pressed="'+selected+'" class="option '+(selected?'chosen':'')+'" onclick="session.choice='+i+';persistSession();showQuestion()"><span class="optkey">'+letter+'</span>'+esc(label)+'</button>';
-  const correct=i===v.answer, cls=correct?'correct':selected?'incorrect':'neutral';
-  const verdict=correct?(selected?'✓ Correta · Sua resposta':'✓ Alternativa correta'):selected?'× Sua resposta · Incorreta':'';
+  const correct=i===v.answer, cls=correct?'correct':selected?'incorrect':'distractor';
+  const verdict=correct?(selected?'✓ Correta · Sua resposta':'✓ Alternativa correta'):selected?'× Sua resposta · Incorreta':'Alternativa incorreta';
   const reason=Array.isArray(v.reasons)?v.reasons[i]:'';
   return '<div class="option reviewed '+cls+'"><span class="optkey">'+letter+'</span><div>'+(verdict?'<b class="verdict">'+verdict+'</b>':'')+'<strong>'+esc(label)+'</strong>'+(reason?'<p>'+esc(reason)+'</p>':'')+'</div></div>';
  }).join('');
@@ -91,7 +102,7 @@ function correction(v,choice,essay='',q=null){
  return '<section class="solution">'+(essay?'<p class="feedback"><b>'+(disc?'Sua resposta':'Sua justificativa')+'</b><br>'+esc(essay)+'</p>':'')+
  '<h3>'+(disc?'Critérios de correção':'Comentário da questão')+'</h3>'+(v.reasons?.[v.answer]===v.why?'':'<p>'+esc(v.why)+'</p>')+
  (disc?'':optionList(v,choice,true))+
- references+'</section>';
+ (q?guideAtlasFold(topic(q.topic)):'')+references+'</section>';
 }
 function showQuestion(){
  const s=session,q=qby(s.ids[s.index]),v=stageQ(),disc=!v.options.length;
@@ -125,6 +136,7 @@ function practical(){
  return head('Área prática','Escolha um tema ou sorteie um caso para treinar sem conhecer o diagnóstico.',btn('Caso surpresa','startCase()',false,'flask'))+
  '<div class="panel"><label>Tema da estação<select onchange="selectedPractical=this.value;render()">'+options(catalog,n)+'</select></label><h2 class="sectiontitle">'+esc(n)+'</h2><p>'+qs.length+' questões · '+cases.length+(cases.length===1?' caso progressivo':' casos progressivos')+'</p>'+
  '<div class="actions">'+(cases.length?btn('Iniciar caso clínico','startCase('+arg(n)+')',true,'play'):'')+btn('Treinar questões do tema','start('+arg(qs.map(q=>q.id))+')')+'</div></div>'+
+ (t.guia?.figures?.length?'<div class="panel">'+guideAtlasFold(t,true)+'</div>':'')+guidePractical(t)+
  '<div class="panel"><details><summary>Checklist de anamnese, exame e conduta</summary>'+checklist+'</details></div>';
 }
 function checkItem(n,i,val){(db.checks[n]??=[])[i]=val;save()}
