@@ -3,7 +3,7 @@
 let row=null,epoch=0,queue=Promise.resolve(),expanded=true;
 const auth=()=>window.MASTER_AUTH, root=()=>document.getElementById('main-content');
 const el=(tag,txt,parent)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(parent)parent.append(n);return n;};
-const clear=()=>{document.getElementById('final-owner-link')?.remove();document.getElementById('final-owner-window')?.remove();epoch++;row=null;expanded=true;document.getElementById('master-private-panel')?.remove();};
+const clear=()=>{document.querySelector('.app-shell')?.removeAttribute('inert');document.body.classList.remove('final-window-open');document.getElementById('final-owner-link')?.remove();document.getElementById('final-owner-window')?.remove();epoch++;row=null;expanded=true;document.getElementById('master-private-panel')?.remove();};
 const active=()=>row&&auth()?.user()?.id===row.owner_id&&!document.documentElement.classList.contains('master-auth-locked')&&(!location.hash||location.hash==='#dashboard');
 function table(parent,heads,rows){const wrap=el('div',null,parent);wrap.style.overflowX='auto';const t=el('table',null,wrap),h=el('tr',null,el('thead',null,t));heads.forEach(x=>el('th',x,h));const b=el('tbody',null,t);rows.forEach(r=>{const tr=el('tr',null,b);r.forEach(x=>el('td',String(x),tr));});}
 function link(parent,title,url){const a=el('a',title,parent);a.href=url;a.target='_blank';a.rel='noopener noreferrer';}
@@ -83,6 +83,7 @@ function finalLink(container,home=false){
  a.href=finalURL;a.target='master_preparatorio_final';a.rel='opener';
  a.setAttribute('aria-label','PREPARATÓRIO FINAL (abre em outra aba)');
  a.title='PREPARATÓRIO FINAL · Abrir em outra aba';
+ a.addEventListener('click',event=>{if(document.getElementById('final-owner-window')&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();openFinal();}});
  const icon=el('span',null,a);icon.className='final-study-icon';icon.setAttribute('aria-hidden','true');
  icon.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7"/></svg>';
  const label=el('span',null,a);label.className='final-label';
@@ -90,18 +91,52 @@ function finalLink(container,home=false){
  if(home){el('small','Clínica Médica II · Questões, casos clínicos e revisões',label);el('span','Abrir preparatório',a).className='final-open';}
  return a;
 }
+function finalOwner(){return row&&auth()?.user()?.id===row.owner_id&&!document.documentElement.classList.contains('master-auth-locked');}
+let finalFocus=null,masterTitle='';
+function openFinal(){
+ if(!finalOwner())return;
+ finalFocus=document.activeElement;
+ const url=new URL(location.href);url.searchParams.set('janela','preparatorio-final');history.replaceState(null,'',url);
+ mountFinal();
+}
+function closeFinal(){
+ const wrap=document.getElementById('final-owner-window');if(!wrap)return;
+ wrap.hidden=true;document.body.classList.remove('final-window-open');document.querySelector('.app-shell')?.removeAttribute('inert');
+ const url=new URL(location.href);url.searchParams.delete('janela');history.replaceState(null,'',url);
+ document.title=masterTitle||'Estudo Master';
+ finalFocus?.isConnected&&finalFocus.focus();
+}
 function mountFinal(){
- if(!row||auth()?.user()?.id!==row.owner_id||document.documentElement.classList.contains('master-auth-locked'))return;
+ if(!finalOwner())return;
  styles();
  const nav=document.querySelector('#sidebar-nav');
  if(nav&&!document.getElementById('final-owner-link')){nav.before(finalLink(null));}
- if(new URLSearchParams(location.search).get('janela')!=='preparatorio-final'||document.getElementById('final-owner-window'))return;
- const wrap=el('section',null);wrap.id='final-owner-window';wrap.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b0e16;display:flex;flex-direction:column';
- const bar=el('div',null,wrap);bar.style.cssText='display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px;background:#151b26;color:white;font:600 14px system-ui';
- el('span','PREPARATÓRIO FINAL',bar);const back=el('a','Voltar ao Estudo Master',bar);back.href='./index.html';back.style.color='#74e8cf';
- const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/';frame.title='PREPARATÓRIO FINAL';frame.style.cssText='width:100%;flex:1;min-height:0;border:0';
- document.body.append(wrap);document.title='PREPARATÓRIO FINAL · Estudo Master';
+ if(new URLSearchParams(location.search).get('janela')!=='preparatorio-final')return;
+ let wrap=document.getElementById('final-owner-window');
+ if(!wrap){
+  masterTitle=document.title;
+  wrap=el('section',null);wrap.id='final-owner-window';wrap.setAttribute('aria-label','Preparatório Final do Clínica Master');
+  const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/?v=master-design-20261206';frame.title='PREPARATÓRIO FINAL · Clínica Master';
+  document.body.append(wrap);
+ }
+ wrap.hidden=false;if(!document.body.classList.contains('final-window-open'))document.body.classList.add('final-window-open');document.querySelector('.app-shell')?.setAttribute('inert','');
+ if(document.title!=='PREPARATÓRIO FINAL · Estudo Master')document.title='PREPARATÓRIO FINAL · Estudo Master';
 }
+window.MasterFinal={
+ open:openFinal,
+ back:closeFinal,
+ async lesson(course,id,chapter=0){
+  if(!finalOwner())return;
+  const token=epoch;
+  const route=course==='p1'?'p1topic':course==='p2'?'topic':course==='final'?'superfoco':course;
+  await window.RouteAssets?.ensure(route);
+  if(token!==epoch||!finalOwner())return;
+  closeFinal();
+  if(course==='p1'||course==='p2')window.navigate?.(route,id,chapter);
+  else if(course==='final')window.SuperFoco?.open('final',id);
+  else window.navigate?.(route);
+ }
+};
 function mount(){mountFinal();if(!active()||!root()||document.getElementById('master-private-panel'))return;const r=row.report,p=row.progress||(row.progress={});const panel=el('section');panel.id='master-private-panel';panel.className='card pad';panel.style.cssText='margin:0 0 20px;border:2px solid #398080;border-radius:18px;padding:clamp(14px,3vw,28px)';root().prepend(panel);styles();el('small','🔒 MASTER PRIVATE • Exclusivo do proprietário',panel);el('h2',r.title,panel);el('p',r.intro,panel);const toggle=el('button',expanded?'Recolher análise':'Abrir análise completa',panel);toggle.className='btn primary';toggle.type='button';toggle.setAttribute('aria-expanded',String(expanded));const body=el('div',null,panel);body.hidden=!expanded;toggle.onclick=()=>{expanded=!expanded;body.hidden=!expanded;toggle.textContent=expanded?'Recolher análise':'Abrir análise completa';toggle.setAttribute('aria-expanded',String(expanded));};
 el('h3','1. Provas anteriores',body);r.exams.forEach(([name,id,topics])=>{el('h4',name,body);table(body,['Questão identificada','Tema'],topics.map((x,i)=>[i+1,x]));link(body,'Abrir prova original','https://drive.google.com/file/d/'+id+'/view');});
 el('h3','2. Frequência histórica — 22 questões',body);bars(body,r.frequency,22);table(body,['Área','Questões','Frequência'],r.frequency.map(([x,n])=>[x,n,(n/22*100).toFixed(1)+'%']));

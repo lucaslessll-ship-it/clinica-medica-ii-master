@@ -1,59 +1,124 @@
 'use strict';
 
-function guideSection(s) {
-  const paragraphs = Array.isArray(s.p) ? s.p : [s.p].filter(Boolean);
-  const table = s.table;
-  return '<details class="guide-fold"><summary>'+esc(s.h)+'</summary>'+
-    paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')+
-    (s.list?.length ? '<ul>'+s.list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '')+
-    (table?.rows?.length ? '<div class="scroll"><table><thead><tr>'+table.head.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
-      table.rows.map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>' : '')+
-    (s.after ? '<p>'+esc(s.after)+'</p>' : '')+'</details>';
+// Presentation preserves the original clinical wording and escapes stored content.
+function guideRich(text) {
+  return esc(text).replace(/(?:[≥≤]\s*)?\b\d+(?:[.,]\d+)?(?:[–-]\d+(?:[.,]\d+)?)?\s*(?:mmol\/L|mm³|mmHg|g\/dL|mg\/dL|g\/kg|mg\/kg|microgramas|mg|g|mL|mm|cm|%|U\/kg\/h)\b/g,'<strong>$&</strong>');
 }
 
-function guideBlock(title,body) {
-  return body ? '<section class="guide-block"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p></section>' : '';
+function guidePoints(text) {
+  if (!text) return '';
+  const parts=typeof Intl.Segmenter==='function'
+    ? [...new Intl.Segmenter('pt-BR',{granularity:'sentence'}).segment(String(text))].map(s=>s.segment.trim()).filter(Boolean)
+    : [String(text)];
+  return '<ul class="guide-points">'+parts.map(p=>'<li>'+guideRich(p)+'</li>').join('')+'</ul>';
+}
+
+function guideSection(s) {
+  const paragraphs=Array.isArray(s.p)?s.p:[s.p].filter(Boolean);
+  const table=s.table;
+  return '<details class="guide-fold"><summary>'+esc(s.h)+'</summary>'+
+    paragraphs.map(guidePoints).join('')+
+    (s.list?.length?'<ul class="guide-points">'+s.list.map(x=>'<li>'+guideRich(x)+'</li>').join('')+'</ul>':'')+
+    (table?.rows?.length?'<div class="scroll"><table><thead><tr>'+table.head.map(c=>'<th scope="col">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+      table.rows.map(row=>'<tr>'+row.map(c=>'<td>'+guideRich(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+
+    (s.after?guidePoints(s.after):'')+'</details>';
+}
+
+function guideBlock(title,body,kind='detail',icon='book',id='') {
+  return body?'<section class="guide-block" data-kind="'+kind+'"'+(id?' id="'+id+'"':'')+'><h3>'+I(icon)+esc(title)+'</h3>'+guidePoints(body)+'</section>':'';
 }
 
 function guideSources(t) {
   const links=new Map();
-  for (const ref of t.guia.refs||[]) if (/^https:\/\//.test(ref.url)) links.set(ref.url,ref.title);
-  for (const url of [t.source,...(window.fontesTreino[t.name]||[])]) {
-    if (/^https:\/\//.test(url)&&!links.has(url)) links.set(url,new URL(url).hostname);
+  for(const ref of t.guia.refs||[])if(/^https:\/\//.test(ref.url))links.set(ref.url,ref.title);
+  for(const url of [t.source,...(window.fontesTreino[t.name]||[])]) {
+    if(/^https:\/\//.test(url)&&!links.has(url))links.set(url,new URL(url).hostname);
   }
   return '<details class="guide-fold"><summary>Fontes para conferir</summary><ul>'+[...links].map(([url,title])=>
     '<li><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a></li>').join('')+'</ul></details>';
 }
 
+const masterLessons={
+  'Cirrose e complicações':['final','cirrose',0],
+  'Arritmias e ECG':['p1','p1arr',0],
+  'Síncope e convulsão':['p2','neuro1',0],
+  'Síndrome de Guillain-Barré':['p2','neuro2',0],
+  'Doença celíaca':['p2','gastro',1],
+  'Emergências oncológicas':['p2','onco',0],
+  'Lúpus e nefrite':['p2','reuma2',0],
+  'Miastenia':['p2','neuro3',1],
+  'Bradiarritmias e bloqueios AV':['p1','p1arr',3],
+  'Hipertensão renovascular':['p1','p1has',3],
+  'Hipófise e prolactina':['p1','p1neuro',1],
+  'Mieloma':['p2','hema',2],
+  'Síndrome de Cushing':['p1','p1neuro',2],
+  'Nódulo tireoidiano':['p1','p1tir2',0],
+  'Esclerose múltipla':['p2','neuro3',0],
+  'Leucemia mieloide crônica':['p2','hema',0],
+  'Tireoidites':['p1','p1tir1',2],
+  'Insuficiência adrenal':['p1','p1neuro',0],
+  'Câncer colorretal':['p2','gastro',2],
+  'Doença inflamatória intestinal':['p2','gastro',0],
+  'Linfomas':['p2','hema',1],
+  'Conceitos básicos em telemedicina':['p1','p1tele',0],
+  'Principais infecções na Clínica Médica':['p1','p1inf',0],
+  'Hipertensão arterial em situações especiais':['p1','p1has',0],
+  'Diabetes em situações especiais':['p1','p1dm',0],
+  'Miopatias inflamatórias':['p2','reuma1',0],
+  'Esclerose sistêmica':['p2','reuma1',1],
+  'Síndrome de Sjögren':['p2','reuma1',2],
+  'Síndrome antifosfolípide':['p2','reuma2',1],
+  'Vasculites':['p2','reuma2',2]
+};
+
+function guideMasterLink(t) {
+  const lesson=masterLessons[t.name];
+  if(!lesson)return '';
+  return '<div class="lesson-links"><p>Continue este tema nas aulas do Clínica Master.</p>'+
+    btn('Abrir aula no Clínica Master','openMasterLesson('+lesson.map(arg).join(',')+')',false,'book')+'</div>';
+}
+
+function guideJumps(links) {
+  return '<nav class="guide-jumps" aria-label="Seções da leitura">'+links.map(([id,label])=>
+    '<a href="#'+id+'" onclick="event.preventDefault();document.getElementById('+arg(id)+').scrollIntoView({block:\'start\',behavior:document.body.classList.contains(\'reduce-motion\')?\'instant\':\'auto\'})">'+esc(label)+'</a>').join('')+'</nav>';
+}
+
 function guideTheory(t) {
   const g=t.guia;
-  if (!g) return '<p>'+esc(t.theory)+'</p>';
-  return '<div class="guide"><h2>O essencial para a final</h2><p class="guide-lead">'+esc(g.essential)+'</p><p>'+esc(t.theory)+'</p>'+
-    guideBlock('O que diferencia as hipóteses',g.differential)+guideBlock('Exames e achados esperados',g.tests)+
-    guideBlock('Conduta inicial',g.treat)+guideBlock('Reavaliação e seguimento',g.follow)+
-    '<h3 class="sectiontitle">Aprofundar o tema</h3>'+g.sections.map(guideSection).join('')+guideSources(t)+'</div>';
+  if(!g)return '<div class="guide">'+guidePoints(t.theory)+guideMasterLink(t)+'</div>';
+  return '<div class="guide">'+guideJumps([['theory-essential','Essencial'],['theory-decisions','Decisões'],['theory-depth','Aprofundar']])+
+    '<section id="theory-essential"><h2>O essencial para a final</h2><p class="guide-lead">'+guideRich(g.essential)+'</p><div class="guide-intro">'+guidePoints(t.theory)+'</div></section>'+
+    '<div class="guide-grid" id="theory-decisions">'+guideBlock('O que diferencia as hipóteses',g.differential,'detail','target')+
+    guideBlock('Exames e achados esperados',g.tests,'detail','flask')+'</div>'+
+    guideBlock('Conduta inicial',g.treat,'action','bolt')+guideBlock('Reavaliação e seguimento',g.follow,'watch','loop')+
+    '<section id="theory-depth"><h3 class="sectiontitle">Aprofundar o tema</h3>'+g.sections.map(guideSection).join('')+'</section>'+
+    guideMasterLink(t)+guideSources(t)+'</div>';
 }
 
 function guideMethod() {
-  return '<details class="guide-fold"><summary>Como construir e defender uma hipótese</summary><ol>'+
-    '<li><strong>Resuma em uma frase.</strong> Una perfil do paciente, tempo de evolução, síndrome e achado de gravidade.</li>'+
-    '<li><strong>Proponha alternativas.</strong> Nomeie a causa mais provável, uma concorrente e a condição perigosa que precisa excluir.</li>'+
-    '<li><strong>Faça uma previsão.</strong> Diga qual pergunta, manobra ou exame favoreceria uma hipótese sobre a outra. Descreva como o resultado alteraria a sua decisão.</li>'+
-    '<li><strong>Feche a apresentação.</strong> “Minha principal hipótese é ___ porque ___. Preciso excluir ___ por ___. Vou ___ agora e reavaliar ___.” Registre como não investigado o dado que ainda falta.</li></ol></details>';
+  return '<details class="guide-fold"><summary>Como construir e defender uma hipótese</summary>'+
+    '<ol class="guide-route">'+
+    '<li><strong>Síndrome</strong>Resuma perfil, tempo de evolução, síndrome e gravidade em uma frase.</li>'+
+    '<li><strong>Hipóteses</strong>Escolha a causa mais provável, uma concorrente e a condição perigosa a excluir.</li>'+
+    '<li><strong>Discriminador</strong>Defina a pergunta, a manobra ou o exame que mudaria sua decisão.</li>'+
+    '<li><strong>Decisão</strong>Apresente a primeira conduta e o que vai reavaliar.</li></ol>'+
+    '<p>“Minha principal hipótese é ___ porque ___. Preciso excluir ___ por ___. Vou ___ agora e reavaliar ___.” Registre como não investigado o dado que ainda falta.</p></details>';
 }
 
 function guidePractical(t) {
   const g=t.guia;
-  if (!g) return '';
+  if(!g)return '';
   const stations=g.cases.map((c,i)=>'<details class="guide-fold"><summary>Estação '+(i+1)+'</summary><p class="guide-lead">'+esc(c.case)+'</p>'+
     '<p>Apresente a síndrome, a hipótese mais provável, uma alternativa e a primeira decisão. Qual achado mudaria a sua conduta?</p>'+
-    '<details class="guide-key"><summary>Conferir o raciocínio</summary>'+guideBlock('Síntese',c.cl)+guideBlock('Diferenciais',c.diff)+
-    guideBlock('Investigação',c.dx)+guideBlock('Conduta',c.plan)+guideBlock('O que vigiar',c.risk)+'</details></details>').join('');
+    '<details class="guide-key"><summary>Conferir o raciocínio</summary>'+guideBlock('Síntese',c.cl,'detail','clip')+guideBlock('Diferenciais',c.diff,'detail','target')+
+    guideBlock('Investigação',c.dx,'detail','flask')+guideBlock('Conduta',c.plan,'action','bolt')+guideBlock('O que vigiar',c.risk,'watch','alert')+'</details></details>').join('');
   return '<section class="panel guide"><h2>À beira do leito</h2><p>Apresente-se, confirme a identificação, explique a avaliação e peça consentimento. Em instabilidade, priorize suporte e ajuda.</p>'+
-    guideBlock('Anamnese · como perguntar',g.history)+guideBlock('Exame físico · como executar',g.exam)+
-    guideMethod()+guideBlock('Hipóteses neste tema',g.differential)+guideBlock('Exames e resultados esperados',g.tests)+
-    guideBlock('Conduta e tratamento',g.treat)+guideBlock('Reavaliação',g.follow)+
-    '<h3 class="sectiontitle">Treino oral da estação</h3>'+stations+guideSources(t)+'</section>';
+    guideJumps([['bedside-history','Anamnese'],['bedside-exam','Exame físico'],['bedside-plan','Conduta'],['bedside-stations','Estações']])+
+    '<div class="guide-grid">'+guideBlock('Anamnese · como perguntar',g.history,'detail','clip','bedside-history')+
+    guideBlock('Exame físico · como executar',g.exam,'detail','heart','bedside-exam')+'</div>'+
+    guideMethod()+'<div class="guide-grid">'+guideBlock('Hipóteses neste tema',g.differential,'detail','target')+guideBlock('Exames e resultados esperados',g.tests,'detail','flask')+'</div>'+
+    guideBlock('Conduta e tratamento',g.treat,'action','bolt','bedside-plan')+guideBlock('Reavaliação',g.follow,'watch','loop')+
+    '<section id="bedside-stations"><h3 class="sectiontitle">Treino oral da estação</h3>'+stations+'</section>'+guideMasterLink(t)+guideSources(t)+'</section>';
 }
 
 function guideAtlas(t,blind=false) {
