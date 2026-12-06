@@ -136,3 +136,13 @@ body[data-theme="dark"] .focus-ponto{border-color:#6b3a3a}
 .focus-float[data-mode=curto][data-running=true],.focus-float[data-mode=longo][data-running=true]{border-color:#0b5f57}
 body[data-theme="dark"] .focus-top[data-mode=curto][data-running=true],body[data-theme="dark"] .focus-top[data-mode=longo][data-running=true]{background:#214d45;color:#c8f4e7;border-color:#5bbfae}
 body[data-theme="dark"] .focus-top[data-mode=curto] .focus-top-label,body[data-theme="dark"] .focus-top[data-mode=longo] .focus-top-label{color:#8fe0cf}
+
+/* Remaining time: a responsive countdown ring, driven by FocusTimer. */
+.focus-panel-ring{position:relative;display:grid;place-items:center;width:min(220px,100%);aspect-ratio:1;margin:20px auto 14px;color:var(--green2,#0b5f57)}
+.focus-ring-svg{display:block;width:100%;height:100%;grid-area:1/1;overflow:visible;pointer-events:none}
+.focus-ring-track{stroke:var(--line,#deded4)}
+.focus-ring-progress{stroke:currentColor;stroke-linecap:butt}
+.focus-panel-ring[data-mode=curto],.focus-panel-ring[data-mode=longo]{color:#15867a}
+.focus-panel-ring .focus-panel-time{grid-area:1/1;z-index:1;margin:0!important;line-height:1.15;font-size:clamp(30px,8vw,44px)!important;font-weight:650}
+body[data-theme="dark"] .focus-panel-ring{color:#8fe0cf}
+body[data-theme="dark"] .focus-panel-ring[data-mode=curto],body[data-theme="dark"] .focus-panel-ring[data-mode=longo]{color:#5bbfae}
