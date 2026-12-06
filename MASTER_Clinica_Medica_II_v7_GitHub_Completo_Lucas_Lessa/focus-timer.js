@@ -140,9 +140,17 @@ const FocusTimer=(()=>{
     return restantes<=0?'Próxima pausa é a longa.'
       :`${state.feitos} de ${state.rodada} blocos até a pausa longa`;
   }
+  // Visual fraction uses the existing clock; no independent timer or storage.
+  const ringOffset=()=>100*(1-Math.max(0,Math.min(1,state.remainingMs/duracao(state.mode))));
   function panel(){
     return `<div class="focus-modos" role="group" aria-label="Etapa do pomodoro">${Object.entries(MODOS).map(([id,rotulo])=>`<button type="button" class="focus-modo" data-focus-mode-tab="${id}" aria-pressed="${state.mode===id}" onclick="FocusTimer.trocarModo('${id}')">${rotulo}</button>`).join('')}</div>
-    <p class="focus-panel-time" data-focus-time>${format(state.remainingMs)}</p>
+    <div class="focus-panel-ring" data-mode="${state.mode}">
+      <svg class="focus-ring-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <circle class="focus-ring-track" cx="100" cy="100" r="88" fill="none" stroke-width="9"/>
+        <circle class="focus-ring-progress" data-focus-ring cx="100" cy="100" r="88" fill="none" stroke-width="9" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${ringOffset()}" transform="rotate(-90 100 100)"/>
+      </svg>
+      <p class="focus-panel-time" data-focus-time>${format(state.remainingMs)}</p>
+    </div>
     <p class="focus-ciclo"><span class="focus-pontos" data-focus-dots aria-hidden="true">${pontos()}</span><span data-focus-ciclo-texto>${textoCiclo()}</span></p>
     <div class="btn-row"><button class="btn primary" data-focus-toggle onclick="FocusTimer.toggle()" type="button">${running?'Pausar':'Começar'}</button><button class="btn" onclick="FocusTimer.reset()" type="button">Reiniciar etapa</button><button class="btn" onclick="FocusTimer.pular()" type="button">Pular etapa</button></div>
     <p class="subtle">O tempo é registrado enquanto o pomodoro roda, inclusive ao navegar entre aulas. Ao recarregar ou fechar, a etapa fica pausada e o tempo já salvo é preservado.</p>
@@ -313,6 +321,8 @@ const FocusTimer=(()=>{
     if(!state)return;
     const label=format(state.remainingMs);
     document.querySelectorAll('[data-focus-time],#timer-count').forEach(el=>el.textContent=label);
+    document.querySelectorAll('[data-focus-ring]').forEach(el=>el.setAttribute('stroke-dashoffset',String(ringOffset())));
+    document.querySelectorAll('.focus-panel-ring').forEach(el=>el.dataset.mode=state.mode);
     document.querySelectorAll('[data-focus-toggle],#timer-toggle').forEach(el=>{el.textContent=running?'Pausar':remotoAtivo()?'Assumir aqui':'Começar';el.setAttribute('aria-label',running?'Pausar pomodoro':'Iniciar pomodoro');});
     document.querySelectorAll('[data-focus-mode-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.focusModeTab===state.mode)));
     document.querySelectorAll('[data-focus-duration]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.focusDuration)===state.minutes)));

@@ -213,3 +213,25 @@ test('etapas podem ser trocadas e puladas pelo painel',async()=>{
  assert.equal(await p.locator('[data-focus-dots] .focus-ponto').count(),4);
  await t.close();
 });
+
+
+test('anel do pomodoro representa o tempo restante em todas as etapas',async()=>{
+ const t=await abrir(390),p=t.page;
+ try{
+  await p.evaluate(()=>HIG.openTimer());
+  await p.waitForSelector('[data-focus-ring]');
+  const offset=()=>p.locator('[data-focus-ring]').getAttribute('stroke-dashoffset').then(Number);
+  for(const [mode,minutes] of [['foco',25],['curto',5],['longo',15]]){
+   await p.evaluate(({mode,minutes})=>{FocusTimer.pause();HIG.saveFocus({...FocusTimer.status(),mode,remainingMs:minutes*60000/2});FocusTimer.reload();},{mode,minutes});
+   assert.equal(await offset(),50);
+   assert.equal(await p.locator('.focus-panel-ring').getAttribute('data-mode'),mode);
+   await p.evaluate(()=>FocusTimer.reset());assert.equal(await offset(),0);
+  }
+  await p.evaluate(()=>{FocusTimer.trocarModo('foco');FocusTimer.reset();});
+  await p.evaluate(()=>FocusTimer.toggle());
+  await p.waitForFunction(()=>Number(document.querySelector('[data-focus-ring]').getAttribute('stroke-dashoffset'))>0);
+  await p.evaluate(()=>FocusTimer.pause());
+  const paused=await offset();await p.waitForTimeout(1100);assert.equal(await offset(),paused);
+  await p.evaluate(()=>FocusTimer.reset());assert.equal(await offset(),0);
+ }finally{await t.close();}
+});
