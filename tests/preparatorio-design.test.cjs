@@ -125,6 +125,10 @@ test('mobile reading, feedback, atlas and account persistence work in both appea
  assert.equal(await frame.locator('.atlas-surface.zoomed').count(),1);
  await frame.getByRole('button',{name:'Fechar',exact:true}).click();
  await frame.evaluate(()=>selectPractical('Arritmias e ECG'));
+ await frame.getByRole('link',{name:'Pular para o conteúdo',exact:true}).focus();
+ await frame.getByRole('link',{name:'Pular para o conteúdo',exact:true}).press('Enter');
+ assert.equal(await frame.evaluate(()=>location.hash),'#pratica');
+ assert.equal(await frame.evaluate(()=>document.activeElement.id),'main');
  await frame.getByText('Checklist de anamnese, exame e conduta',{exact:true}).click();
  await frame.getByRole('checkbox').first().check();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('design-state')||'{}').estado?.checks?.['Arritmias e ECG']?.[0]);
