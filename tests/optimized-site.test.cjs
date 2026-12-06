@@ -25,6 +25,35 @@ test('built site loads courses on demand, retries network failure and preserves 
  }
  assert.deepEqual(errors,[]);await context.close();
 });
+test('trilha da final abre Cirrose pela busca e preserva o treino após recarregar',async t=>{
+ const {page:p,context}=await open();
+ t.after(()=>context.close());
+ await p.evaluate(()=>navigate('superfoco'));
+ await p.getByRole('heading',{name:/Final teórica · Clínica Médica II/}).waitFor();
+ const catalog=await p.evaluate(()=>SuperFoco.catalog().filter(item=>item.course==='final'));
+ assert.equal(new Set(catalog.map(item=>item.id)).size,catalog.length);
+ assert.ok(catalog.every(item=>item.sources.length>0));
+ const search=p.getByRole('searchbox',{name:'Escolha seu assunto'});
+ await search.pressSequentially('cirrose');
+ assert.equal(await search.inputValue(),'cirrose');
+ await p.getByRole('button',{name:'10 desafios',exact:true}).click();
+ await p.getByRole('button',{name:/Cirrose, ascite e icterícia/}).click();
+ await p.getByRole('heading',{name:/Paciente internado com cirrose/}).waitFor();
+ assert.equal(await p.getByRole('heading',{name:'Modelo de resposta'}).count(),0);
+ await p.locator('#sf-answer').fill('Paracentese diagnóstica');
+ await p.reload();
+ await p.waitForFunction(()=>document.getElementById('master-auth')?.hidden);
+ assert.equal(await p.locator('#sf-answer').inputValue(),'Paracentese diagnóstica');
+ await p.getByRole('button',{name:'Alta',exact:true}).click();
+ await p.getByRole('button',{name:/Conferir meu raciocínio/}).click();
+ await p.getByRole('heading',{name:'Modelo de resposta'}).waitFor();
+ assert.match(await p.locator('.sf-answer').innerText(),/GASA/);
+ await p.getByText('Referências clínicas',{exact:true}).click();
+ await p.getByRole('link',{name:/AASLD · Ascite/}).waitFor();
+ await p.getByRole('button',{name:'Completo',exact:true}).click();
+ await p.getByRole('heading',{name:/410 neutrófilos/}).waitFor();
+});
+
 test('FSRS survives JSON sync, adapts to ratings and keeps legacy history',async()=>{
  const {page:p,context}=await open();const result=await p.evaluate(()=>{
  const now=new Date('2026-11-16T15:00:00Z');const high=MasterScheduler.next(null,{correct:true,confidence:'Alta',now}),low=MasterScheduler.next(null,{correct:true,confidence:'Baixa',now}),help=MasterScheduler.next(null,{correct:true,helped:true,now});

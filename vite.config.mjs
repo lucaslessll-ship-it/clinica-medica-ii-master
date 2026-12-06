@@ -9,7 +9,7 @@ import {runInNewContext} from 'node:vm';
 const app='MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa';
 const cirQuestions=['cir-quality-v2.css','cir_questions.js','cir-quality-v2.js'];
 const micro=['micro-lab.css','amr-uro-data.js','micro-interpret.js','micro-course-data.js','micro-lab.js'];
-const focus=['super-foco.css','super-foco.js'];
+const focus=['super-foco.css','super-foco-final.js','super-foco.js'];
 const groups={
  ecg:['ecg-course.js'],hemo:['hemo-course.js'],rad:['rad-course.js'],
  atb:[...micro,'atb-course.js'],micro,

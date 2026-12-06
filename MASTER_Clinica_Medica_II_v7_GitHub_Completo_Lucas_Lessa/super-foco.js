@@ -17,7 +17,7 @@ function load(){
  return empty();
 }
 let state=load(),owner=username(),selection={course:'osce',topic:'',mixed:false},stage='catalog',search='',focusPhase='challenge',loadingMessage='';
-const courseTitles={osce:'OSCE · Clínica Médica',pocus:'POCUS · Estações',p2:'Clínica Médica II · P2',p1:'Clínica Médica · P1',cir:'Cirurgia',ue:'Urgência e Emergência'};
+const courseTitles={final:'Final teórica · Clínica Médica II',osce:'OSCE · Clínica Médica',pocus:'POCUS · Estações',p2:'Clínica Médica II · P2',p1:'Clínica Médica · P1',cir:'Cirurgia',ue:'Urgência e Emergência'};
 if(state.session?.status==='active'){
  selection={course:state.session.course,topic:state.session.topic,mixed:!!state.session.mixed};
  stage='exercise';
@@ -60,8 +60,18 @@ function enrich(base,deep,topic,part){
  });
  return out;
 }
+function finalChallenges(){
+ const {groups=[],sources={}}=window.SuperFocoFinal||{};
+ return groups.flatMap(group=>group.stations.flatMap(station=>station.cases.map(item=>
+  question('final:'+station.id+':'+item.id+':v1','final',station.id,station.title,item.prompt,item.answer,'',
+   item.kind||'aplicacao',group.id==='maxima'?'alta':'media',group.label+' · Caso autoral', {
+    criteria:item.criteria,pitfall:item.pitfall,transfer:item.transfer,
+    sources:item.sources.map(id=>sources[id]).filter(Boolean)
+   })
+  ).filter(Boolean)));
+}
 function catalog(){
- const entries=[],weakOsce=new Set((window.OSCEPilot?.weakItems?.()||[]).map(x=>'osce:'+x.st.number+':'+x.q.id));
+ const entries=finalChallenges(),weakOsce=new Set((window.OSCEPilot?.weakItems?.()||[]).map(x=>'osce:'+x.st.number+':'+x.q.id));
  const osce=window.OSCEPilot?.bank?.()||[];
  for(const st of osce){
   const course=st.pocusOrder?'pocus':'osce',topic=String(st.number);
@@ -145,7 +155,7 @@ function priority(x){
 }
 function candidatePool(course,topic,mixed){
  const items=catalog().filter(x=>x.course===course&&(x.priority!=='excluida'||(topic&&x.topic===topic))&&(!topic||mixed||x.topic===topic))
-  .sort((a,b)=>priority(a)-priority(b)||a.id.localeCompare(b.id));
+  .sort((a,b)=>priority(a)-priority(b)||(course==='final'?0:a.id.localeCompare(b.id)));
  if(!mixed||!topic)return items;
  // Interleaving de assuntos de uma mesma disciplina, mantendo a seleção inicial pertinente.
  const primary=items.filter(x=>x.topic===topic),others=items.filter(x=>x.topic!==topic);
@@ -204,7 +214,12 @@ function setLength(n){
 }
 function setMixed(value){state.settings.mixed=!!value;persist();rerender();}
 function toggleMix(value){setMixed(value);inform('A intercalação será aplicada na próxima sessão para preservar a atual.');}
-function searchSet(value){search=String(value||'').slice(0,80);rerender();}
+function searchSet(value){
+ const input=document.getElementById('sf-search'),caret=input?.selectionStart;
+ search=String(value||'').slice(0,80);rerender();
+ const next=document.getElementById('sf-search');
+ if(next&&input){next.focus({preventScroll:true});if(caret!=null)next.setSelectionRange(caret,caret);}
+}
 function input(v){const n=currentNote();if(!n||n.phase!=='challenge')return;n.draft=String(v||'').slice(0,5000);persist();}
 function mirrorInput(v){const n=currentNote();if(!n||n.phase!=='mirror')return;n.mirror=String(v||'').slice(0,5000);persist();}
 function connectionInput(v){const n=currentNote();if(!n||n.phase!=='connection')return;n.connection=String(v||'').slice(0,5000);persist();}
@@ -268,12 +283,23 @@ function techniques(){
   '<li><strong>Velcro de Conceitos:</strong> conecte o tema a outro conhecimento e a uma situação clínica.</li></ol>'+
   '<p>São estratégias de aprendizagem; nenhuma delas garante desempenho específico ou elimina a procrastinação. A entrada de um único desafio reduz a barreira inicial.</p></details>';
 }
+const normalizeSearch=text=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function stationButtons(items){
+ return '<div class="sf-topics">'+items.map(x=>
+  '<button type="button" onclick="SuperFoco.choose(\''+esc(x.course)+'\',\''+esc(x.topic)+'\')"><strong>'+esc(x.title)+'</strong><span>'+x.count+' desafios · Começar o treino</span></button>'
+ ).join('')+'</div>';
+}
 function catalogPage(){
- const items=topics().filter(x=>!search||[x.title,courseTitles[x.course]].join(' ').toLowerCase().includes(search.toLowerCase()));
+ const term=normalizeSearch(search.trim());
+ const items=topics().filter(x=>normalizeSearch(x.title+' '+courseTitles[x.course]).includes(term));
  const byCourse=Object.keys(courseTitles).map(course=>{
   const found=items.filter(x=>x.course===course);if(!found.length)return '';
-  return '<section class="sf-group"><h2>'+esc(courseTitles[course])+' <small>'+found.length+' temas</small></h2><div class="sf-topics">'+found.map(x=>
-   '<button type="button" onclick="SuperFoco.choose(\''+esc(x.course)+'\',\''+esc(x.topic)+'\')"><strong>'+esc(x.title)+'</strong><span>'+x.count+' desafios · Começar o treino</span></button>').join('')+'</div></section>';
+  const sections=course==='final'?window.SuperFocoFinal.groups.map(group=>{
+   const matches=group.stations.map(station=>found.find(x=>x.topic===station.id)).filter(Boolean);
+   return matches.length?'<h3>'+esc(group.label)+'</h3>'+stationButtons(matches):'';
+  }).join(''):stationButtons(found);
+  return '<section class="sf-group"><h2>'+esc(courseTitles[course])+' <small>'+found.length+' temas</small></h2>'+
+   (course==='final'?'<p>Casos autorais de recuperação ativa para P1 e P2, ordenados pela análise das finais. Use o Banco de Questões para simular o formato objetivo.</p>':'')+sections+'</section>';
  }).join('');
  const all=catalog(),due=all.filter(x=>status(x)==='vencida').length,done=all.filter(x=>!!state.records[x.id]).length;
  const run=session(),resumeButton=run?.status==='active'&&run.items?.length?
@@ -284,8 +310,8 @@ function catalogPage(){
   '<div class="sf-launch-options" role="group" aria-label="Quantidade de desafios por sessão">'+[[1,'1 desafio'],[5,'5 desafios'],[10,'10 desafios']].map(z=>
    '<button type="button" class="sf-length-choice" aria-pressed="'+(state.settings.size===z[0])+'" onclick="SuperFoco.setLength('+z[0]+')">'+z[1]+'</button>').join('')+'</div>'+
   '<label class="sf-mix-setting"><input type="checkbox" '+(state.settings.mixed?'checked ':'')+'onchange="SuperFoco.setMixed(this.checked)"> Intercalar assuntos da mesma disciplina</label></section>'+
-  techniques()+'<label class="sf-search">Escolha seu assunto<input type="search" placeholder="Buscar disciplina ou assunto" value="'+esc(search)+'" oninput="SuperFoco.searchSet(this.value)"></label>'+
-  byCourse+'</div>';
+  techniques()+'<label class="sf-search">Escolha seu assunto<input id="sf-search" type="search" placeholder="Buscar disciplina ou assunto" value="'+esc(search)+'" oninput="SuperFoco.searchSet(this.value)"></label>'+
+  (byCourse||'<p role="status">Nenhum tema encontrado.</p>')+'</div>';
 }
 function navPanel(run){
  const complete=run.items.filter(x=>run.notes[x.id]?.grade!==undefined).length;
@@ -357,10 +383,11 @@ function feedbackPage(x,n){
  return '<section class="sf-question sf-feedback"><p class="eyebrow">FEEDBACK FORMATIVO · ETAPA 2</p><h2>Compare seu raciocínio com o esperado</h2>'+
   '<div class="sf-attempt"><strong>Sua tentativa</strong><p>'+esc(n.draft)+'</p></div>'+
   '<div class="sf-answer"><h3>Modelo de resposta</h3><p>'+esc(x.answer)+'</p>'+listenButton('answer')+'</div>'+
-  rationalePanel(x)+
+  rationalePanel(x)+(x.course==='final'?'<details class="sf-deep"><summary>Referências clínicas</summary><ul>'+
+   x.sources.filter(source=>/^https:\/\//.test(source.url||'')).map(source=>'<li><a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+'</a></li>').join('')+'</ul></details>':'')+
   '<div class="sf-action-row"><button type="button" class="btn primary" onclick="SuperFoco.mirror()">Agora explicar sem olhar →</button>'+
   '<button type="button" class="btn" onclick="SuperFoco.connect()">Criar uma conexão clínica</button>'+
-  '<button type="button" class="btn ghost" onclick="SuperFoco.openSource()">↗ Aula completa e referências</button></div>'+
+  (x.course==='final'?'':'<button type="button" class="btn ghost" onclick="SuperFoco.openSource()">↗ Aula completa e referências</button>')+'</div>'+
   gradePanel()+'</section>';
 }
 function mirrorPage(x,n){
