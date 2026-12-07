@@ -23,12 +23,16 @@ function bank(){
  }
  return catalogQuestions;
 }
-function qby(id){bank();return questionsById.get(id)||hacQuestion(id)}
+// An old session must display the question and key that the student actually answered.
+const archivedQuestions = new Map((window.TOPICS || []).flatMap(t =>
+ (t.archivedQuestions || []).map(q => [q.id, q])
+));
+function qby(id){bank();return questionsById.get(id)||archivedQuestions.get(id)||hacQuestion(id)}
 const names=()=>[...new Set([...(window.TOPICS||[]).map(t=>t.name),...bank().map(q=>q.topic)])];
 const topic=n=>(window.TOPICS||[]).find(t=>t.name===n)||{name:n,specialty:'Clínica Médica',theory:'Inclua suas observações deste tema em Meus materiais.',quick:'Revise os erros registrados e reconstrua o raciocínio.',check:['Organizar a anamnese','Descrever o exame físico','Justificar a hipótese','Antecipar os achados','Propor a conduta']};
 const dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), plus=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dateKey(d)}, fmt=(d,opts)=>new Date(d).toLocaleDateString('pt-BR',opts),today=()=>dateKey(), uniq=a=>[...new Set(a)];
 const attempts=n=>db.attempts.filter(a=>typeof a.ok==='boolean'&&(!n||a.topic===n)), hist=()=>bank().filter(q=>q.historical), pct=a=>a.length?Math.round(100*a.filter(x=>x.ok).length/a.length):0;
-function matrix(n){let a=attempts(n),b=bank().filter(q=>q.topic===n),r=db.reviews.filter(x=>x.topic===n&&x.done);return [Math.round(pct(a)*.4),b.length?Math.min(20,Math.round(20*uniq(a.map(x=>x.id)).length/b.length)):0,Math.round(pct(r)*.2),4*(db.checks[n]||[]).filter(Boolean).length]}
+function matrix(n){let a=attempts(n),b=bank().filter(q=>q.topic===n),r=db.reviews.filter(x=>x.topic===n&&x.done);return [Math.round(pct(a)*.4),b.length?Math.min(20,Math.round(20*uniq(a.map(x=>qby(x.id)?.familyId||x.id)).length/b.length)):0,Math.round(pct(r)*.2),4*(db.checks[n]||[]).filter(Boolean).length]}
 const curriculum=window.COVERAGE||[];
 const normalizeName=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const curriculumIndex=new Map(curriculum.flatMap(c=>[c.name,...c.aliases].map(x=>[normalizeName(x),c])));

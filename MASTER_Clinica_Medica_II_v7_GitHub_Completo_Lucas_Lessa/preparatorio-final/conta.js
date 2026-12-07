@@ -260,7 +260,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)flush();}else requestCheck();});
   window.addEventListener('pagehide',()=>{stop();if(dirty)flush();});
   window.addEventListener('pageshow',()=>{if(paused)connect();});
-  const script=document.createElement('script');script.src='./app.js?v=questoes-1';
+  const script=document.createElement('script');script.src='./app.js?v=versoes-1';
   script.onerror=()=>notice('Não foi possível abrir o painel. Recarregue a janela.');
   script.onload=()=>{ready=true;connect();if(dirty)schedule();};
   document.body.append(script);status('');
