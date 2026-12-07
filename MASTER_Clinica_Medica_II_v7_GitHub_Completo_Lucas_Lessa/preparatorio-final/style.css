@@ -428,3 +428,53 @@ body[data-theme="dark"] .hac-badge[data-level="media"]::before { background:#f5c
  .hac-row { flex-wrap:wrap; gap:7px; }
  .hac-tags { flex-direction:row; }
 }
+
+/* Identidade ilustrada da prova final */
+body {
+  --scene: url('final-teoria.webp');
+  background: var(--bg);
+}
+body:not([data-theme="dark"]) {
+  --bg: #faf6f2; --ink: #382639; --strong-text: #362236;
+  --muted: #705e6b; --secondary-text: #655461; --line: #e9dde2;
+  --accent: #984635; --accent-dark: #783323; --accent-soft: #ffebe0;
+  --soft: #faf3ee; --focus: #994635;
+}
+body[data-theme="dark"] {
+  --bg: #201923; --white: #2c2330; --ink: #f6ebf2; --strong-text: #fff1f6;
+  --soft: #382e3b; --muted: #d5c5d0; --line: #504151;
+  --accent: #ffb598; --accent-soft: #50332d; --accent-dark: #ffd8c7;
+}
+body:is([data-section="hac"],[data-section="pratica"]) { --scene: url('final-pratica.webp'); }
+body:is([data-section="analise"],[data-section="erros"],[data-section="dominio"],[data-section="sessoes"]) { --scene: url('final-revisao.webp'); }
+#side {
+  background: linear-gradient(155deg,#44233f,#291d30 70%);
+  --white: #322138; --ink: #fff6f1; --muted: #d5c0d0; --line: #65485f;
+  --accent: #ffae91; --accent-dark: #ffdac6; --secondary-text: #f4e2ea;
+  --soft: #51354b; --accent-soft: #60404c; --focus: #ffc5ac;
+  color: var(--ink);
+}
+#side .brandmark { background: #aa4b42; }
+body[data-section] .pagehead {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 135px;
+  padding: clamp(16px,2.4vw,30px); border-radius: 18px;
+  background: #302035; color: #fff8f3;
+}
+body[data-section] .pagehead::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 0 54%;
+  background: linear-gradient(90deg,#302035,transparent 27%),var(--scene) 60% center/cover;
+}
+body[data-section] .pagehead > div:first-child { width: 54%; }
+body[data-section] .pagehead h1 { color: inherit; line-height: 1.08; text-wrap: balance; }
+body[data-section] .pagehead p { color: #f4dfe9; }
+.pagehead .date { align-self: flex-end; background: #302035; color: #fff5ef; }
+.dialoghead::before {
+  content: ''; width: clamp(48px,9vw,102px); height: 44px; flex: none;
+  background: var(--scene) 62% center/cover; border-radius: 8px;
+}
+.dialoghead h2 { margin-right: auto; }
+@media(max-width:640px) {
+  body[data-section] .pagehead { display: block; padding-top: 96px; }
+  body[data-section] .pagehead::before { inset: 0 0 auto; height: 88px; background: linear-gradient(0deg,#302035,transparent 32%),var(--scene) center/cover; }
+  body[data-section] .pagehead > div:first-child { width: auto; }
+}

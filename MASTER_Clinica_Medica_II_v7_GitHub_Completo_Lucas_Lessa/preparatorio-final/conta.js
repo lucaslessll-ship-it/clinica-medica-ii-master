@@ -107,7 +107,7 @@
   }};
   window.addEventListener('online',flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-  const script=document.createElement('script');script.src='./app.js?v=hac-20261207';
+  const script=document.createElement('script');script.src='./app.js?v=prova-final-3';
   script.onerror=()=>notice('Não foi possível abrir o painel. Recarregue a janela.');
   document.body.append(script);status('Salvo na conta');if(recovered.size)flush();
  }
