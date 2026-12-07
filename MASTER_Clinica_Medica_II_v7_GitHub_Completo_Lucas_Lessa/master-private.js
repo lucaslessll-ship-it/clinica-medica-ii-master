@@ -102,7 +102,7 @@ function openFinal(){
 function closeFinal(){
  const wrap=document.getElementById('final-owner-window');if(!wrap)return;
  wrap.hidden=true;document.body.classList.remove('final-window-open');document.querySelector('.app-shell')?.removeAttribute('inert');
- const url=new URL(location.href);url.searchParams.delete('janela');history.replaceState(null,'',url);
+ const url=new URL(location.href);url.searchParams.delete('janela');if(url.searchParams.get('area')==='hac')url.searchParams.delete('area');history.replaceState(null,'',url);
  document.title=masterTitle||'Estudo Master';
  finalFocus?.isConnected&&finalFocus.focus();
 }
@@ -116,7 +116,7 @@ function mountFinal(){
  if(!wrap){
   masterTitle=document.title;
   wrap=el('section',null);wrap.id='final-owner-window';wrap.setAttribute('aria-label','Preparatório Final do Clínica Master');
-  const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/?v=master-design-20261206';frame.title='PREPARATÓRIO FINAL · Clínica Master';
+  const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/?v=hac-20261207'+(new URLSearchParams(location.search).get('area')==='hac'?'#hac':'');frame.title='PREPARATÓRIO FINAL · Clínica Master';
   document.body.append(wrap);
  }
  wrap.hidden=false;if(!document.body.classList.contains('final-window-open'))document.body.classList.add('final-window-open');document.querySelector('.app-shell')?.setAttribute('inert','');

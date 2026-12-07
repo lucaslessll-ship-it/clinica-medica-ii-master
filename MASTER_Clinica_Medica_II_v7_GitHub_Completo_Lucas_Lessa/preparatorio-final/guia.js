@@ -140,7 +140,9 @@ function safeMediaLink(url) {
 }
 
 async function drawGuideImage(atlas) {
-  const figures=topic(atlas.dataset.atlasTopic).guia?.figures||[];
+  const name=atlas.dataset.atlasTopic;
+  const station=name.startsWith('hac/')?hacList().find(s=>s.id===name.slice(4)):null;
+  const figures=station?hacFigures(station):topic(name).guia?.figures||[];
   const choice=atlas.querySelector('select').value, f=figures[Number(choice)];
   const frame=atlas.querySelector('.atlas-frame');
   if (!f||!frame||frame.dataset.choice===choice) return;

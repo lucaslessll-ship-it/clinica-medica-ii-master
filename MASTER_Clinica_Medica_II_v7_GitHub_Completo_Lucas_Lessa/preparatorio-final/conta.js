@@ -51,6 +51,7 @@
   const [meta,...topics]=catalog.data;
   if(meta.pos!==0||!topics.length)throw Error('O catálogo está incompleto. Recarregue a janela.');
   for(const k of ['HISTORY','HISTNOTES','HISTCOVER','COVERAGE','COVERAGE_NOTE'])window[k]=meta.material[k];
+  window.HAC=meta.material.HAC || null;
   window.TOPICS=topics.map(r=>r.material.topic);
   window.SEED=topics.flatMap(r=>r.material.questions);
   window.fontesTreino=Object.fromEntries(topics.map(r=>[r.material.topic.name,r.material.sources]));
@@ -93,7 +94,7 @@
   }};
   window.addEventListener('online',flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-  const script=document.createElement('script');script.src='./app.js?v=master-design-20261206';
+  const script=document.createElement('script');script.src='./app.js?v=hac-20261207';
   script.onerror=()=>notice('Não foi possível abrir o painel. Recarregue a janela.');
   document.body.append(script);status('Salvo na conta');if(recovered.size)flush();
  }

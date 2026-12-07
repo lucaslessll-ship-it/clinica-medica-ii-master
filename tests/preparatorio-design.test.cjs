@@ -21,6 +21,15 @@ const fixture=[{pos:0,material:{HISTORY:[],HISTNOTES:[],HISTCOVER:[],COVERAGE:[]
     stem:'Qual decisão é sustentada pelo caso de teste?',options:['Resposta correta','Distrator','Outra alternativa'],answer:0,
     why:'O primeiro achado justifica a decisão.',reasons:['Justificativa correta.','Justificativa do distrator.','Justificativa da outra alternativa.']}],sources:[]}}];
 
+const testGuide={essential:'Resumo de teste.',history:'Perguntar sobre início.',exam:'Comparar os lados.',differential:'Dado discriminador.',tests:'Exame (achado esperado).',treat:'Decisão imediata.',follow:'Reavaliar o quadro.'};
+fixture[0].material.HAC={
+ sources:{demo:['Referência de teste','https://example.org/demo']},media:{fixture:'Imagem didática'},aids:[],
+ stations:[
+  {id:'ic',name:'Estação geral de teste',syndrome:'Dispneia',priority:'alta',origin:'Ficha HAC',reason:'Prioridade do exercício.',guia:testGuide,refs:['demo'],images:['fixture'],related:['Arritmias e ECG'],
+   case:{entry:'Uma pessoa relata um sintoma. Como prosseguir?',findings:'O exame identifica um achado.',decision:'Interpretação comentada da decisão.'},
+   quiz:{stem:'Qual decisão segue o achado?',level:'N2',answer:1,options:['Primeira','Segunda','Terceira'],reasons:['Incompatível.','Sustentada pelo achado.','Prematura.']}},
+  {id:'arritmias',base:'Arritmias e ECG',name:'Arritmias e ECG',syndrome:'Palpitação',priority:'media',origin:'Conexão com o 8º período',reason:'Treino integrado.',images:[],related:[]}
+ ]};
 function mock(catalog){
  const user={id:'design-test',email:'design@example.test',user_metadata:{full_name:'Lucas',master_welcome_tour_v1:true}};
  localStorage.setItem('master_auth_local_owner',user.id);
@@ -59,16 +68,16 @@ before(async()=>{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
 });
 after(async()=>{await browser?.close();if(server)await new Promise(r=>server.close(r))});
-async function open(width=1024){
+async function open(width=1024,area=''){
  const catalog=process.env.MASTER_DESIGN_CATALOG?JSON.parse(await fs.readFile(process.env.MASTER_DESIGN_CATALOG,'utf8')):fixture;
  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',timezoneId:'America/Sao_Paulo'});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',r=>r.fulfill({contentType:'text/javascript',body:'('+mock.toString()+')('+JSON.stringify(catalog)+')'}));
- await page.goto(base+'/'+APP+'/index.html?janela=preparatorio-final');
+ await page.goto(base+'/'+APP+'/index.html?janela=preparatorio-final'+(area==='hac'?'&area=hac':''));
  await page.waitForSelector('#final-owner-window iframe');
  const frame=await (await page.locator('#final-owner-window iframe').elementHandle()).contentFrame();
- await frame.getByRole('heading',{name:'Painel de estudos'}).waitFor();
+ await frame.getByRole('heading',{name:area==='hac'?'Prática HAC':'Painel de estudos',exact:true}).waitFor();
  return {page,frame,context,errors};
 }
 
@@ -148,5 +157,85 @@ test('mobile reading, feedback, atlas and account persistence work in both appea
  await restored.getByRole('heading',{name:'Painel de estudos'}).waitFor();
  assert.equal(await restored.evaluate(()=>db.checks['Arritmias e ECG'][0]),true);
  assert.equal(await restored.evaluate(()=>db.sessions.length),1);
+ assert.deepEqual(errors,[]);
+});
+
+test('HAC filters, concealed case, training, account checklist and direct entry',async t=>{
+ const {page,frame,context,errors}=await open(820,'hac');t.after(()=>context.close());
+ const profiles=await frame.evaluate(()=>hacList().map(s=>({id:s.id,base:s.base,p:s.priority,syndrome:s.syndrome})));
+ assert.ok(profiles.length>=2);
+ assert.equal(await frame.locator('.hac-row').count(),profiles.length);
+ assert.equal(await frame.evaluate(()=>ranked().some(r=>r.n==='Estação geral de teste')),false);
+ await frame.getByLabel('Organizar por').selectOption('syndrome');
+ assert.equal(await frame.locator('.hac-group').count(),new Set(profiles.map(s=>s.syndrome)).size);
+ const first=profiles.find(s=>s.id==='ic');
+ await frame.getByLabel('Prioridade',{exact:true}).selectOption(first.p);
+ await frame.getByLabel('Síndrome',{exact:true}).selectOption(first.syndrome);
+ assert.equal(await frame.locator('.hac-row').count(),profiles.filter(s=>s.syndrome===first.syndrome&&s.p===first.p).length);
+ await frame.getByRole('button',{name:'Sortear estação oral'}).click();
+ assert.equal(await frame.getByText('Conferir resposta comentada',{exact:true}).isVisible(),false);
+ await frame.getByText('Revelar dados do caso',{exact:true}).click();
+ await frame.getByText('Conferir resposta comentada',{exact:true}).click();
+ await frame.getByRole('button',{name:'Fechar',exact:true}).click();
+ await frame.locator('.hac-row[href="#hac/ic"]').click();
+ await frame.getByRole('heading',{name:'Exames e achados esperados',exact:true}).waitFor();
+ await frame.getByText('Checklist da estação',{exact:false}).first().click();
+ await frame.getByRole('checkbox').first().check();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('design-state')||'{}').estado?.checks?.['hac/ic']?.[0]);
+ await frame.getByText(/Praticar leitura de imagens/).click();
+ await frame.waitForFunction(()=>document.querySelector('.atlas-frame img')?.naturalWidth>0);
+ await frame.getByRole('button',{name:'Modo treino',exact:true}).click();
+ const wrong=await frame.evaluate(()=>(stageQ().answer+1)%3);
+ await frame.locator('#dlg button.option').nth(wrong).click();
+ await frame.getByRole('button',{name:'Conferir resposta'}).click();
+ assert.equal(await frame.locator('.reviewed.correct').count(),1);
+ assert.equal(await frame.locator('.reviewed.incorrect').count(),1);
+ await frame.getByRole('button',{name:'Continuar',exact:true}).click();
+ await frame.getByLabel('Sua resposta').fill('Hipótese, achados e conduta da estação.');
+ await frame.getByRole('button',{name:'Conferir resposta'}).click();
+ await frame.getByRole('button',{name:'Atendi aos critérios'}).click();
+ await frame.getByRole('heading',{name:'Resultado da sessão'}).waitFor();
+ assert.equal(await frame.evaluate(()=>db.reviews.filter(r=>r.id.startsWith('hac-ic-')).length),4);
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('design-state')||'{}').estado?.sessions?.length===1);
+ await page.reload();
+ const restored=await (await page.locator('#final-owner-window iframe').elementHandle()).contentFrame();
+ await restored.getByRole('heading',{name:'Prática HAC',exact:true}).waitFor();
+ assert.equal(await restored.evaluate(()=>db.checks['hac/ic'][0]),true);
+ assert.ok(await restored.evaluate(()=>qby(db.reviews[0].id).id.startsWith('hac-')));
+ await restored.locator('.hac-row[href="#hac/arritmias"]').click();
+ await restored.getByText('Checklist da estação',{exact:false}).first().click();
+ await restored.getByRole('checkbox').first().check();
+ assert.equal(await restored.evaluate(()=>db.checks['Arritmias e ECG'][0]),true);
+ assert.equal(await restored.getByRole('button',{name:'Abrir aula no Clínica Master',exact:true}).count(),1);
+ assert.deepEqual(errors,[]);
+});
+
+test('HAC stations show full clinical guides and keep exam corrections until submission',async t=>{
+ const {page,frame,context,errors}=await open(390);t.after(()=>context.close());
+ await frame.locator('.hac-paths a[href="#hac"]').click();
+ const failures=await frame.evaluate(()=>hacList().filter(s=>{
+  const root=document.createElement('div');root.innerHTML=hacStation(s);
+  return !root.querySelector('.guide-lead')||!root.querySelectorAll('.guide-block').length||
+   root.querySelectorAll('input[type=checkbox]').length!==5||!hacCase(s)||!hacPracticeIds(s).length;
+ }).map(s=>s.id));
+ assert.deepEqual(failures,[]);
+ assert.equal(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ for(const theme of ['light','dark']){
+  await page.evaluate(x=>HIG.setTheme(x),theme);
+  await frame.waitForFunction(x=>document.body.dataset.theme===x,theme);
+  const result=await new AxeBuilder({page}).include('#final-owner-window').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  assert.deepEqual(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],theme);
+ }
+ await frame.locator('.hac-row[href="#hac/ic"]').click();
+ await frame.getByRole('button',{name:'Modo prova',exact:true}).click();
+ await frame.locator('#dlg button.option').first().click();
+ await frame.getByRole('button',{name:'Registrar resposta'}).click();
+ assert.equal(await frame.locator('#dlg .solution').count(),0);
+ await frame.getByLabel('Sua resposta').fill('Minha síntese e achados esperados.');
+ await frame.getByRole('button',{name:'Registrar resposta'}).click();
+ await frame.getByRole('button',{name:'Atendi aos critérios'}).click();
+ await frame.getByRole('heading',{name:'Resultado da sessão'}).waitFor();
+ assert.equal(await frame.locator('#dlg .reviewed.correct').count(),1);
+ assert.equal(await frame.evaluate(()=>db.sessions.at(-1).mode),'Prova');
  assert.deepEqual(errors,[]);
 });
