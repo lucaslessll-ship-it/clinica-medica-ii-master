@@ -18,3 +18,7 @@
 @media(max-width:640px){.fa-layout{grid-template-columns:1fr}.fa-layout figure{height:clamp(125px,23dvh,210px);min-height:0}.fa-layout img{object-position:50% 42%}}
 @media(prefers-reduced-motion:reduce){#final-announcement,.fa-layout img{animation:none}}
 body.reduce-motion #final-announcement,body.reduce-motion .fa-layout img{animation:none}
+.fa-layout figure{background:#38233d;isolation:isolate}
+.fa-layout figure::before{content:'';position:absolute;inset:-16px;background:center/cover url('./preparatorio-final/hac-leito.webp?v=osce-2');filter:blur(14px) brightness(.64);z-index:-1}
+.fa-layout img{object-fit:contain;object-position:center}
+@media(max-width:640px){.fa-layout figure{height:clamp(180px,33dvh,320px)}}

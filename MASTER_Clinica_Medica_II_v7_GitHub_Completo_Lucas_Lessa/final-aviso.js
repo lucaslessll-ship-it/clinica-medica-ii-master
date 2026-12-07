@@ -29,7 +29,7 @@
       if(!eligible())return;
       const d=document.createElement('dialog');
       d.id='final-announcement';d.setAttribute('aria-labelledby','final-announcement-title');
-      d.innerHTML='<div class="fa-layout"><figure><img src="./preparatorio-final/hac-leito.webp" alt="Cena criada por IA de um estudante realizando ausculta pulmonar à beira do leito."></figure>'+
+      d.innerHTML='<div class="fa-layout"><figure><img src="./preparatorio-final/hac-leito.webp?v=osce-2" alt="Pôster ilustrado de OSCE. Uma estudante mede a pressão de um paciente no hospital, sob observação de uma examinadora. Um cronômetro marca o tempo da estação."></figure>'+
         '<section><small>CLÍNICA MÉDICA II · 8º PERÍODO</small><h2 id="final-announcement-title">Preparatório Final</h2>'+
         '<p>Como você quer estudar hoje?</p>'+
         '<button data-area="prioridades"><strong>Revisar P1 e P2</strong><span>Retome os temas da prova teórica por prioridade e teste seu raciocínio com questões comentadas.</span></button>'+
