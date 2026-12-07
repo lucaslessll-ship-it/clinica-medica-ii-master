@@ -16,7 +16,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     permissions:
       contents: read
       actions: read
@@ -71,6 +73,7 @@ jobs:
       - name: Enviar o pacote do site
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: ${{ runner.temp }}/master-site
 
       - name: Aguardar indexação do artefato do GitHub Pages
@@ -80,7 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in {1..24}; do
-            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" | jq --arg artifact "$PAGES_ARTIFACT" '[.artifacts[] | select(.name == $artifact and .expired == false)] | length')
             if [ "$count" = "1" ]; then
               echo "Artefato github-pages identificado. Aguardando consistência da API."
               sleep 6
@@ -101,7 +104,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in {1..36}; do
+          for attempt in {1..108}; do
             pending=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=30" --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment" and .status != "completed")] | length')
             if [ "$pending" = "0" ]; then exit 0; fi
             sleep 5
@@ -112,3 +115,5 @@ jobs:
       - name: Publicar o site
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
