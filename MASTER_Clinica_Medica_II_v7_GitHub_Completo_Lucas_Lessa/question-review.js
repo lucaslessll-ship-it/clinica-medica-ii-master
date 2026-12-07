@@ -80,14 +80,42 @@ function change(name,value){
  run=null;render();
 }
 function open(bank='all',mode='wrong',session=''){
- filter={...filter,bank,mode,topic:'all',session};run=null;active=null;navigate('revisao');
+ saveRound(true);filter={...filter,bank,mode,topic:'all',session};run=null;active=null;navigate('revisao');
+}
+function reviewOwner(){return window.MASTER_AUTH?.user?.()?.id;}
+function saveRound(closed=false){
+ if(!run){
+  const prior=window.MasterQuestionDrafts?.get(reviewOwner(),'review-central');
+  if(closed&&prior&&!prior.closed)window.MasterQuestionDrafts.put(reviewOwner(),'review-central',
+   {id:prior.id,startedAt:prior.startedAt,updatedAt:Date.now(),closed:true});
+  return;
+ }
+ const base={id:run.sid,startedAt:run.session.started,updatedAt:Date.now()};
+ const draft=closed?{...base,closed:true}:{...base,position:run.step,label:run.session.label,
+  items:run.items.map(q=>({b:q.b,id:q.id})),marks:{...run.answers}};
+ run.saved=draft;
+ window.MasterQuestionDrafts?.put(reviewOwner(),'review-central',draft);
+}
+function restoreRound(){
+ const draft=window.MasterQuestionDrafts?.get(reviewOwner(),'review-central');
+ if(!draft||draft===run?.saved)return;
+ if(draft.closed){run=null;return;}
+ let items=run?.sid===draft.id?run.items:null;
+ if(!items){
+  const byKey=new Map(catalog().map(q=>[key(q),q]));
+  items=draft.items.map(q=>byKey.get(key(q)));
+  if(items.some(q=>!q))return;
+ }
+ const session=data().sessions.find(s=>s.id===draft.id)||
+  {id:draft.id,bank:'all',label:draft.label,started:draft.startedAt,updated:draft.updatedAt,items:{}};
+ run={sid:draft.id,session,items,step:draft.position,answers:{...draft.marks},saved:draft};
 }
 function start(){
  const chosen=available();if(!chosen.length)return;
  if(['new','all'].includes(filter.mode))for(let i=chosen.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chosen[i],chosen[j]]=[chosen[j],chosen[i]];}
  const list=chosen.slice(0,filter.limit);
  const sid=begin('all',filter.mode==='new'?'Questões inéditas':filter.mode==='all'?'Treino misto':'Revisão de erros');
- run={items:list,step:0,answers:{},sid,session:active};render();focusQuestion();
+ run={items:list,step:0,answers:{},sid,session:active};saveRound();render();focusQuestion();
 }
 function focusQuestion(){const el=document.querySelector('.qr-question h2,.qr-result h2');if(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});}}
 function answer(oi){
@@ -100,20 +128,24 @@ function answer(oi){
  }
  active=run.session;
  if(def.answer(q.id,oi)===false)return;
- const ok=oi===q.a;run.answers[run.step]={ok,oi};
+ const ok=oi===q.a;run.answers[run.step]={ok,oi,at:Date.now()};saveRound();
  if(!def.records)QNav.registrar(q.b,q.id,ok,{tid:q.t||q.tid,tema:q.tema,q:q.q});
  render();document.querySelector('.qr-feedback')?.scrollIntoView({block:'nearest',behavior:'instant'});
 }
-function next(){if(!run||!Object.hasOwn(run.answers,run.step))return;run.step++;render();focusQuestion();}
+function jump(step){if(!run||!Number.isInteger(step)||step<0||step>run.items.length)return;run.step=step;saveRound();render();focusQuestion();}
+function next(){if(run&&Object.hasOwn(run.answers,run.step))jump(run.step+1);}
 function original(bank,tid){const d=banks()[bank];(d?.original||d?.tema)?.(tid);}
-function leave(){run=null;active=null;render();}
+function leave(){saveRound(true);run=null;active=null;render();}
 function runner(){
  const r=run;
- if(r.step>=r.items.length){const right=Object.values(r.answers).filter(a=>a.ok).length,wrong=r.items.length-right;
-  return `<section class="card pad qr-result" aria-label="Resultado da revisão"><span class="kicker">RODADA CONCLUÍDA</span><h2>${right} de ${r.items.length} corretas</h2><p>${wrong?`${wrong} ${wrong===1?'questão volta':'questões voltam'} amanhã. Você também pode refazer os erros agora.`:'Nenhuma questão desta rodada ficou pendente.'} As acertadas saíram da fila automática.</p><div class="btn-row">${wrong?`<button type="button" class="btn primary" onclick="QuestionReview.open('all','wrong','${esc(r.sid)}')">Refazer os erros desta sessão</button>`:''}<button type="button" class="btn" onclick="QuestionReview.leave()">Voltar à central</button></div></section>`;
+ const dots=QNav.dots({total:r.items.length,step:r.step,ir:'QuestionReview.jump',estado:i=>{
+  const answer=r.answers[i];return answer?(answer.ok?'certa':'errada'):'';
+ }});
+ if(r.step>=r.items.length){const right=Object.values(r.answers).filter(a=>a.ok).length,wrong=Object.values(r.answers).filter(a=>!a.ok).length,blank=r.items.length-right-wrong;
+  return `<section class="card pad qr-result" aria-label="Resultado da revisão"><span class="kicker">RODADA CONCLUÍDA</span><h2>${right} de ${r.items.length} corretas</h2>${dots}${blank?`<p>${blank} em branco</p>`:''}<p>${wrong?`${wrong} ${wrong===1?'questão volta':'questões voltam'} amanhã. Você também pode refazer os erros agora.`:'Nenhuma questão desta rodada ficou pendente.'} As acertadas saíram da fila automática.</p><div class="btn-row">${wrong?`<button type="button" class="btn primary" onclick="QuestionReview.open('all','wrong','${esc(r.sid)}')">Refazer os erros desta sessão</button>`:''}<button type="button" class="btn" onclick="QuestionReview.leave()">Voltar à central</button></div></section>`;
  }
  const q=r.items[r.step],a=r.answers[r.step],def=banks()[q.b];
- return `<section class="card pad qr-question" aria-label="Rodada de questões"><div class="status-row"><span class="kicker">${esc(def.rotulo||q.b)} · ${esc(q.tema)}</span><span>${r.step+1} de ${r.items.length}</span></div><h2>${esc(q.q)}</h2>${q.visual?q.visual():''}<fieldset class="qr-options"><legend class="visually-hidden">Escolha uma alternativa</legend>${q.o.map((o,i)=>`<button type="button" class="btn qr-option${a?(i===q.a?' is-correct':i===a.oi?' is-wrong':''):''}" ${a?'disabled':''} onclick="QuestionReview.answer(${i})"><b>${String.fromCharCode(65+i)}</b><span>${esc(text(o))}</span></button>`).join('')}</fieldset>${a?`<div class="qr-feedback" role="status"><h3>${a.ok?'Correto — saiu da fila automática.':'Ainda precisa de revisão — volta amanhã.'}</h3><p><strong>Resposta:</strong> ${esc(text(q.o[q.a]))}</p><p>${esc(text(q.why||q.comment||'Consulte a resolução e o conteúdo do tema para entender a decisão.'))}</p></div><button type="button" class="btn primary" onclick="QuestionReview.next()">${r.step===r.items.length-1?'Ver resultado':'Próxima questão'}</button>`:''}<div class="btn-row"><button type="button" class="btn ghost" onclick="QuestionReview.leave()">Encerrar e voltar à central</button>${q.t&&def.tema?`<button type="button" class="btn ghost" onclick="QuestionReview.original('${esc(q.b)}','${esc(q.t)}')">Abrir tema original</button>`:''}</div></section>`;
+ return `<section class="card pad qr-question" aria-label="Rodada de questões"><div class="status-row"><span class="kicker">${esc(def.rotulo||q.b)} · ${esc(q.tema)}</span><span>${r.step+1} de ${r.items.length}</span></div>${dots}<h2>${esc(q.q)}</h2>${q.visual?q.visual():''}<fieldset class="qr-options"><legend class="visually-hidden">Escolha uma alternativa</legend>${q.o.map((o,i)=>`<button type="button" class="btn qr-option${a?(i===q.a?' is-correct':i===a.oi?' is-wrong':''):''}" ${a?'disabled':''} onclick="QuestionReview.answer(${i})"><b>${String.fromCharCode(65+i)}</b><span>${esc(text(o))}</span></button>`).join('')}</fieldset>${a?`<div class="qr-feedback" role="status"><h3>${a.ok?'Correto — saiu da fila automática.':'Ainda precisa de revisão — volta amanhã.'}</h3><p><strong>Resposta:</strong> ${esc(text(q.o[q.a]))}</p><p>${esc(text(q.why||q.comment||'Consulte a resolução e o conteúdo do tema para entender a decisão.'))}</p></div><button type="button" class="btn primary" onclick="QuestionReview.next()">${r.step===r.items.length-1?'Ver resultado':'Próxima questão'}</button>`:''}<div class="btn-row"><button type="button" class="btn ghost" onclick="QuestionReview.leave()">Encerrar e voltar à central</button>${q.t&&def.tema?`<button type="button" class="btn ghost" onclick="QuestionReview.original('${esc(q.b)}','${esc(q.t)}')">Abrir tema original</button>`:''}</div></section>`;
 }
 function suggestion(){
  const items=available({bank:'all',mode:'wrong'}),n=items.length;if(!n||data().dismissed===day())return '';
@@ -124,6 +156,7 @@ function dismiss(){data().dismissed=day();save();render();}
 function agenda(){const entries=Object.values(log()).filter(e=>e&&!e.res&&e.erros>0),counts=Array.from({length:7},(_,i)=>entries.filter(e=>i===0?e.due<day(1):e.due>=day(i)&&e.due<day(i+1)).length),max=Math.max(1,...counts);
  return `<div class="qnav-agendagraf" role="img" aria-label="Revisões de erros nos próximos sete dias">${counts.map((n,i)=>`<div><span class="qnav-col" style="height:${Math.max(4,n/max*70)}px"></span><b>${n}</b><small>${i===0?'Hoje':i===1?'Amanhã':new Date(day(i)).toLocaleDateString('pt-BR',{weekday:'short'})}</small></div>`).join('')}</div>`;}
 function panel(){
+ restoreRound();
  if(run)return `<header class="page-header"><p class="eyebrow">CENTRAL DE QUESTÕES</p><h1>Revisar para <em>consolidar.</em></h1></header>`+runner();
  const items=migrate(),wrong=available({bank:'all',mode:'wrong'}),due=wrong.filter(q=>log()[key(q)].due<=Date.now()),resolved=Object.values(log()).filter(e=>e?.erros>0&&e.res).length;
  const chosen=available(),entries=Object.entries(banks()).filter(([,d])=>d.items),sessions=data().sessions.slice().reverse(),topics=[...new Map(items.filter(q=>filter.bank==='all'||q.b===filter.bank).map(q=>[q.b+':'+(q.t||q.tid||''),q.tema])).entries()];
@@ -148,19 +181,19 @@ function clearBank(bank){
    return {...session,items};
  }).filter(session=>Object.keys(session.items).length);
  if(active?.bank===bank||active?.bank==='all'&&Object.values(active.items||{}).every(v=>v?.b===bank))active=null;
- if(run?.items?.every(item=>item.b===bank))run=null;
+ if(run?.items?.some(item=>item.b===bank)){saveRound(true);run=null;}
  save();
 }
 function clearClinical(){
  for(const [k,e] of Object.entries(log()))if(!['p1','cir'].includes(e.b))delete log()[k];
  data().sessions=data().sessions.map(s=>({...s,items:Object.fromEntries(Object.entries(s.items||{}).filter(([,v])=>['p1','cir'].includes(v.b)))})).filter(s=>Object.keys(s.items).length);
- active=null;run=null;save();
+ saveRound(true);active=null;run=null;save();
 }
 function moreSessions(){sessionLimit+=12;render();}
 function reset(){sessionLimit=12;epoch++;active=null;run=null;loaded=false;loading=false;failures=[];filter={bank:'all',mode:'wrong',topic:'all',session:'',limit:20};lastRoute='';}
 window.addEventListener('master-auth-ended',reset);
 window.addEventListener('master-auth-ready',reset);
 QNav.painel=panel;
-return {begin,registerCourse,catalog,available,migrate,open,start,answer,next,original,leave,panel,suggestion,dismiss,change,moreSessions,afterRender,retry,reset,clearClinical,clearBank,sessions:()=>data().sessions};
+return {begin,registerCourse,catalog,available,migrate,open,start,answer,jump,next,original,leave,panel,suggestion,dismiss,change,moreSessions,afterRender,retry,reset,clearClinical,clearBank,sessions:()=>data().sessions};
 })();
 window.QuestionReview=QuestionReview;

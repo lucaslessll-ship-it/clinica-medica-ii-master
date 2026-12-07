@@ -12,11 +12,17 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server.close(resolve));});
 // Mock que conta as idas ao banco, para provar que a gravação é automática e econômica.
-function mock(){
+function mock(withRealtime){
  const user={id:'autosave',email:'autosave@example.test',user_metadata:{full_name:'Salvamento',master_welcome_tour_v1:true}};
- window.__db={select:0,upsert:0,rows:{},stamps:{},queries:[],writes:[],active:0,peak:0};
+ window.__db={select:0,upsert:0,rows:window.__seedRemote||{},stamps:{},queries:[],writes:[],active:0,peak:0};
  localStorage.setItem('master_auth_local_owner',user.id);
  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user,access_token:'test-jwt'}}}),getUser:async()=>({data:{user}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},signOut:async()=>({error:null})},
+  ...(withRealtime?{channel(){
+   const handlers=[];
+   window.__deliverProgress=(event,row)=>handlers.filter(h=>h.filter.event===event).forEach(h=>h.handle({new:row}));
+   const channel={on(type,filter,handle){handlers.push({filter,handle});return channel;},subscribe(handle){handle('SUBSCRIBED');return channel;}};
+   return channel;
+  },removeChannel(){delete window.__deliverProgress;}}:{}),
   from(){const db=window.__db;let columns,keys;const q={
    select(value){columns=value;return q},
    eq(name,value){if(name==='storage_key')keys=[value];return q},
@@ -35,11 +41,12 @@ function mock(){
     db.upsert++;db.writes.push(row.storage_key);db.active++;db.peak=Math.max(db.peak,db.active);
     await db.blockBeforeWrite?.(row);
     db.rows[row.storage_key]=row.payload;db.stamps[row.storage_key]=row.updated_at.replace('Z','+00:00');db.active--;
+    if(window.__replicate)await window.__replicate(row);
     return {error:null};
    }};return q}})};
 }
 const APP='MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa';
-async function open(){
+async function open(withRealtime=false,seed){
  const context=await browser.newContext({viewport:{width:1280,height:900},timezoneId:'America/Sao_Paulo'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.stack||e.message));
  await page.addInitScript(()=>{
@@ -49,7 +56,11 @@ async function open(){
    return set.call(this,key,value);
   };
  });
- await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',route=>route.fulfill({contentType:'text/javascript',body:`(${mock})()`}));
+ if(seed)await page.addInitScript(({key,remote,local})=>{
+  window.__seedRemote={[key]:remote};
+  localStorage.setItem('master_auth_pending_autosave',JSON.stringify({[key]:JSON.stringify(local)}));
+ },seed);
+ await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',route=>route.fulfill({contentType:'text/javascript',body:`(${mock})(${withRealtime})`}));
  await page.goto(`${base}/${APP}/index.html`);
  await page.waitForFunction(()=>document.getElementById('master-auth')?.hidden,null,{timeout:20000});
  await page.waitForTimeout(900);
@@ -103,6 +114,40 @@ test('a sincronização não interrompe o estudo com mensagens',async()=>{
  await t.close();
 });
 
+test('outra janela aberta recebe o clique sem recarregar, escrever de volta ou aceitar dados de outra conta',async()=>{
+ const first=await open(true),second=await open(true);
+ try{
+  const key='master_clinica_banca_v7';
+  for(const {page} of [first,second])await page.evaluate(()=>navigate('banca'));
+  await first.page.exposeFunction('__replicate',row=>second.page.evaluate(row=>{
+   window.__db.rows[row.storage_key]=row.payload;
+   window.__db.stamps[row.storage_key]=row.updated_at;
+   window.__deliverProgress('UPDATE',row);
+  },row));
+  await second.page.evaluate(()=>{window.__db.queries=[];window.__db.writes=[];});
+  await first.page.locator('.banca-case-options button').first().click();
+  await second.page.locator('.banca-case-options .right').waitFor({timeout:3000});
+  assert.deepEqual(await first.page.locator('.banca-case-options button').evaluateAll(items=>items.map(e=>e.className)),await second.page.locator('.banca-case-options button').evaluateAll(items=>items.map(e=>e.className)));
+  await second.page.waitForTimeout(400);
+  const echo=await second.page.evaluate(key=>window.__db.writes.includes(key),key);
+  assert.equal(echo,false);
+  await second.page.evaluate(key=>{
+   window.__db.queries=[];window.__deliverProgress('UPDATE',{user_id:'outra-conta',storage_key:key,updated_at:new Date(Date.now()+1000).toISOString()});
+  },key);
+  await second.page.waitForTimeout(150);
+  assert.equal(await second.page.evaluate(key=>window.__db.queries.some(q=>q.columns.includes('payload')&&q.keys?.includes(key)),key),false);
+ }finally{await first.close();await second.close();}
+});
+
+test('reabrir a Banca combina a resposta pendente offline com a de outro aparelho',async()=>{
+ const key='master_clinica_banca_v7';
+ const t=await open(false,{key,remote:{answers:{'neuro1:0':{picked:0,correct:true,at:'2026-11-18T10:00:00Z'}}},local:{answers:{'neuro2:0':{picked:2,correct:false,at:'2026-11-18T10:02:00Z'}}}});
+ try{
+  await t.page.waitForFunction(key=>Object.keys(window.__db.rows[key].answers).length===2,key);
+  assert.deepEqual(await t.page.evaluate(key=>Object.keys(JSON.parse(localStorage.getItem(key)).answers).sort(),key),['neuro1:0','neuro2:0']);
+ }finally{await t.close();}
+});
+
 test('uma resposta registrada durante o envio é preservada com as alterações do outro dispositivo',async()=>{
  const t=await open(),p=t.page;
  const result=await p.evaluate(async()=>{
@@ -139,7 +184,7 @@ test('uma resposta registrada durante o envio é preservada com as alterações 
  await t.close();
 });
 
-test('verificação periódica baixa somente a linha cujo carimbo mudou',async()=>{
+test('verificação periódica baixa somente as linhas alteradas, inclusive módulos de exercícios',async()=>{
  const t=await open(),p=t.page;
  const result=await p.evaluate(async()=>{
   const key='master_p2_lucas_v1',db=window.__db;
@@ -156,7 +201,7 @@ test('verificação periódica baixa somente a linha cujo carimbo mudou',async()
  });
  assert.deepEqual(result.unchanged.map(query=>query.columns),['storage_key,updated_at']);
  assert.deepEqual(result.changed.map(query=>query.columns),['storage_key,updated_at','storage_key,payload,updated_at']);
- assert.deepEqual(result.changed[1].keys,['master_p2_lucas_v1']);
+ assert.deepEqual(result.changed[1].keys,['master_p2_lucas_v1','master_clinica_banca_v7']);
  assert.deepEqual(result.repeated.map(query=>query.columns),['storage_key,updated_at']);
  assert.equal(result.local,true);
  await t.close();

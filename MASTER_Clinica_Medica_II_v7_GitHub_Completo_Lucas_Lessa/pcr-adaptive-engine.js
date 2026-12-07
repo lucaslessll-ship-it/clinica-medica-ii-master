@@ -84,6 +84,7 @@ function record(id,correct,extra={}){
  const event={id,at:now,skills,correct:!!correct,hint:!!extra.hint,
  type:extra.type||(id.startsWith("case_")||id.startsWith("rev_")?"transfer":"recall"),
  critical:!!extra.critical,confidence:null,latencyMs:Number.isFinite(extra.latencyMs)?extra.latencyMs:null};
+ if(extra.reviewKey){event.reviewKey=extra.reviewKey;event.chosen=extra.chosen;}
  s.events.push(event);if(s.events.length>1500)s.events.splice(0,s.events.length-1500);
  if(s.analytics.active){s.analytics.active.actions++;s.analytics.active.lastAt=now;
  if(!s.analytics.active.firstActionAt){s.analytics.active.firstActionAt=now;s.analytics.firstStarts=s.analytics.firstStarts||[];s.analytics.firstStarts.unshift(now-s.analytics.active.startedAt);s.analytics.firstStarts=s.analytics.firstStarts.slice(0,60);}}
@@ -122,6 +123,28 @@ function recommendations(limit=3){
  reason:x.attempts===0?"Ainda não há evidência de domínio nesta competência.":x.overdue?"Há uma revisão vencida; recupere a informação antes de reler.":x.mean<.67?"As últimas decisões sugerem necessidade de reforço.":"Uma questão nova ajudará a confirmar a aprendizagem.",due:x.due}));
 }
 function dueSkills(){return allStats().filter(x=>x.due&&x.due<=Date.now()).sort((a,b)=>a.due-b.due);}
+function reviewTrail(s=state()){
+ const ui=s.ui,entries=s.reviewEntries||(s.reviewEntries={});
+ // First opening of a session saved before numbered navigation.
+ if(!ui.reviewKey&&item(ui.activeQuestion)){
+  ui.reviewKey='legacy:'+ui.activeQuestion+':'+(ui.startedAt||0);
+  entries[ui.reviewKey]={key:ui.reviewKey,id:ui.activeQuestion,startedAt:ui.startedAt||0,
+   chosen:ui.answered===ui.activeQuestion&&Number.isInteger(ui.chosen)?ui.chosen:null};
+ }
+ return Object.values(entries).filter(row=>row&&item(row.id)).sort((a,b)=>a.startedAt-b.startedAt||a.key.localeCompare(b.key));
+}
+function showReview(s,row){
+ s.ui.reviewKey=row.key;
+ s.ui.startedAt=row.startedAt;
+ s.ui.activeQuestion=row.id;
+ s.ui.chosen=Number.isInteger(row.chosen)?row.chosen:null;
+ s.ui.answered=s.ui.chosen===null?null:row.id;
+}
+function selectReview(index){
+ const s=state(),row=Number.isInteger(index)&&reviewTrail(s)[index];
+ if(!row)return null;
+ showReview(s,row);save();return item(row.id);
+}
 function pick(skillId){
  const s=state(),id=skillId||(recommendations(1)[0]||{}).skill;
  const items=ITEMS.filter(q=>q.skill===id);
@@ -131,24 +154,72 @@ function pick(skillId){
  if(!pool.length)pool=items;
  const n=pool.slice().sort((a,b)=>((s.used.lastIndexOf(a.id)+1)-(s.used.lastIndexOf(b.id)+1)))[0];
  s.used.push(n.id);if(s.used.length>80)s.used=s.used.slice(-80);
- s.ui.activeQuestion=n.id;
- s.ui.startedAt=Date.now();
+ const history=reviewTrail(s),startedAt=Math.max(Date.now(),(history[history.length-1]?.startedAt||0)+1);
+ const key=window.crypto?.randomUUID?.()||startedAt+'-'+Math.random().toString(36).slice(2);
+ for(const old of history.slice(0,Math.max(0,history.length-79)))delete s.reviewEntries[old.key];
+ const row=s.reviewEntries[key]={key,id:n.id,startedAt,chosen:null};
+ showReview(s,row);
  save();
  return n;
 }
 function answerReview(id,chosen){
  const q=item(id);if(!q||!Number.isInteger(chosen)||chosen<0||chosen>=q.options.length)return null;
  const s=state();
- if(s.ui.answered===id)return null;
+ reviewTrail(s);
+ const row=s.reviewEntries[s.ui.reviewKey];
+ if(!row||row.id!==id||Number.isInteger(row.chosen))return null;
+ row.chosen=chosen;row.answeredAt=Date.now();
+ showReview(s,row);
  const correct=chosen===q.answer;
- record(id,correct,{skills:[q.skill],type:q.tag,hint:false,critical:!correct&&q.critical.includes(chosen),latencyMs:Date.now()-(s.ui.startedAt||Date.now())});
- s.ui.answered=id;s.ui.chosen=chosen;
- save();
+ record(id,correct,{reviewKey:row.key,chosen,skills:[q.skill],type:q.tag,hint:false,critical:!correct&&q.critical.includes(chosen),latencyMs:Date.now()-(s.ui.startedAt||Date.now())});
  return {correct,why:q.why[chosen]};
 }
 function nextReview(skillId){
- const s=state();s.ui.answered=null;s.ui.chosen=null;
  return pick(skillId||recommendations(1)[0]?.skill);
+}
+// Reconcile PCR subrecords when two devices answer before seeing each other's work.
+function mergeProgress(kind,base,local,remote){
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ function fields(b,l,r){
+  const out={};
+  for(const key of new Set([...Object.keys(l||{}),...Object.keys(r||{}),...Object.keys(b||{})])){
+   const value=same(l?.[key],b?.[key])?r?.[key]:same(r?.[key],b?.[key])?l?.[key]:l?.[key]??r?.[key];
+   if(value!==undefined)out[key]=value;
+  }
+  return out;
+ }
+ function history(left,right,key,date,limit){
+  const byKey=new Map();
+  for(const entry of [...right||[],...left||[]]){
+   const id=key(entry);
+   if(!byKey.has(id)||date(entry)>=date(byKey.get(id)))byKey.set(id,entry);
+  }
+  return [...byKey.values()].sort((a,b)=>date(a)-date(b)).slice(-limit);
+ }
+ const out=fields(base,local,remote);
+ if(kind==='pcrPilot'){
+  for(const key of ['answers','hints','reviews'])if(local[key]||remote[key])out[key]=fields(base?.[key],local[key],remote[key]);
+  out.attempts=history(local.attempts,remote.attempts,v=>v.id+':'+v.at,v=>v.at,180);
+  out.caseHistory=history(local.caseHistory,remote.caseHistory,v=>v.date,v=>v.date,30).reverse();
+  out.reviewHistory=history(local.reviewHistory,remote.reviewHistory,v=>v.at,v=>v.at,30).reverse();
+  return out;
+ }
+ for(const key of ['confidence','review','ui','reviewEntries'])out[key]=fields(base?.[key],local[key],remote[key]);
+ for(const [key,row] of Object.entries(remote.reviewEntries||{})){
+  const other=local.reviewEntries?.[key];
+  if(other&&Number.isInteger(row.chosen)&&(!Number.isInteger(other.chosen)||row.answeredAt<other.answeredAt||
+   (row.answeredAt===other.answeredAt&&row.chosen<other.chosen)))out.reviewEntries[key]=row;
+ }
+ for(const [skill,value] of Object.entries(remote.review||{})){
+  if(local.review?.[skill]&&value.lastAt>local.review[skill].lastAt)out.review[skill]=value;
+ }
+ // A shared exposure contributes only the event matching its accepted choice.
+ const accepted=v=>!v.reviewKey||!out.reviewEntries[v.reviewKey]||out.reviewEntries[v.reviewKey].chosen===v.chosen;
+ out.events=history((local.events||[]).filter(accepted),(remote.events||[]).filter(accepted),
+  v=>v.reviewKey||v.id+':'+v.at,v=>v.at,1500);
+ const row=out.reviewEntries[out.ui.reviewKey];
+ if(row)showReview(out,row);
+ return out;
 }
 function report(){
  const s=state(),n=s.events.length,correct=s.events.filter(e=>e.correct).length;
@@ -159,5 +230,5 @@ function report(){
  const miscal=calibrated.filter(e=>(e.confidence==="high"&&!e.correct)||(e.confidence==="low"&&e.correct)).length;
  return {events:n,accuracy:n?Math.round(correct/n*100):null,transfer:transfer.length,transferAccuracy:transfer.length?Math.round(transfer.filter(e=>e.correct).length/transfer.length*100):null,startSeconds:meanStart,calibration:calibrated.length?Math.round((1-miscal/calibrated.length)*100):null,due:dueSkills().length};
 }
-window.PCRAdaptive={skills:SKILLS,items:ITEMS,meta:META,state,skillStats,allStats,openSession,record,confidence,recommendations,dueSkills,pick,item,answerReview,nextReview,report};
+window.PCRAdaptive={skills:SKILLS,items:ITEMS,meta:META,state,skillStats,allStats,openSession,record,confidence,recommendations,dueSkills,pick,item,reviewTrail,selectReview,answerReview,nextReview,report,mergeProgress};
 })();

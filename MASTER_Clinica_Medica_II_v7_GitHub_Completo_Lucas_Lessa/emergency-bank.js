@@ -245,6 +245,7 @@ function answer(choice){
   if(timerActive(r)&&remain(r)<=0){finish(false,true);return;}
   r.ans[id]=choice;
  }
+ QuestionHistory.recordChoice(r,id,choice);
  QuestionHistory.touch(bank(),r.kind,r);persist();renderFocused(r.kind==='practice'?'ue-bank-feedback':undefined);
 }
 function finish(confirmUnanswered=true,expired=false){

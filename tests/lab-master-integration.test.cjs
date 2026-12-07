@@ -55,3 +55,34 @@ test('Merge não perde respostas, respeita exclusões e mantém as chaves',()=>{
  const unmarked=merge(remote,{done:[],_clock:{done:{physio:500}}});
  assert.ok(!unmarked.done.includes('physio'));
 });
+
+test('o clique da microcitose chega ao segundo dispositivo via Realtime, sem aviso de salvamento',async()=>{
+ let row=null;
+ const subscribers=new Set();
+ const client={
+  auth:{getUser:async()=>({data:{user:{id:'estudante'}}}),onAuthStateChange(){}},
+  channel(){let handler;return {on(_,filter,fn){assert.equal(filter.filter,'user_id=eq.estudante');handler=fn;return this;},subscribe(){subscribers.add(handler);return this;}};},
+  from(){let action='read',values;const q={select(){return q;},eq(){return q;},insert(v){action='insert';values=v;return q;},update(v){action='update';values=v;return q;},async maybeSingle(){
+   if(action==='read')return {data:structuredClone(row)};
+   row={...row,...structuredClone(values)};setImmediate(()=>subscribers.forEach(fn=>fn({new:row})));
+   return {data:{revision:row.revision}};
+  }};return q;}
+ };
+ function device(){
+  const memory=new Map(),messages=[];
+  let state={};
+  const window={MASTER_AUTH_CONFIG:{url:'https://example.test',publishableKey:'test'},supabase:{createClient:()=>client},LabMasterCourse:{getSnapshot:()=>structuredClone(state),adopt(value){state=structuredClone(value);},status(msg){messages.push(msg);}}};
+  const sandbox={window,document:{visibilityState:'visible',addEventListener(){}},localStorage:{getItem:k=>memory.get(k)||null},setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},TextEncoder};
+  vm.runInNewContext(txt(path.join(pilot,'sync.js')),sandbox);
+  return {window,messages,get state(){return state;}};
+ }
+ const a=device();await new Promise(r=>setImmediate(r));
+ await a.window.LabMasterSync.flush();
+ const b=device();await new Promise(r=>setImmediate(r));
+ const previous=b.messages.length;
+ a.state.quizAnswers.q1=0;a.state._clock.quiz.q1=100;
+ a.window.LabMasterSync.schedule();await a.window.LabMasterSync.flush();
+ await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
+ assert.equal(b.state.quizAnswers.q1,0);
+ assert.equal(b.messages.length,previous);
+});

@@ -7,13 +7,19 @@
   const API=window.LabMasterCourse;
   if(!API)return;
   let client=null,userId=null,epoch=0,pending=false,sending=false,timer=null,seq=0;
+  let channel=null,poll=null,revision=0,receiving=false;
   const empty=()=>({done:[],quizAnswers:{},caseAnswers:{},profiles:{},theme:'light',flash:0,flipped:false,_clock:{done:{},quiz:{},cases:{},profiles:{},reset:{}}});
   const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const obj=v=>isObj(v)?v:{};
   const num=v=>Number.isFinite(Number(v))?Number(v):0;
   const snapshot=()=>API.getSnapshot();
+  function sameData(a,b){
+    const normalize=(key,value)=>isObj(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value;
+    return JSON.stringify(a,normalize)===JSON.stringify(b,normalize);
+  }
   const info=msg=>API.status(msg);
   const localKey=id=>PREFIX+id;
+  const offline=()=>typeof navigator!=='undefined'&&navigator.onLine===false;
   function read(key){try{return obj(JSON.parse(localStorage.getItem(key)||'{}'))}catch{return{}}}
   const ctime=(s,area,id)=>num(obj(obj(s._clock)[area])[id]);
   function mergeClock(a,b){
@@ -73,24 +79,53 @@
     if(!userId)return;
     pending=true;seq++;
     clearTimeout(timer);
-    timer=setTimeout(()=>{void flush()},1100);
-    info('Alterações pendentes…');
+    timer=setTimeout(()=>{void flush()},180);
+  }
+  function stopWatching(){
+    if(channel)void client.removeChannel(channel);
+    channel=null;clearInterval(poll);poll=null;
+  }
+  function accept(row,id,token){
+    if(!row||id!==userId||token!==epoch||Number(row.revision)<=revision||!isObj(row.payload))return;
+    revision=Number(row.revision);
+    const current=snapshot(),next=merge(row.payload,current);
+    if(!sameData(next,current))adopt(next,id);
+  }
+  async function pull(id=userId, token=epoch){
+    if(!id||!client||token!==epoch||receiving||sending||offline()||document.visibilityState==='hidden')return;
+    receiving=true;
+    const select=fields=>client.from(TABLE).select(fields).eq('user_id',id).eq('course_id',COURSE_ID).maybeSingle();
+    try{
+      const head=await select('revision');
+      if(head.error||token!==epoch||id!==userId||Number(head.data?.revision||0)<=revision)return;
+      const {data,error}=await select('payload,revision');
+      if(!error)accept(data,id,token);
+    }catch{}finally{if(token===epoch)receiving=false;}
+  }
+  function watch(id,token){
+    if(client.channel)channel=client.channel('lab-microcitose-'+id)
+      .on('postgres_changes',{event:'*',schema:'public',table:TABLE,filter:'user_id=eq.'+id},
+        change=>{if(change.new?.user_id===id&&change.new?.course_id===COURSE_ID)accept(change.new,id,token);})
+      .subscribe();
+    poll=setInterval(()=>{void pull(id,token)},15000);
   }
   async function load(id){
-    const token=++epoch;userId=id;pending=false;clearTimeout(timer);
+    const token=++epoch;stopWatching();userId=id;revision=0;receiving=false;pending=false;clearTimeout(timer);
+    adopt(read(localKey(id)),id);watch(id,token);
     info('Carregando progresso…');
     try{
       const {data,error}=await client.from(TABLE).select('payload,revision').eq('user_id',id).eq('course_id',COURSE_ID).maybeSingle();
-      if(error)throw error;if(token!==epoch||id!==userId)return;
+      if(error)throw error;if(token!==epoch||id!==userId||Number(data?.revision||0)<revision)return;
       const local=read(localKey(id));
       const combined=merge(obj(data?.payload),local);
+      revision=Math.max(revision,Number(data?.revision)||0);
       adopt(combined,id);
       info('Progresso conectado ao Supabase');
-      if(!data||JSON.stringify(combined)!==JSON.stringify(data.payload)){schedule()}
-    }catch(e){if(token!==epoch)return;adopt(read(localKey(id)),id);info('Somente neste dispositivo (sem conexão)');}
+      if(!data||!sameData(combined,data.payload)){schedule()}
+    }catch(e){if(token!==epoch)return;adopt(read(localKey(id)),id);schedule();info('Somente neste dispositivo (sem conexão)');}
   }
   async function flush(){
-    if(sending||!pending||!userId||!client)return;
+    if(sending||!pending||!userId||!client||offline())return;
     const id=userId,token=epoch;
     sending=true;pending=false;const startSeq=seq;
     try{
@@ -98,6 +133,7 @@
         if(token!==epoch||id!==userId)return;
         const {data:row,error:readError}=await client.from(TABLE).select('payload,revision').eq('user_id',id).eq('course_id',COURSE_ID).maybeSingle();
         if(readError)throw readError;
+        if(token!==epoch||id!==userId)return;
         const combined=merge(obj(row?.payload),snapshot());
         const byteSize=new TextEncoder().encode(JSON.stringify(combined)).byteLength;
         if(byteSize>120000)throw Error('progress_limit');
@@ -112,16 +148,18 @@
         }
         if(result.error)throw result.error;
         if(token!==epoch||id!==userId)return;
-        const latest=seq===startSeq?combined:merge(combined,snapshot());
-        adopt(latest,id);
-        if(seq!==startSeq){pending=true;}else{info('Sincronizado na sua conta');}
+        const committed=Number(result.data?.revision)||0;
+        const latest=seq===startSeq&&committed>=revision?combined:merge(combined,snapshot());
+        revision=Math.max(revision,committed);
+        if(!sameData(latest,snapshot()))adopt(latest,id);
+        if(seq!==startSeq)pending=true;
         return;
       }
       throw Error('sync_conflict');
     }catch(e){
-      if(token===epoch){pending=true;info(e.message==='progress_limit'?'Progresso muito grande; exporte uma cópia':'Sem sincronização; dados salvos neste dispositivo');}
+      if(token===epoch)pending=true;
     }finally{
-      sending=false;if(pending&&token===epoch){clearTimeout(timer);timer=setTimeout(()=>{void flush()},4000);}
+      sending=false;if(pending&&userId){clearTimeout(timer);timer=setTimeout(()=>{void flush()},4000);}
     }
   }
   async function init(){
@@ -132,17 +170,24 @@
       client=window.supabase.createClient(cfg.url,cfg.publishableKey,{
         auth:{storage:storage||localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
       });
-      const {data:{user},error}=await client.auth.getUser();
-      if(error&&!user){info('Entre no MASTER para sincronizar');}
+      const session=await client.auth.getSession?.();
+      const user=session?.data?.session?.user||(await client.auth.getUser()).data?.user;
       if(user?.id){await load(user.id)}else{info('Entre no MASTER para sincronizar');}
       client.auth.onAuthStateChange((event,session)=>{
         const id=session?.user?.id||null;
         if(id&&id!==userId){void load(id);}
-        else if(!id&&userId){epoch++;userId=null;clearTimeout(timer);pending=false;API.adopt(empty(),PREFIX+'guest');info('Entre no MASTER para sincronizar');}
+        else if(!id&&userId){epoch++;stopWatching();userId=null;clearTimeout(timer);pending=false;receiving=false;API.adopt(empty(),PREFIX+'guest');info('Entre no MASTER para sincronizar');}
       });
     }catch(e){info('Modo local (sem sincronização)');}
   }
   window.LabMasterSync={schedule,flush,merge,init};
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pending)void flush()});
+  const resume=()=>{if(pending)void flush();else void pull();};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(pending)void flush();}else resume();});
+  window.addEventListener?.('focus',resume);
+  window.addEventListener?.('online',resume);
+  window.addEventListener?.('storage',event=>{
+    if(!userId||event.key!==localKey(userId)||!event.newValue)return;
+    try{adopt(merge(JSON.parse(event.newValue),snapshot()),userId);}catch{}
+  });
   void init();
 })();

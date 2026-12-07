@@ -55,6 +55,7 @@
     const auth = window.MASTER_AUTH;
     if (!auth?.user() || auth.user().id !== owner) throw new Error('Entre com sua conta para acessar o banco.');
     const {data, error} = await auth.client().rpc('master_qb_' + name, parameters);
+    if (auth.user()?.id !== owner) throw new Error('A sessão da conta mudou.');
     if (error) throw new Error('Banco indisponível. Tente novamente.');
     return data;
   }
@@ -211,29 +212,97 @@
       const submissions = new Map(draft.submissions);
       if (!items.every(item => typeof item.id === 'string' && typeof item.stem === 'string' &&
         typeof submissions.get(item.id) === 'string')) return {raw};
-      return {raw, value: {owner, key, saved: raw, timed: true, items, submissions,
+      const choices = new Map(draft.choices), drafts = new Map(draft.drafts);
+      const marks = {...draft.marks};
+      for (const id of new Set([...choices.keys(), ...drafts.keys()])) {
+        marks[id] ||= {at:draft.updatedAt || 0, choice:choices.get(id), draft:drafts.get(id), submission:submissions.get(id)};
+      }
+      return {raw, value: {owner, key, saved: raw, timed: draft.timed !== false, items, submissions,
+        id: draft.id, startedAt: draft.startedAt, updatedAt: draft.updatedAt, marks, clickLog: draft.clickLog || {},
         deadline: draft.deadline, position: draft.position, expired: draft.expired === true,
-        choices: new Map(draft.choices), drafts: new Map(draft.drafts), results: new Map()}};
+        choices, drafts, results: new Map(draft.results)}};
     } catch {
       return {raw};
     }
   }
 
-  function writeExam(state, remove = false) {
+  // Só IDs, ordem das alternativas e as respostas do aluno seguem para o progresso da conta.
+  function summaryDraft(state, closed) {
+    const {id, startedAt, updatedAt, timed, deadline, position, expired, marks} = state;
+    if (closed) return {id, startedAt, updatedAt, closed: true};
+    return {id, startedAt, updatedAt, timed, deadline, position, expired, marks,
+      items: state.items.map(item => ({id: item.id, theme: item.theme, revision: item.revision, version: item.version, options: item.options.map(o => o.id)})),
+      submissions: Array.from(state.submissions)};
+  }
+
+  function rememberMark(state, id, recordClick = false) {
+    state.marks[id] = {at: Date.now(), choice: state.choices.get(id), draft: state.drafts.get(id),
+      submission: state.submissions.get(id)};
+    if (recordClick) {
+      const event = {id:crypto.randomUUID(),qid:id,choice:state.choices.get(id),at:Date.now(),submission:state.submissions.get(id)};
+      (state.clickLog??={})[event.id] = event;
+      state.clickEvent = event;
+    }
+  }
+
+  // Carrega enunciados do catálogo autenticado apenas quando o aparelho não os tem em cache.
+  async function restoreQuestions(remote, local, owner) {
+    const found = new Map((local?.items || []).map(item => [item.id, item]));
+    const missing = remote.items.filter(item => !found.has(item.id));
+    if (missing.length) {
+      const themes = [...new Set(missing.map(item => item.theme).filter(Boolean))];
+      const needed = new Set(missing.map(item => item.id));
+      for (let skip = 0; needed.size; skip += 100) {
+        const page = await rpc('catalog', {filters: themes.length ? {themes} : {}, take: 100, skip}, owner);
+        for (const item of page.items) if (needed.delete(item.id)) found.set(item.id, examQuestion(item));
+        if (!page.items.length || skip + page.items.length >= page.total) break;
+      }
+    }
+    return remote.items.map(summary => {
+      const item = found.get(summary.id);
+      if (!item) throw new Error('Uma questão desta sessão está indisponível no catálogo.');
+      if (['revision','version'].some(key => summary[key] != null && summary[key] !== item[key])) throw new Error('A versão desta questão foi atualizada.');
+      const options = summary.options.map(id => item.options.find(option => option.id === id));
+      if (options.some(option => !option) || options.length !== item.options.length) throw new Error('As alternativas desta questão foram atualizadas.');
+      return {...item, options};
+    });
+  }
+
+  function applyRemote(state, remote) {
+    state.marks = {...remote.marks};
+    state.position = remote.position;
+    state.updatedAt = remote.updatedAt;
+    state.expired = remote.expired;
+    state.submissions = new Map(remote.submissions);
+    for (const [id, mark] of Object.entries(state.marks)) {
+      if (mark.choice == null) state.choices.delete(id);
+      else state.choices.set(id, mark.choice);
+      if (mark.draft !== undefined) state.drafts.set(id, mark.draft);
+    }
+  }
+
+  function writeExam(state, remove = false, publish = true) {
     const key = examStorageKey(state.owner, state.key);
     try {
       // A stale tab must not overwrite a newer draft or restore a discarded one.
       if (localStorage.getItem(key) !== state.saved) return false;
+      state.id ||= crypto.randomUUID();
+      state.startedAt ||= Date.now();
+      if (publish) state.updatedAt = Date.now();
+      state.marks ||= {};
       if (remove) {
         localStorage.removeItem(key);
         state.saved = null;
       } else {
         const {items, deadline, position, expired, choices, drafts, submissions} = state;
-        const snapshot = JSON.stringify({items, deadline, position, expired,
+        const snapshot = JSON.stringify({id: state.id, startedAt: state.startedAt, updatedAt: state.updatedAt,
+          timed: state.timed, marks: state.marks, clickLog: state.clickLog || {}, results: Array.from(state.results), items, deadline, position, expired,
           choices: Array.from(choices), drafts: Array.from(drafts), submissions: Array.from(submissions)});
         localStorage.setItem(key, snapshot);
         state.saved = snapshot;
       }
+      if (publish) window.MasterQuestionDrafts?.put(state.owner, state.key, summaryDraft(state, remove), state.clickEvent);
+      state.clickEvent = null;
       state.storageUnavailable = false;
     } catch {
       state.storageUnavailable = true;
@@ -253,9 +322,8 @@
     storageStatus.setAttribute('role', 'status');
 
     function showStorageStatus() {
-      storageStatus.textContent = state.storageUnavailable
-        ? 'Não foi possível salvar o rascunho neste navegador. Mantenha a página aberta para continuar.' : '';
-      storageStatus.hidden = !storageStatus.textContent;
+      storageStatus.textContent = '';
+      storageStatus.hidden = true;
     }
 
     function persist(remove = false) {
@@ -269,6 +337,33 @@
       return true;
     }
 
+    function numbers() {
+      const nav = node('nav', undefined, 'qnav-dots');
+      nav.setAttribute('aria-label', 'Ir para a questão');
+      state.items.forEach((item, index) => {
+        const result = state.results.get(item.id);
+        const answered = state.choices.has(item.id);
+        const grade = result?.correct === true ? 'certa' : result?.correct === false && !item.discursive ? 'errada' : answered ? 'respondida' : '';
+        const dot = button(String(index + 1), () => {
+          if (!state.finished) return move(index - state.position);
+          const item = holder.querySelector('[data-qb-review="' + index + '"]');
+          if (item.tagName === 'DETAILS') item.open = true;
+          item.focus();
+        });
+        dot.className = 'qnav-dot ' + grade;
+        if (!state.finished && index === state.position) {
+          dot.classList.add('atual');
+          dot.setAttribute('aria-current', 'step');
+        }
+        const label = {certa: 'acertou', errada: 'errou', respondida: 'respondida'}[grade] || 'em branco';
+        dot.setAttribute('aria-label', 'Questão ' + (index + 1) + ', ' + label);
+        nav.append(dot);
+      });
+      return nav;
+    }
+
+    function refreshNumbers() {holder.querySelector('.qnav-dots')?.replaceWith(numbers());}
+
     function show() {
       if (!holder.isConnected) return;
       const question = state.items[state.position];
@@ -276,11 +371,14 @@
       if (state.finished) {
         holder.append(node('h2', 'Resultado'), node('p', state.results.size + ' respondidas de ' + state.items.length),
           node('p', scoreText(Array.from(state.results.values()).filter(result => result.correct).length)));
-        for (const item of state.items) {
+        holder.append(numbers());
+        for (const [index, item] of state.items.entries()) {
           const result = state.results.get(item.id);
-          if (!result) continue;
-          const detail = node('details');
-          detail.append(node('summary', item.stem), feedback(result, item.options, state.drafts.get(item.id)));
+          const detail = node(result ? 'details' : 'section');
+          detail.tabIndex = -1;
+          detail.dataset.qbReview = String(index);
+          if (result) detail.append(node('summary', item.stem), feedback(result, item.options, state.drafts.get(item.id)));
+          else detail.append(node('strong', item.stem), node('p', 'Em branco'));
           holder.append(detail);
         }
         holder.append(button('Voltar aos filtros', onExit));
@@ -299,7 +397,7 @@
         if (state.expired) status.textContent = state.busy ? 'Enviando simulado…' : 'Entrega pendente';
         progress.append(status);
       }
-      holder.append(progress, questionTags(question), node('p', question.stem, 'qb-stem qb-stem-primary'));
+      holder.append(progress, numbers(), questionTags(question), node('p', question.stem, 'qb-stem qb-stem-primary'));
       const answers = node('div', undefined, 'qb-options');
       for (const [index, option] of question.options.entries()) {
         const choice = button(undefined, () => answer(question, option));
@@ -308,8 +406,11 @@
         choice.append(node('span', String.fromCharCode(65 + index) + '.', 'qb-choice-letter'),
           node('span', option.text));
         choice.setAttribute('aria-pressed', String(state.choices.get(question.id) === option.id));
-        const pending = state.submissions.has(question.id) && !state.timed;
-        choice.disabled = state.busy || state.results.has(question.id) || state.expired ||
+        const result = state.results.get(question.id);
+        if (result?.answer === option.id) choice.classList.add('qb-correct');
+        else if (result && state.choices.get(question.id) === option.id) choice.classList.add('qb-incorrect');
+        const pending = !state.timed && state.choices.has(question.id);
+        choice.disabled = state.busy || state.pending?.has(question.id) || !!result || state.expired ||
           (pending && state.choices.get(question.id) !== option.id);
         answers.append(choice);
       }
@@ -318,20 +419,22 @@
         draft.setAttribute('aria-label', 'Sua resposta discursiva');
         draft.rows = 6;
         draft.value = state.drafts.get(question.id) || '';
-        draft.disabled = state.busy || state.expired;
+        draft.disabled = state.busy || state.pending?.has(question.id) || state.expired;
         draft.addEventListener('input', () => {
           if (state.expired || (state.timed && Date.now() >= state.deadline)) return;
           state.drafts.set(question.id, draft.value);
           if (state.timed) {
             if (draft.value.trim()) state.choices.set(question.id, 'discursive');
             else state.choices.delete(question.id);
-            persist();
           }
+          rememberMark(state, question.id);
+          persist();
+          refreshNumbers();
         });
         answers.append(draft);
         if (!state.timed) {
           const reveal = button('Comparar com a resposta-modelo', () => answer(question, {id: 'discursive'}));
-          reveal.disabled = state.busy || state.expired;
+          reveal.disabled = state.busy || state.pending?.has(question.id) || state.expired;
           answers.append(reveal);
         }
       }
@@ -339,14 +442,13 @@
       holder.append(answers, error);
       if (state.results.has(question.id)) holder.append(feedback(state.results.get(question.id), question.options, state.drafts.get(question.id)));
       const controls = node('div', undefined, 'qb-actions');
-      if (state.position > 0 && state.timed) controls.append(button('Anterior', () => move(-1)));
+      if (state.position > 0) controls.append(button('Anterior', () => move(-1)));
       if (state.position + 1 < state.items.length) {
         const next = button('Próxima', () => move(1));
-        next.disabled = !state.timed && !state.results.has(question.id);
         controls.append(next);
       }
       const finish = button(state.timed ? 'Entregar simulado' : 'Encerrar treino', submit);
-      finish.disabled = state.busy;
+      finish.disabled = state.busy || !!state.pending?.size || (!state.timed && state.choices.size > state.results.size);
       controls.append(finish);
       if (state.timed && !state.expired) {
         controls.append(button('Descartar simulado', () => {
@@ -354,6 +456,7 @@
           if (!persist(true)) return;
           if (state.storageUnavailable && state.saved !== null) {
             storageStatus.textContent = 'Não foi possível descartar o rascunho. Tente novamente.';
+            storageStatus.hidden = false;
             return;
           }
           clearInterval(playerTicker);
@@ -367,7 +470,7 @@
 
     function move(step) {
       state.position += step;
-      if (state.timed && !state.expired && !persist()) return;
+      if (!state.expired && !persist()) return;
       show();
       holder.querySelector('h2').tabIndex = -1;
       holder.querySelector('h2').focus();
@@ -387,29 +490,56 @@
     }
 
     async function answer(question, option) {
-      if (state.busy || state.expired || state.outdated) return;
+      if (state.busy || state.pending?.has(question.id) || state.results.has(question.id) || state.expired || state.outdated) return;
       if (state.timed) {
         if (Date.now() >= state.deadline) {
           await submit();
           return;
         }
         state.choices.set(question.id, option.id);
+        rememberMark(state, question.id, true);
         if (!persist()) return;
+        refreshNumbers();
         for (const element of holder.querySelectorAll('[data-option]')) {
           element.setAttribute('aria-pressed', String(element.dataset.option === option.id));
         }
         return;
       }
-      state.busy = true;
+      state.pending ??= new Set();
+      state.pending.add(question.id);
+      const retry = state.choices.get(question.id) === option.id;
       state.choices.set(question.id, option.id);
-      state.error = error.textContent = '';
-      for (const control of holder.querySelectorAll('button')) control.disabled = true;
+      const attempt = payload(question, option.id);
+      if (!retry) {
+        rememberMark(state, question.id, !question.discursive);
+        if (!persist()) {state.pending.delete(question.id);return;}
+      }
+      state.error = '';
+      show();
       try {
-        state.results.set(question.id, await rpc('record', payload(question, option.id), state.owner));
-      } catch (failure) {
-        state.error = failure.message + ' Selecione novamente a resposta para reenviar.';
+        const result = await rpc('record', attempt, state.owner);
+        state.results.set(question.id, result);
+        state.retryDelay = 0;
+        // O servidor já registrou a nota. O cache local guarda o comentário para a próxima visita.
+        writeExam(state, false, false);
+      } catch {
+        // Um clique já salvo pode ser reenviado com o mesmo identificador após falha de rede.
+        clearTimeout(state.retryTimer);
+        state.retryDelay = Math.min((state.retryDelay || 1000) * 2, 60_000);
+        state.retryTimer = setTimeout(() => state.retryOnline?.(), state.retryDelay);
       } finally {
-        finishRequest();
+        state.pending.delete(question.id);
+        (state.render || show)();
+        if (state.results.has(question.id)) queueMicrotask(() => state.retryOnline?.());
+      }
+    }
+
+    function resumePending() {
+      if (!holder.isConnected || state.timed || state.finished || state.outdated || !navigator.onLine) return;
+      for (const item of state.items) {
+        if (state.pending?.size >= 2) break;
+        const choice = state.choices.get(item.id);
+        if (choice != null && !state.results.has(item.id) && !state.pending?.has(item.id)) void answer(item, {id: choice});
       }
     }
 
@@ -429,7 +559,7 @@
           for (const result of results) state.results.set(result.id, result);
         }
         state.finished = true;
-        if (state.timed) writeExam(state, true);
+        writeExam(state, true);
       } catch (failure) {
         state.error = failure.message + ' Use Entregar simulado para reenviar.';
       } finally {
@@ -450,8 +580,10 @@
       state.error = 'Use Entregar simulado para reenviar.';
     }
     showStorageStatus();
-    if (state.busy) state.render = show;
+    state.render = show;
+    state.retryOnline = resumePending;
     show();
+    resumePending();
     if (state.timed && !state.expired && !state.finished && !state.outdated) {
       ticker = playerTicker = setInterval(tick, 1000);
       tick();
@@ -464,12 +596,13 @@
 
   function createSession(items, mode, key) {
     const timed = isTimed(mode);
-    const questions = timed ? items.map(examQuestion) : items;
+    const questions = items.map(examQuestion);
     return {
       items: questions.map(item => ({...item, options: seedShuffle(item.options)})),
       owner: activeOwner, key, timed, deadline: Date.now() + items.length * 120_000, position: 0,
       choices: new Map(), results: new Map(), drafts: new Map(),
-      submissions: timed ? new Map(items.map(item => [item.id, crypto.randomUUID()])) : new Map(),
+      id: crypto.randomUUID(), startedAt: Date.now(), marks: {},
+      submissions: new Map(items.map(item => [item.id, crypto.randomUUID()])),
     };
   }
 
@@ -560,12 +693,10 @@
 
     function begin(items, selectedMode) {
       const value = createSession(items, selectedMode, key);
-      if (value.timed) {
-        const saved = readExam(value.owner, key);
-        if (saved.value) return open(saved.value);
-        value.saved = saved.raw;
-        value.outdated = !writeExam(value);
-      }
+      const saved = readExam(value.owner, key);
+      if (saved.value) return open(saved.value);
+      value.saved = saved.raw;
+      value.outdated = !writeExam(value);
       open(value);
     }
 
@@ -720,6 +851,32 @@
       const latest = readExam(activeOwner, key);
       if (!selected || selected.saved !== latest.raw) selected = latest.value;
     }
+    const remote = window.MasterQuestionDrafts?.get(activeOwner, key);
+    if (remote && (!selected || !selected.busy && !selected.pending?.size && !selected.finished) &&
+        (!selected || remote.id === selected.id || remote.startedAt >= (selected.startedAt || 0))) {
+      if (remote.closed) {
+        if (selected) writeExam(selected, true, false);
+        selected = null;
+      } else if (!selected || remote.id !== selected.id) {
+        const owner = activeOwner, saved = readExam(owner, key).raw;
+        void restoreQuestions(remote, selected, owner).then(items => {
+          if (!root.isConnected || activeOwner !== owner) return;
+          const restored = {owner,key,saved,items,id:remote.id,startedAt:remote.startedAt,
+            timed:remote.timed,deadline:remote.deadline,choices:new Map(),drafts:new Map(),results:new Map()};
+          applyRemote(restored,remote);
+          restored.outdated = !writeExam(restored,false,false);
+          open(restored);
+        }).catch(failure => {
+          if (!root.isConnected || activeOwner !== owner) return;
+          count.textContent = failure.message;
+          void load(initial);
+        });
+        return;
+      } else if (remote.updatedAt > selected.updatedAt || JSON.stringify(remote.marks)!==JSON.stringify(selected.marks)) {
+        applyRemote(selected,remote);
+        selected.outdated = !writeExam(selected,false,false);
+      }
+    }
     if (selected) open(selected);
     else {
       if (session?.key === key) session = null;
@@ -764,6 +921,7 @@
     basket = null;
     activeOwner = null;
   }
+  window.addEventListener('online', () => session?.value?.retryOnline?.());
   window.addEventListener('master-auth-ended', reset);
   window.MasterQuestionBank = {routes, section, afterRender, topicForRoute, jumpToLesson, updatedLink};
 })();

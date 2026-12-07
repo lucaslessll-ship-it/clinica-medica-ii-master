@@ -1,5 +1,5 @@
 /* Super Foco — camada aditiva de recuperação ativa do Clínica Master.
- * Nenhuma nota modifica resultados de prova/OSCE. Salva autoavaliação apenas neste navegador, por usuário.
+ * Nenhuma nota modifica resultados de prova/OSCE. As notas acompanham a conta. O texto livre fica neste navegador, por usuário.
  */
 window.SuperFoco=(()=>{
 'use strict';
@@ -26,6 +26,28 @@ function ensureOwner(){
  const current=username();if(owner!==current){owner=current;state=load();stage=state.session?.status==='active'?'exercise':'catalog';selection=state.session?{course:state.session.course,topic:state.session.topic,mixed:!!state.session.mixed}:{course:'osce',topic:'',mixed:false};}
 }
 function persist(){state.updatedAt=new Date().toISOString();try{localStorage.setItem(key(),JSON.stringify(state));}catch{if(typeof toast==='function')toast('Não foi possível salvar esta sessão no navegador.');}}
+// A conta recebe somente os eventos de pontuação. O texto das tentativas fica no aparelho.
+function syncGrade(item,record){
+ if(owner==='local'||username()!==owner||typeof store==='undefined'||typeof stateSave!=='function')return;
+ const grades=store.superFocoGrades||={};
+ const attemptId=globalThis.crypto?.randomUUID?.()||record.lastAt+'-'+Math.random().toString(36).slice(2);
+ grades[attemptId]={item:item.id,at:record.lastAt,score:record.score,confidence:record.confidence,due:record.due,overconfident:record.overconfident,attempts:record.attempts};
+ stateSave();
+}
+function readGrades(){
+ if(owner==='local'||username()!==owner||typeof store==='undefined')return;
+ const counts=new Map();
+ for(const event of Object.values(store.superFocoGrades||{})){
+  if(!event?.at||!Number.isFinite(event.score)||!event.item)continue;
+  const id=event.item,local=state.records[id];
+  counts.set(id,(counts.get(id)||0)+1);
+  if(!local||local.lastAt<=event.at){
+   state.records[id]={...local,score:event.score,lastAt:event.at,due:event.due,confidence:event.confidence,
+    attempts:Math.max(local?.attempts||0,event.attempts||0),overconfident:event.overconfident};
+  }
+ }
+ for(const [id,count] of counts)state.records[id].attempts=Math.max(count,state.records[id].attempts||0);
+}
 function rerender(){if(typeof render==='function')render();}
 function inform(message){if(typeof toast==='function')toast(message);}
 function hasText(v){return typeof v==='string'&&v.trim().length>3;}
@@ -263,8 +285,9 @@ function score(n){
  state.records[item.id]={score:pct,due:daysFromNow(interval),lastAt:at,attempts:(prev?.attempts||0)+1,
   confidence:x.confidence,overconfident:high,history:[...(prev?.history||[]),{at,score:pct,confidence:x.confidence,
    answer:trim(x.draft).slice(0,1200),mirror:trim(x.mirror).slice(0,700),connection:trim(x.connection).slice(0,700)}].slice(-12)};
- x.grade=pct;x.phase='graded';x.gradedAt=at;
- if(run.cursor<run.items.length-1){run.cursor++;note(run.items[run.cursor].id);stage='exercise';}
+ x.grade=pct;x.phase='graded';x.gradedAt=at;syncGrade(item,state.records[item.id]);
+ const nextIndex=run.items.map((_,i)=>(run.cursor+i+1)%run.items.length).find(i=>run.notes[run.items[i].id]?.grade===undefined);
+ if(nextIndex!==undefined){run.cursor=nextIndex;note(run.items[nextIndex].id);stage='exercise';}
  else {run.status='complete';run.completedAt=at;stage='summary';}
  persist();rerender();
 }
@@ -317,12 +340,13 @@ function navPanel(run){
  const complete=run.items.filter(x=>run.notes[x.id]?.grade!==undefined).length;
  const buttons=run.items.map((x,i)=>{
   const n=run.notes[x.id],kind=n?.grade!==undefined?'concluído':n?.draft?'iniciado':n?'visitado':'pendente';
-  return '<button type="button" class="sf-nav-number" aria-label="Ir à pergunta '+(i+1)+', '+esc(kind)+': '+esc(x.title)+'" aria-current="'+(i===run.cursor?'step':'false')+
+  const grade=n?.grade===undefined?'':n.grade>=80?'dominada':'revisar';
+  return '<button type="button" class="sf-nav-number" data-grade="'+grade+'" aria-label="Ir à pergunta '+(i+1)+', '+esc(kind)+(grade?', '+n.grade+'% na autoavaliação':'')+', '+esc(x.title)+'" aria-current="'+(i===run.cursor?'step':'false')+
    '" data-status="'+kind+'" onclick="SuperFoco.goTo('+i+')">'+(i+1)+'</button>';
  }).join('');
  return '<nav class="sf-session-nav" aria-label="Mapa de perguntas da sessão"><div class="sf-nav-head"><strong>Pergunta '+(run.cursor+1)+' de '+run.items.length+
   '</strong><span>'+complete+' concluída(s)</span></div><progress value="'+complete+'" max="'+run.items.length+'" aria-label="Progresso da sessão: '+complete+' de '+run.items.length+' concluídas"></progress>'+
-  '<div class="sf-nav-dots">'+buttons+'</div><div class="sf-nav-legend"><span>● Atual</span><span>✓ Concluída</span><span>○ Pendente</span></div>'+
+  '<div class="sf-nav-dots">'+buttons+'</div><div class="sf-nav-legend"><span>● Atual</span><span>Verde · domínio ≥80%</span><span>Vermelho · revisar</span><span>○ Pendente</span></div>'+
   '<div class="sf-nav-arrows"><button type="button" class="btn ghost" '+(run.cursor===0?'disabled ':'')+'onclick="SuperFoco.previous()">← Anterior</button>'+
   '<button type="button" class="btn ghost" '+(run.cursor===run.items.length-1?'disabled ':'')+'onclick="SuperFoco.next()">Próxima →</button></div></nav>';
 }
@@ -437,7 +461,7 @@ function exercisePage(){
   (n.phase==='graded'?gradedPage(x,n):n.phase==='feedback'?feedbackPage(x,n):n.phase==='mirror'?mirrorPage(x,n):n.phase==='connection'?connectionPage(x,n):challengePage(x,n))+
   '<div class="sf-training-foot"><button type="button" class="btn ghost" onclick="SuperFoco.previous()" '+(run.cursor===0?'disabled':'')+'>← Pergunta anterior</button>'+
   '<span>Você pode navegar sem perder o rascunho.</span><button type="button" class="btn ghost" onclick="SuperFoco.next()" '+(run.cursor===run.items.length-1?'disabled':'')+'>Próxima pergunta →</button></div>'+
-  techniques()+'<p class="sf-disclaimer">Aprendizagem acadêmica com autocorreção. Pontuações de simulações não são alteradas. Respostas deste treino são armazenadas localmente por usuário.</p></div>';
+  techniques()+'<p class="sf-disclaimer">Aprendizagem acadêmica com autocorreção. Pontuações de simulações não são alteradas. Seu texto fica neste navegador. Com a conta conectada, sua pontuação acompanha você nos outros aparelhos.</p></div>';
 }
 function summaryPage(){
  const run=session();if(!run)return catalogPage();
@@ -457,7 +481,7 @@ function summaryPage(){
 function loadingPage(){
  return '<section class="sf-page"><h1>Preparando o Super Foco</h1><p role="status">'+esc(loadingMessage||'Carregando os desafios...')+'</p><button type="button" class="btn" onclick="SuperFoco.back()">Voltar</button></section>';
 }
-function page(){ensureOwner();return stage==='loading'?loadingPage():stage==='summary'?summaryPage():stage==='exercise'?exercisePage():catalogPage();}
+function page(){ensureOwner();readGrades();return stage==='loading'?loadingPage():stage==='summary'?summaryPage():stage==='exercise'?exercisePage():catalogPage();}
 function dictate(which){
  const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Ctor)return inform('Ditado indisponível neste navegador. Use a resposta escrita ou explique em voz alta.');
  const n=currentNote();if(!n)return;

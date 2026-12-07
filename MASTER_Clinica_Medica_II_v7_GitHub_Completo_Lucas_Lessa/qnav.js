@@ -25,14 +25,26 @@ const QNav = (() => {
   }
 
   /* ---------- bolinhas ---------- */
-  function dots({ total, step, estado, ir }) {
+  function dots({ total, step, estado, ir, disponivel }) {
     let h = '<nav class="qnav-dots" aria-label="Ir para a questão">';
     for (let k = 0; k < total; k++) {
       const s = estado(k) || '';
-      const rot = `Questão ${k + 1}${s === 'certa' ? ', acertou' : s === 'errada' ? ', errou' : ''}`;
-      h += `<button type="button" class="qnav-dot ${s} ${k === step ? 'atual' : ''}" aria-label="${rot}" ${k === step ? 'aria-current="step"' : ''} onclick="${ir}(${k})">${k + 1}</button>`;
+      const blocked = disponivel && !disponivel(k);
+      const label = blocked ? 'etapa ainda bloqueada' : s === 'certa' ? 'acertou' : s === 'errada' ? 'errou' : s === 'respondida' ? 'respondida' : 'em branco';
+      h += `<button type="button" class="qnav-dot ${s} ${k === step ? 'atual' : ''}" aria-label="Questão ${k + 1}, ${label}" ${k === step ? 'aria-current="step"' : ''} ${blocked ? 'disabled' : ''} onclick="${ir}(${k})">${k + 1}</button>`;
     }
     return h + '</nav>';
+  }
+
+  function examReview(ids, answers, correctOption) {
+    return dots({ total: ids.length, step: -1, ir: 'QNav.reviewAt', estado: k => {
+      const choice = answers[ids[k]];
+      return choice == null ? '' : choice === correctOption(ids[k]) ? 'certa' : 'errada';
+    }});
+  }
+
+  function reviewAt(k) {
+    document.getElementById('exam-review-item-' + k)?.focus();
   }
 
   /* Ações visíveis e compartilhadas por P1, P2 e Cirurgia. O summary nativo
@@ -98,6 +110,6 @@ const QNav = (() => {
   function registrarBanco(bank, def) { bancos[bank] = def; }
   const catalogos = () => bancos;
 
-  return { registrar, dots, filtros, resultado, resumo, painel, revisar, tema, registrarBanco, catalogos, total, vencidas };
+  return { registrar, dots, examReview, reviewAt, filtros, resultado, resumo, painel, revisar, tema, registrarBanco, catalogos, total, vencidas };
 })();
 window.QNav = QNav;

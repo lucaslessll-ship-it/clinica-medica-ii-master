@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'../MASTER_Clinica_Medica_II_v7_GitHub_Completo_Lucas_Lessa');
 const code=fs.readFileSync(path.join(root,'super-foco.js'),'utf8');
-function fixture(memory=new Map(),user={id:'student-a'}){
+function fixture(memory=new Map(),user={id:'student-a'},accountProgress={}){
  const messages=[],routes=[],win={
   MASTER_AUTH:{user:()=>user},addEventListener(){},
   OSCEPilot:{bank:()=>[{number:61,title:'Síncope versus crise epiléptica',priority:'alta',caseText:'Paciente com perda da consciência.',questions:Array.from({length:12},(_,i)=>({
@@ -23,7 +23,7 @@ function fixture(memory=new Map(),user={id:'student-a'}){
  };
  const local={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,String(v))};
  const document={getElementById:()=>null,querySelectorAll:()=>[]};
- const context=vm.createContext({window:win,localStorage:local,document,Date,console,render:()=>{},navigate:r=>routes.push(r),toast:m=>messages.push(m)});
+ const context=vm.createContext({store:accountProgress,stateSave:()=>{},window:win,localStorage:local,document,Date,console,render:()=>{},navigate:r=>routes.push(r),toast:m=>messages.push(m)});
  vm.runInContext(code,context,{filename:'super-foco.js'});
  return {f:win.SuperFoco,memory,user,routes,messages};
 }
@@ -98,4 +98,17 @@ test('reabre sessão do mesmo usuário e separa a de outro usuário',()=>{
  assert.match(b.f.page(),/0<\/strong> desafios treinados/);
  assert.ok(memory.has('master_super_foco_v1:student-a'));
  assert.equal(memory.has('master_super_foco_v1:student-b'),false);
+});
+
+test('a autoavaliação sincroniza por evento e o texto pessoal fica neste navegador',()=>{
+ const accountProgress={};
+ const {f}=fixture(new Map(),{id:'student-a'},accountProgress);
+ f.open('osce','61');f.goTo(4);f.input('Rascunho pessoal A');f.conf(2);f.reveal();f.score(0);
+ assert.match(f.page(),/Pergunta 1 de 5/);
+ assert.match(f.page(),/data-grade="revisar"/);
+ const events=Object.values(accountProgress.superFocoGrades);
+ assert.equal(events.length,1);assert.equal(events[0].score,0);
+ assert.doesNotMatch(JSON.stringify(accountProgress),/Rascunho pessoal/);
+ const other=fixture(new Map(),{id:'student-a'},JSON.parse(JSON.stringify(accountProgress)));
+ assert.match(other.f.page(),/1<\/strong> desafios treinados/);
 });

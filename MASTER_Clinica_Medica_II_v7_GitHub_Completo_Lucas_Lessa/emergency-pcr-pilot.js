@@ -97,9 +97,39 @@ function go(id){
  node.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"});
  }
 }
+const questionsAtStep={
+ start:['initial'], foundation:['quality'],
+ algorithm:RHYTHMS.map(r=>'rhythm_'+r.id), case:CASE_SCENES.map((_,i)=>'case_'+i)
+};
+function guidedQuestions(){
+ return paths().flatMap(step=>(questionsAtStep[step]||[]).map(id=>({step,id})));
+}
+function available(id,s){
+ if(!id.startsWith('case_'))return true;
+ const i=Number(id.slice(5));
+ return i===0||Number.isInteger(s.answers[id])||Number.isInteger(s.answers['case_'+(i-1)]);
+}
+function jumpQuestion(i){
+ const entry=guidedQuestions()[i],s=state();
+ if(!entry||!available(entry.id,s))return;
+ if(entry.step==='case')s.caseStage=Number(entry.id.slice(5));
+ if(entry.step==='algorithm')s.rhythm=entry.id.slice(7);
+ go(entry.step);
+}
+function guidedDots(id,s){
+ const items=guidedQuestions();
+ return window.QNav?.dots?.({
+  total:items.length,step:items.findIndex(entry=>entry.id===id),ir:'EmergencyPCR.jumpQuestion',
+  disponivel:i=>available(items[i].id,s),
+  estado:i=>{
+   const qid=items[i].id,picked=s.answers[qid];
+   return Number.isInteger(picked)?(picked===QUESTIONS[qid].a?'certa':'errada'):'';
+  }
+ })||'';
+}
 function answer(id,value){
  const s=state(),q=QUESTIONS[id];
- if(!q||!Number.isInteger(value)||value<0||value>=q.options.length||s.answers[id]!==undefined)return;
+ if(!q||!available(id,s)||!Number.isInteger(value)||value<0||value>=q.options.length||s.answers[id]!==undefined)return;
  s.answers[id]=value;
  s.lastDecisionAt=Date.now();
  s.attempts=s.attempts||[];
@@ -174,7 +204,8 @@ function finish(){
 function question(id){
  const q=QUESTIONS[id],s=state(),selected=s.answers[id],answered=Number.isInteger(selected);
  if(!q)return "";
- return `<section class="ue-pcr-question" id="ue-pcr-question-${esc(id)}" aria-label="Decisão clínica">
+ return `<section class="ue-pcr-question" id="ue-pcr-question-${esc(id)}" tabindex="-1" aria-label="Decisão clínica">
+  ${guidedDots(id,s)}
   <div class="ue-pcr-question-kicker">RECUPERAÇÃO ATIVA · DECIDA ANTES DA EXPLICAÇÃO</div>
   <h3>${esc(q.prompt)}</h3><div class="ue-pcr-options">${q.options.map((opt,i)=>`<button type="button" ${answered?"disabled":""} class="ue-pcr-option${answered&&i===q.a?" is-correct":""}${answered&&i===selected&&selected!==q.a?" is-incorrect":""}" aria-pressed="${i===selected}" onclick="EmergencyPCR.answer('${id}',${i})"><span class="ue-pcr-opt-letter">${"ABCD"[i]}</span><span>${esc(opt)}</span></button>`).join("")}</div>
   ${!answered?`<button type="button" class="ue-pcr-help" onclick="EmergencyPCR.hint('${id}')">Preciso de uma pista</button>${s.hints[id]?`<p class="ue-pcr-hint"><strong>Pista:</strong> ${esc(q.hint||"Pense na ameaça imediata e no próximo passo seguro.")}</p>`:""}`:`<div class="ue-pcr-feedback" role="status"><strong>${selected===q.a?"Decisão adequada.":"Revise esta decisão."}</strong><p>${esc(q.why)}</p>${selected!==q.a?`<small>Resposta recomendada: ${"ABCD"[q.a]}. ${esc(q.options[q.a])}</small>`:""}${EXPLAIN_ALTERNATIVES[id]?`<details class="pcr-ai-alternatives"><summary>Por que cada alternativa está correta ou errada?</summary><ol type="A">${EXPLAIN_ALTERNATIVES[id].map((t,i)=>`<li><strong>${"ABCD"[i]}.</strong> ${esc(t)}</li>`).join("")}</ol></details>`:""}<div class="pcr-ai-confidence"><span>Quão seguro estava do raciocínio?</span>${[["low","Chutei"],["medium","Tive dúvida"],["high","Tenho certeza"]].map(([v,label])=>`<button type="button" aria-pressed="${window.PCRAdaptive?.state()?.confidence?.[id]===v}" onclick="EmergencyPCR.confidence('${id}','${v}')">${label}</button>`).join("")}</div></div>`}
@@ -267,7 +298,6 @@ function caseView(){
  const completed=idx===CASE_SCENES.length-1&&answered;
  const correct=CASE_SCENES.reduce((n,_,i)=>n+(s.answers["case_"+i]===QUESTIONS["case_"+i].a?1:0),0);
  return `<div class="ue-pcr-case-banner"><span class="ue-pcr-mono">SIMULAÇÃO · CENÁRIO ${idx+1} DE ${CASE_SCENES.length}</span><strong>${esc(scene.lead)}</strong><p>${esc(scene.stem)}</p></div>
- <div class="ue-pcr-case-dots" aria-label="Evolução clínica">${CASE_SCENES.map((x,i)=>`<span class="${i<idx?"complete":i===idx?"active":""}" title="Decisão ${i+1}"></span>`).join("")}</div>
  ${question("case_"+idx)}
  ${answered?`<div class="ue-pcr-case-next">${completed?`<strong>Você concluiu o caso: ${correct} de ${CASE_SCENES.length} decisões adequadas.</strong><p>Revise os ramos em que houve dúvida. O percurso de consolidação pode recomendar o próximo treino.</p><button type="button" class="btn secondary" onclick="EmergencyPCR.resetCase()">Refazer caso preservando o registro anterior</button>`:`<button type="button" class="btn primary" onclick="EmergencyPCR.nextCase()">Paciente evolui → Próxima decisão</button>`}</div>`:""}
  <p class="ue-pcr-caption">Simulação educacional, com evolução predeterminada para treino de decisões. Não representa previsão do desfecho de um paciente real.</p>`;
@@ -277,7 +307,7 @@ function practice(){
  const answered=arr.filter((_,i)=>Number.isInteger(course.quiz?.["pcr_"+i])).length;
  return `<p class="ue-pcr-stage-intro">Agora as questões do banco do Clínica Master. Cada resposta é registrada no histórico que já existe; não é preciso começar outro módulo para praticar.</p>
  <div class="ue-pcr-note"><strong>${answered} de ${arr.length} respondidas.</strong> A prática é salva automaticamente. É possível retornar aos itens quando quiser.</div>
- <section class="ue-pcr-linked-quiz">${arr.map((_,i)=>ctx.quizItem(i)).join("")}</section>
+ <section class="ue-pcr-linked-quiz">${ctx.quizNav?.()||''}${arr.map((_,i)=>ctx.quizItem(i)).join("")}</section>
  <details class="ue-pcr-expand"><summary>Como usar seus erros na próxima revisão?</summary><p>Erros de reconhecimento pedem treino de sinais e primeiros segundos; erros de ritmo pedem classificação chocável/não chocável; erros após o choque pedem prática de cronologia; erros pós-RCE pedem nova revisão das metas e investigação de causa.</p></details>`;
 }
 function getRecommendation(){
@@ -349,5 +379,5 @@ function page(context){
  <div class="ue-pcr-endnote">Os resultados são salvos no progresso desta disciplina. As etapas vistas não equivalem a proficiência clínica demonstrada.</div>
  </div>`;
 }
-window.EmergencyPCR={page,mode,go,answer,hint,confidence,refresh,selectRhythm,cycle,cycleStep,nextCase,resetCase,restart,follow,finish,questionIds:Object.keys(QUESTIONS),paths:MODES};
+window.EmergencyPCR={page,mode,go,jumpQuestion,answer,hint,confidence,refresh,selectRhythm,cycle,cycleStep,nextCase,resetCase,restart,follow,finish,questionIds:Object.keys(QUESTIONS),paths:MODES};
 })();

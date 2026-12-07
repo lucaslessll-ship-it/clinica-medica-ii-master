@@ -356,7 +356,7 @@ function quizScore(m){const q=st().quiz;let right=0,answered=0;m.quiz.forEach((x
 
 function quizItem(mi,qi){
   const m=MODULES[mi],x=m.quiz[qi],chosen=st().quiz[m.id+'_'+qi],answered=Number.isInteger(chosen);
-  return `<fieldset class="pocus-q" id="eq-${mi}-${qi}"><legend><span>Questão ${qi+1}</span>${x.q}</legend><div class="pocus-q-options">${x.o.map((o,oi)=>`<button type="button" class="pocus-q-opt${answered&&oi===x.a?' right':''}${answered&&oi===chosen&&oi!==x.a?' wrong':''}" aria-pressed="${chosen===oi}" onclick="ECGCourse.answer(${mi},${qi},${oi})"><b>${'ABCD'[oi]}</b><span>${o}</span></button>`).join('')}</div>${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[x.a]+'.'}</strong> ${x.why}</p>`:''}</fieldset>`;
+  return `<fieldset class="pocus-q" id="eq-${mi}-${qi}"><legend><span>Questão ${qi+1}</span>${x.q}</legend><div class="pocus-q-options">${x.o.map((o,oi)=>`<button type="button" class="pocus-q-opt${answered&&oi===x.a?' right':''}${answered&&oi===chosen&&oi!==x.a?' wrong':''}" ${answered?'disabled':''} aria-pressed="${chosen===oi}" onclick="ECGCourse.answer(${mi},${qi},${oi})"><b>${'ABCD'[oi]}</b><span>${o}</span></button>`).join('')}</div>${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[x.a]+'.'}</strong> ${x.why}</p>`:''}</fieldset>`;
 }
 function sectionMarkup(s){
   return `<section class="pocus-sec"><h3>${s.h}</h3>${(s.p||[]).map(t=>`<p>${t}</p>`).join('')}${s.list?`<ul>${s.list.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${s.table?`<div class="pocus-table-wrap"><table class="pocus-table"><thead><tr>${s.table.head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}${s.after?`<p>${s.after}</p>`:''}</section>`;
@@ -370,7 +370,7 @@ function moduleView(mi){
   ${m.sections.map(sectionMarkup).join('')}
   ${window.LessonImages?LessonImages.slot('ecg_'+m.id,'pocus-sec'):''}
   <section class="pocus-sec pocus-pitfalls"><h3>Erros comuns</h3><ul>${m.pitfalls.map(t=>`<li>${t}</li>`).join('')}</ul></section>
-  <section class="pocus-sec"><h3>Fixação</h3><p class="subtle">Responda antes de ver o comentário. As respostas ficam salvas no seu progresso.</p>${m.quiz.map((_,qi)=>quizItem(mi,qi)).join('')}</section>
+  <section class="pocus-sec"><h3>Fixação</h3><p class="subtle">Responda antes de ver o comentário. As respostas ficam salvas no seu progresso.</p>${window.CourseQuizNav?.inline('eq-'+mi+'-',m.quiz,i=>st().quiz[m.id+'_'+i])||''}${m.quiz.map((_,qi)=>quizItem(mi,qi)).join('')}</section>
   <section class="pocus-sec pocus-refs"><h3>Fontes deste módulo</h3><ul>${m.refs.map(r=>REFS[r].u?`<li><a href="${REFS[r].u}" target="_blank" rel="noopener">${REFS[r].t}</a></li>`:`<li>${REFS[r].t}</li>`).join('')}</ul><p>Texto autoral. Pontos de corte e condutas devem ser conferidos na diretriz vigente e no protocolo do seu serviço antes de qualquer aplicação clínica.</p></section>
   <label class="pocus-done"><input type="checkbox" ${done?'checked':''} onchange="ECGCourse.complete('${m.id}',this.checked)"> Estudei este módulo e respondi às questões</label>
   <div class="pocus-pager">${mi?`<button type="button" class="btn" onclick="ECGCourse.open(${mi-1})">← ${MODULES[mi-1].title}</button>`:'<span></span>'}${mi<MODULES.length-1?`<button type="button" class="btn primary" onclick="ECGCourse.open(${mi+1})">${MODULES[mi+1].title} →</button>`:`<button type="button" class="btn primary" onclick="ECGCourse.open(null)">Concluir e voltar ao curso</button>`}</div></article>`;
@@ -411,14 +411,14 @@ function focusTop(){window.scrollTo({top:0,behavior:'instant'});const h=document
 function open(i){tracing=null;view=i===null?null:Math.max(0,Math.min(MODULES.length-1,Number(i)||0));render();focusTop();}
 function bank(){tracing=null;view='bank';render();focusTop();}
 function openTracing(i){tracing=Math.max(0,Math.min(TRACINGS.length-1,Number(i)||0));render();focusTop();}
-function answer(mi,qi,oi){const m=MODULES[mi];if(!m||!m.quiz[qi])return;st().quiz[m.id+'_'+qi]=oi;window.QNav?.registrar('ecg',m.id+'_'+qi,oi===m.quiz[qi].a,{tid:m.id,tema:m.title,q:m.quiz[qi].q,resource:'ecg'+':'+m.id+':'+qi});stateSave();const el=document.getElementById(`eq-${mi}-${qi}`);if(el)el.outerHTML=quizItem(mi,qi);}
+function answer(mi,qi,oi,retest=false){const m=MODULES[mi];if(!m?.quiz[qi]||!Number.isInteger(oi)||oi<0||oi>=m.quiz[qi].o.length)return;const progress=st(),id=m.id+'_'+qi;if(Number.isInteger(progress.quiz[id])&&!retest)return false;progress.quiz[id]=oi;(progress.quizUpdatedAt||={})[id]=Date.now();window.QuestionHistory?.recordChoice?.(progress,id,oi);window.QNav?.registrar('ecg',m.id+'_'+qi,oi===m.quiz[qi].a,{tid:m.id,tema:m.title,q:m.quiz[qi].q,resource:'ecg'+':'+m.id+':'+qi});stateSave();const el=document.getElementById(`eq-${mi}-${qi}`);if(el){el.outerHTML=quizItem(mi,qi);window.CourseQuizNav?.refresh('eq-'+mi+'-',m.quiz,i=>st().quiz[m.id+'_'+i],qi);}}
 function complete(id,value){st().done[id]=!!value;if(value)window.MasterActivity?.track('lesson_complete','ecg'+':'+id);stateSave();}
 function markSeen(id,value){st().seen[id]=!!value;stateSave();}
 function searchItems(){
   return MODULES.map((m,i)=>({type:'Módulo de ECG',label:m.title,sub:'Curso de ECG · '+m.layer,icon:'♡',action:()=>{navigate('ecg');open(i);},text:[m.title,m.summary,m.layer]}))
     .concat(TRACINGS.map((t,i)=>({type:'Traçado de ECG',label:'Traçado '+t.code,sub:t.focus,icon:'♡',action:()=>{navigate('ecg');openTracing(i);},text:[t.stem,t.focus,t.code]})));
 }
-window.QuestionReview?.registerCourse({bank:'ecg',label:'ECG',modules:MODULES,state:st,answer,open:mi=>{navigate('ecg');open(mi);} });
+window.QuestionReview?.registerCourse({bank:'ecg',label:'ECG',modules:MODULES,state:st,answer:(mi,qi,oi)=>answer(mi,qi,oi,true),open:mi=>{navigate('ecg');open(mi);} });
 return {page,open,bank,tracing:openTracing,answer,complete,markSeen,searchItems,modules:()=>MODULES.length,tracings:()=>TRACINGS.length,findId:id=>MODULES.findIndex(m=>m.id===id),titleOf:id=>MODULES.find(m=>m.id===id)?.title||''};
 })();
 window.ECGCourse=ECGCourse;

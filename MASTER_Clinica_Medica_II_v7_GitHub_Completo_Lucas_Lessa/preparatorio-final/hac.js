@@ -49,7 +49,7 @@ function hacPracticeIds(s) {
 function hacExercisePanel(s) {
   const ids=hacPracticeIds(s);
   if(!ids.length)return '';
-  const attempts=db.attempts.filter(a=>ids.includes(a.id));
+  const attempts=db.attempts.filter(a=>typeof a.ok==='boolean'&&ids.includes(a.id));
   return '<div class="panel"><h2>Exercícios da estação</h2><p>'+ids.length+' questões · '+
     (attempts.length?pct(attempts)+'% de acertos em '+attempts.length+' respostas':'Ainda sem respostas registradas')+'</p><div class="actions">'+
     btn('Modo treino','start('+arg(ids)+',false,null,true)',false,'play')+btn('Modo prova','start('+arg(ids)+',true,null,true)',false,'clock')+'</div></div>';

@@ -29,9 +29,12 @@ function review(){
  <p class="pcr-ai-caption">O algoritmo escolhe perguntas não repetidas recentemente. Ao responder, registra a competência e calcula quando rever.</p>
  <div class="pcr-ai-review-actions"><button type="button" class="btn primary" onclick="PCRAdaptiveUI.start()">Começar revisão de maior prioridade</button><button type="button" class="btn secondary" onclick="PCRAdaptiveUI.mixed()">Misturar os assuntos</button></div>
  <p class="pcr-ai-note">${stats.due} competência${stats.due!==1?"s":""} com revisão vencida neste momento.</p></section>`;
+ const trail=E().reviewTrail(),step=trail.findIndex(row=>row.key===s.ui.reviewKey);
+ const dots=window.QNav?.dots?.({total:trail.length,step,ir:'PCRAdaptiveUI.jumpReview',
+  estado:i=>Number.isInteger(trail[i].chosen)?(trail[i].chosen===E().item(trail[i].id).answer?'certa':'errada'):''})||'';
  const answered=s.ui.answered===q.id,chosen=s.ui.chosen;
  return `<section class="pcr-ai-section" id="pcr-ai-review"><div class="pcr-ai-header"><div><span class="ue-pcr-eyebrow">PRÁTICA ADAPTATIVA · QUESTÃO INÉDITA</span><h3>${esc(E().skills.find(x=>x.id===q.skill)?.title)}</h3></div><span class="pcr-ai-secondary">${q.tag==="transfer"?"Transferência clínica":"Recuperação de conceito"}</span></div>
- <div class="pcr-ai-review-card"><h4>${esc(q.prompt)}</h4><div class="pcr-ai-review-options">${q.options.map((o,i)=>`<button type="button" ${answered?"disabled":""} class="pcr-ai-option${answered&&i===q.answer?" right":""}${answered&&i===chosen&&chosen!==q.answer?" wrong":""}" onclick="PCRAdaptiveUI.answer('${q.id}',${i})" aria-pressed="${answered&&i===chosen}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>
+ ${dots}<div class="pcr-ai-review-card"><h4>${esc(q.prompt)}</h4><div class="pcr-ai-review-options">${q.options.map((o,i)=>`<button type="button" ${answered?"disabled":""} class="pcr-ai-option${answered&&i===q.answer?" right":""}${answered&&i===chosen&&chosen!==q.answer?" wrong":""}" onclick="PCRAdaptiveUI.answer('${q.id}',${i})" aria-pressed="${answered&&i===chosen}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>
  ${answered?`<div class="pcr-ai-explain"><strong>${chosen===q.answer?"Acertou a decisão.":"Reavalie o raciocínio."}</strong><p>${esc(q.why[chosen])}</p><details><summary>Entenda todas as alternativas</summary><ol type="A">${q.why.map((p,i)=>`<li><strong>${"ABCD"[i]}.</strong> ${esc(p)}</li>`).join("")}</ol></details></div>
  <button type="button" class="btn primary" onclick="PCRAdaptiveUI.next()">Próxima questão de maior utilidade →</button>`:"<p class=\"pcr-ai-caption\">Responda antes de abrir a correção. A ordem das questões intercala competências quando há necessidade.</p>"}</div></section>`;
 }
@@ -69,7 +72,12 @@ function begin(skill){
 }
 function redraw(){window.EmergencyPCR?.refresh?.();}
 function answer(id,v){const a=E().answerReview(id,v);if(a)redraw();}
-function next(){E().nextReview();redraw();}
+function jumpReview(i){if(E().selectReview(i))redraw();}
+function next(){
+ const s=state(),trail=E().reviewTrail(),i=trail.findIndex(row=>row.key===s.ui.reviewKey);
+ if(i+1<trail.length)jumpReview(i+1);
+ else {E().nextReview();redraw();}
+}
 function mixed(){
  const set=E().skills;
  const candidates=set.map(x=>E().skillStats(x.id)).sort((a,b)=>a.attempts-b.attempts);
@@ -82,5 +90,5 @@ function layout(value){
  else{window.EmergencyPCR?.go?.("start");}
  redraw();
 }
-window.PCRAdaptiveUI={homepage,progress,review,competencies,metrics,recommendation,start:begin,answer,next,mixed,layout};
+window.PCRAdaptiveUI={homepage,progress,review,competencies,metrics,recommendation,start:begin,answer,jumpReview,next,mixed,layout};
 })();

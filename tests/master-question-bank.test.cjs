@@ -308,7 +308,12 @@ test('rascunho de simulado mantém conta, prazo, revisão, ordem e entrega idemp
     await heading('Questão 1 de 2').waitFor();
     const initial = await readDraft();
     assert.equal(initial.items[0].revision, 3);
+    await player.getByRole('button', {name:/Alternativa A/}).click();
     await chooseB.click();
+    const clicks=Object.values((await readDraft()).clickLog);
+    assert.deepEqual(clicks.map(event=>event.choice),['A','B']);
+    assert.equal(new Set(clicks.map(event=>event.id)).size,2);
+    assert.equal(new Set(clicks.map(event=>event.submission)).size,1);
     await player.getByRole('button', {name: 'Próxima', exact: true}).click();
     assert.equal((await readDraft()).position, 1);
     assert.equal((await readDraft()).choices[0][1], 'B');
@@ -390,5 +395,66 @@ test('rascunho de simulado mantém conta, prazo, revisão, ordem e entrega idemp
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('bolinhas preservam escolha, posição e ordem em outro aparelho e o reenvio mantém a tentativa', {timeout: 30000}, async () => {
+  const server = await serveApp();
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+  const url = 'http://127.0.0.1:' + server.address().port + '/rodada-fixture#qb-bank';
+  const makePage = async (snapshot, failFirst) => {
+    const context = await browser.newContext();
+    await context.route('https://cdn.jsdelivr.net/**/supabase.min.js', route => route.fulfill({
+      contentType:'text/javascript', body:'(' + authFixture.toString() + ')()',
+    }));
+    await context.route('**/rodada-fixture', route => route.fulfill({
+      contentType:'text/html',body:examFixturePage().replace('const client = window.supabase.createClient();', `
+        const client = window.supabase.createClient(), nativeRpc=client.rpc.bind(client);
+        window.qbRouteCoverage=true;
+        client.rpc=async(name,args)=>{
+          if(name==='master_qb_record' && window.failFirst){
+            window.firstAttempt=args.submission;
+            return {error:{message:'sem conexão'}};
+          }
+          return nativeRpc(name,args);
+        };
+      `),
+    }));
+    await context.addInitScript(({snapshot,failFirst})=>{
+      window.failFirst=failFirst;
+      window.MasterQuestionDrafts={
+        get:()=>window.snapshot||snapshot,put:(_owner,_key,value)=>{window.snapshot=value;}
+      };
+    },{snapshot,failFirst});
+    const page=await context.newPage();
+    await page.goto(url);
+    return page;
+  };
+  try {
+    const a=await makePage(null,true);
+    await a.getByLabel('Questões',{exact:true}).fill('2');
+    await a.getByRole('button',{name:'Iniciar treino',exact:true}).click();
+    const nav=a.locator('.qnav-dots'), first=a.locator('.qb-options .qb-choice').first();
+    await first.click();
+    const order=await a.locator('.qb-options .qb-choice').evaluateAll(nodes=>nodes.map(el=>el.dataset.option));
+    await nav.getByRole('button',{name:'Questão 1, respondida'}).waitFor();
+    await nav.getByRole('button',{name:'Questão 2, em branco'}).click();
+    const attempt=await a.evaluate(()=>window.firstAttempt);
+    const snapshot=await a.evaluate(()=>window.snapshot);
+    assert.ok(attempt);
+    assert.doesNotMatch(JSON.stringify(snapshot),/Enunciado|Alternativa B|Comentário/);
+    const b=await makePage(snapshot,false);
+    await b.getByRole('heading',{name:'Questão 2 de 2'}).waitFor();
+    await b.getByRole('button',{name:'Questão 1, acertou'}).click();
+    assert.deepEqual(await b.locator('.qb-choice').evaluateAll(nodes=>nodes.map(el=>el.dataset.option)),order);
+    assert.equal(await b.locator('.qb-choice[aria-pressed=true]').getAttribute('data-option'),order[0]);
+    assert.equal(await b.evaluate(()=>window.qbTestCalls.find(call=>call.name==='master_qb_record').args.submission),attempt);
+    assert.equal(await b.locator('.qb-choice.qb-correct').count(),1);
+    await b.getByRole('button',{name:'Encerrar treino'}).click();
+    await b.getByRole('button',{name:'Questão 2, em branco'}).click();
+    assert.equal(await b.evaluate(()=>document.activeElement.dataset.qbReview),'1');
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
   }
 });

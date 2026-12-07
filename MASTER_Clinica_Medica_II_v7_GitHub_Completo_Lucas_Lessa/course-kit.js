@@ -3,6 +3,49 @@
    erros comuns, questões e fontes, mais um banco de casos para resolver.
    Progresso salvo em store.study[key]. Imagens, quando houver, vêm da base
    privada (LessonImages) pela chave '<key>_<id>'. */
+const CourseQuizNav = (() => {
+  function dots(questions, choice, step, jump, available) {
+    return window.QNav?.dots?.({
+      total: questions.length, step, ir: jump, disponivel: available,
+      estado(i) {
+        const selected = choice(i);
+        if (!Number.isInteger(selected)) return '';
+        return selected === questions[i].a ? 'certa' : 'errada';
+      }
+    }) || '';
+  }
+  function inline(prefix, questions, choice, step = 0) {
+    return `<div id="${prefix}nav">${dots(questions, choice, step, "(i=>CourseQuizNav.focus('" + prefix + "',i))")}</div>`;
+  }
+  function mark(prefix, index) {
+    document.getElementById(prefix + 'nav')?.querySelectorAll?.('.qnav-dot').forEach((dot, i) => {
+      dot.classList.toggle('atual', i === index);
+      if (i === index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+  function focus(prefix, index) {
+    const question = document.getElementById(prefix + index);
+    if (!question) return;
+    for (let el = question.parentElement; el; el = el.parentElement) {
+      if (el.tagName === 'DETAILS') el.open = true;
+    }
+    mark(prefix, index);
+    question.tabIndex = -1;
+    question.focus({preventScroll: true});
+    question.scrollIntoView({block: 'center'});
+  }
+  function refresh(prefix, questions, choice, index) {
+    const nav = document.getElementById(prefix + 'nav');
+    if (nav) nav.outerHTML = inline(prefix, questions, choice, index);
+  }
+  function stages(questions, choice, index, jump) {
+    const next = questions.findIndex((_, i) => !Number.isInteger(choice(i)));
+    return dots(questions, choice, index, jump, i => next < 0 || i <= next);
+  }
+  return {dots, inline, mark, focus, refresh, stages};
+})();
+window.CourseQuizNav = CourseQuizNav;
 const CourseKit=(()=>{
 'use strict';
 function create(cfg){
@@ -18,7 +61,7 @@ function create(cfg){
   function quizScore(m){const q=st().quiz;let right=0,answered=0;m.quiz.forEach((x,i)=>{const v=q[m.id+'_'+i];if(Number.isInteger(v)){answered++;if(v===x.a)right++;}});return {right,answered,total:m.quiz.length};}
   function quizItem(mi,qi){
     const m=MODULES[mi],x=m.quiz[qi],chosen=st().quiz[m.id+'_'+qi],answered=Number.isInteger(chosen);
-    return `<fieldset class="pocus-q" id="${key}q-${mi}-${qi}"><legend><span>Questão ${qi+1}</span>${x.q}</legend><div class="pocus-q-options">${x.o.map((o,oi)=>`<button type="button" class="pocus-q-opt${answered&&oi===x.a?' right':''}${answered&&oi===chosen&&oi!==x.a?' wrong':''}" aria-pressed="${chosen===oi}" onclick="${G}.answer(${mi},${qi},${oi})"><b>${'ABCD'[oi]}</b><span>${o}</span></button>`).join('')}</div>${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[x.a]+'.'}</strong> ${x.why}</p>`:''}</fieldset>`;
+    return `<fieldset class="pocus-q" id="${key}q-${mi}-${qi}"><legend><span>Questão ${qi+1}</span>${x.q}</legend><div class="pocus-q-options">${x.o.map((o,oi)=>`<button type="button" class="pocus-q-opt${answered&&oi===x.a?' right':''}${answered&&oi===chosen&&oi!==x.a?' wrong':''}" ${answered&&!cfg.allowAnswerChanges?'disabled':''} aria-pressed="${chosen===oi}" onclick="${G}.answer(${mi},${qi},${oi})"><b>${'ABCD'[oi]}</b><span>${o}</span></button>`).join('')}</div>${answered?`<p class="pocus-q-why" role="status"><strong>${chosen===x.a?'Correto.':'Resposta: '+'ABCD'[x.a]+'.'}</strong> ${x.why}</p>`:''}</fieldset>`;
   }
   function tableMarkup(t){return `<div class="pocus-table-wrap"><table class="pocus-table"><thead><tr>${t.head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
   function sectionMarkup(s){
@@ -34,7 +77,7 @@ function create(cfg){
   function moduleView(mi){
     const m=MODULES[mi],done=!!st().done[m.id];window.MasterActivity?.setContext(key+':'+m.id);
     if(typeof cfg.moduleOverride==='function'){
-      const custom=cfg.moduleOverride({module:m,index:mi,done,global:G,courseKey:key,quizItem:qi=>quizItem(mi,qi),refs:m.refs.map(refItem).join(''),state:st()});
+      const custom=cfg.moduleOverride({module:m,index:mi,done,global:G,courseKey:key,quizItem:qi=>quizItem(mi,qi),quizNav:()=>CourseQuizNav.inline(key+'q-'+mi+'-',m.quiz,i=>st().quiz[m.id+'_'+i]),refs:m.refs.map(refItem).join(''),state:st()});
       if(typeof custom==='string')return custom;
     }
     const position=order.indexOf(mi),previous=order[position-1],next=order[position+1];
@@ -46,7 +89,7 @@ function create(cfg){
     ${typeof cfg.extraModule==='function'?cfg.extraModule(m,mi):''}
     ${courseImages(m)}
     <section class="pocus-sec pocus-pitfalls"><h3>Erros comuns</h3><ul>${m.pitfalls.map(t=>`<li>${t}</li>`).join('')}</ul></section>
-    <section class="pocus-sec"><h3>Fixação</h3><p class="subtle">Responda antes de ver o comentário. As respostas ficam salvas no seu progresso.</p>${m.quiz.map((_,qi)=>quizItem(mi,qi)).join('')}</section>
+    <section class="pocus-sec"><h3>Fixação</h3><p class="subtle">Responda antes de ver o comentário. As respostas ficam salvas no seu progresso.</p>${window.CourseQuizNav?.inline(key+'q-'+mi+'-',m.quiz,i=>st().quiz[m.id+'_'+i])||''}${m.quiz.map((_,qi)=>quizItem(mi,qi)).join('')}</section>
     <section class="pocus-sec pocus-refs"><h3>Fontes deste módulo</h3><ul>${m.refs.map(refItem).join('')}</ul><p>${cfg.refNote}</p></section>
     <label class="pocus-done"><input type="checkbox" ${done?'checked':''} onchange="${G}.complete('${m.id}',this.checked)"> Estudei este módulo e respondi às questões</label>
     <div class="pocus-pager">${previous!==undefined?`<button type="button" class="btn" onclick="${G}.open(${previous})">← ${MODULES[previous].title}</button>`:'<span></span>'}${next!==undefined?`<button type="button" class="btn primary" onclick="${G}.open(${next})">${MODULES[next].title} →</button>`:`<button type="button" class="btn primary" onclick="${G}.open(null)">Concluir e voltar ao curso</button>`}</div></article>`;
@@ -87,14 +130,34 @@ function create(cfg){
   function open(i){if(cfg.openOverride?.(i))return;current=null;view=i===null?null:Math.max(0,Math.min(MODULES.length-1,Number(i)||0));render();focusTop();}
   function bank(){current=null;view='bank';render();focusTop();}
   function caseOpen(i){current=Math.max(0,Math.min(CASES.length-1,Number(i)||0));render();focusTop();}
-  function answer(mi,qi,oi){const m=MODULES[mi];if(!m||!m.quiz[qi])return;const qid=m.id+'_'+qi;const previous=st().quiz[qid];st().quiz[qid]=oi;window.QNav?.registrar(key,qid,oi===m.quiz[qi].a,{tid:m.id,tema:m.title,q:m.quiz[qi].q,resource:key+':'+m.id+':'+qi});if(typeof cfg.onAnswer==='function'&&!Number.isInteger(previous)){cfg.onAnswer({module:m,index:mi,questionIndex:qi,option:oi,correct:oi===m.quiz[qi].a});}stateSave();const el=document.getElementById(`${key}q-${mi}-${qi}`);if(el)el.outerHTML=quizItem(mi,qi);}
+  function answer(mi,qi,oi,retest=false){
+    const m=MODULES[mi],q=m?.quiz[qi];
+    if(!q||!Number.isInteger(oi)||oi<0||oi>=q.o.length)return false;
+    const qid=m.id+'_'+qi,progress=st(),previous=progress.quiz[qid];
+    const first=!Number.isInteger(previous);
+    if(!first&&!retest&&(!cfg.allowAnswerChanges||previous===oi))return false;
+    progress.quiz[qid]=oi;
+    const times=progress.quizUpdatedAt||={};
+    times[qid]=Math.max(Date.now(),(times[qid]||0)+1);
+    window.QuestionHistory?.recordChoice?.(progress,qid,oi);
+    if(first||retest){
+      window.QNav?.registrar(key,qid,oi===q.a,{tid:m.id,tema:m.title,q:q.q,resource:key+':'+m.id+':'+qi});
+    }
+    if(first)cfg.onAnswer?.({module:m,index:mi,questionIndex:qi,option:oi,correct:oi===q.a});
+    stateSave();
+    const el=document.getElementById(`${key}q-${mi}-${qi}`);
+    if(el){
+      el.outerHTML=quizItem(mi,qi);
+      window.CourseQuizNav?.refresh(key+'q-'+mi+'-',m.quiz,i=>progress.quiz[m.id+'_'+i],qi);
+    }
+  }
   function complete(id,value){st().done[id]=!!value;if(value)window.MasterActivity?.track('lesson_complete',key+':'+id);stateSave();}
   function markSeen(id,value){st().seen[id]=!!value;if(value)window.MasterActivity?.track('case_complete',key+':'+id);stateSave();}
   function searchItems(){
     return MODULES.map((m,i)=>({type:'Módulo de '+label,label:m.title,sub:cfg.title+' · '+m.layer,icon:'◎',action:()=>{navigate(route);open(i);},text:[m.title,m.summary,m.layer]}))
       .concat(CASES.map((c,i)=>({type:'Caso de '+label,label:'Caso '+(i+1)+': '+c.focus,sub:cfg.title,icon:'◎',action:()=>{navigate(route);caseOpen(i);},text:[c.stem,c.focus]})));
   }
-  window.QuestionReview?.registerCourse({bank:key,label:label==='Laboratório'?cfg.title:label,modules:MODULES,state:st,answer:(mi,qi,oi)=>{let target=window;for(const part of G.split('.'))target=target?.[part];return (target?.answer||answer)(mi,qi,oi);},open:mi=>{navigate(route);open(mi);}});
+  window.QuestionReview?.registerCourse({bank:key,label:label==='Laboratório'?cfg.title:label,modules:MODULES,state:st,answer:(mi,qi,oi)=>{let target=window;for(const part of G.split('.'))target=target?.[part];return (target?.answer||answer)(mi,qi,oi,true);},open:mi=>{navigate(route);open(mi);}});
   return {page,open,bank,caseOpen,answer,complete,markSeen,searchItems,modulePage:i=>MODULES[i]?moduleView(i):home(),casePage:i=>CASES[i]?caseView(i):home(),modules:()=>MODULES.length,cases:()=>CASES.length,findId:id=>MODULES.findIndex(m=>m.id===id),titleOf:id=>MODULES.find(m=>m.id===id)?.title||''};
 }
 return {create};

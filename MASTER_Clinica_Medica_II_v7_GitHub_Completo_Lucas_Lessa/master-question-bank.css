@@ -234,3 +234,6 @@
 .qb-list-meta {
   margin-block: 0 .75rem;
 }
+
+.master-qb .qb-choice.qb-correct{background:#e1f5e8;color:#155a34;border-color:#26824c;opacity:1}
+.master-qb .qb-choice.qb-incorrect{background:#fde7e7;color:#8b262c;border-color:#ba4e55;opacity:1}

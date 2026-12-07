@@ -44,3 +44,31 @@ test('página própria continua funcionando fora do site, com barra lateral',asy
  assert.equal(await page.locator('.sidebar').isVisible(),true);assert.equal(await page.locator('.topbar').isVisible(),true);
  assert.deepEqual(errors,[]);await context.close();
 });
+
+test('as bolinhas da microcitose permitem alternar entre questões, laudos e decisões desbloqueadas',async()=>{
+ const {page,context,errors}=await open(820);
+ await page.goto(base+'/'+app+'/laboratorio-master/microcitose/index.html');
+ await page.locator('.side-nav [data-view="quiz"]').click();
+ const dots=page.locator('main .qnav-dot');
+ assert.equal(await dots.count(),12);
+ await dots.nth(4).click();
+ await page.locator('[data-answer]').first().click();
+ const result=await page.locator('.feedback').first().getAttribute('class');
+ const expected=result.includes('wrong')?'errada':'certa';
+ assert.match(await dots.nth(4).getAttribute('class'),new RegExp(expected));
+ await dots.nth(9).click();
+ await dots.nth(4).click();
+ assert.equal(await page.locator('[data-answer][disabled]').count(),4);
+ await page.locator('.side-nav [data-view="lab"]').click();
+ assert.equal(await dots.count(),4);
+ await dots.nth(2).click();
+ await page.locator('[data-lab-answer]').first().click();
+ assert.match(await dots.nth(2).getAttribute('aria-label'),/acertou|errou/);
+ await page.locator('.side-nav [data-view="cases"]').click();
+ assert.equal(await dots.nth(1).isDisabled(),true);
+ await page.locator('[data-case-answer]').first().click();
+ assert.equal(await dots.nth(1).isDisabled(),false);
+ await dots.nth(1).click();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'microcitose-etapa-1');
+ assert.deepEqual(errors,[]);await context.close();
+});

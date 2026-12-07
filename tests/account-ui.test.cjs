@@ -38,6 +38,7 @@ function mockSdk(){
    if(!response.error&&table==='master_progress'&&args.user_id===session?.user?.id){
     const {storage_key,payload,updated_at}=args;
     f.remote=[...f.remote.filter(row=>row.storage_key!==storage_key),{storage_key,payload,updated_at}];
+    sessionStorage.setItem('fixture-rows-'+args.user_id,JSON.stringify(f.remote));
    }
    return response;
   }};return query;
@@ -49,8 +50,13 @@ async function open(options={}){
  const f={user,session:false,remote:[],consent:true,...options};
  await page.addInitScript(({f,keys})=>{
   window.fixture=f;
-  localStorage.setItem('master_auth_local_owner',f.user.id);
-  if(f.local)for(const [key,value]of Object.entries(f.local))localStorage.setItem(key,JSON.stringify(value));
+  const rows=sessionStorage.getItem('fixture-rows-'+f.user.id);
+  if(rows!==null)f.remote=JSON.parse(rows);
+  if(!sessionStorage.getItem('fixture-seeded')){
+   sessionStorage.setItem('fixture-seeded','yes');
+   localStorage.setItem('master_auth_local_owner',f.user.id);
+   if(f.local)for(const [key,value]of Object.entries(f.local))localStorage.setItem(key,JSON.stringify(value));
+  }
  },{f,keys});
  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',r=>r.fulfill({contentType:'text/javascript',body:`(${mockSdk.toString()})()`}));
  await page.goto(base+(options.root?'/' :APP)+(options.query||''));
@@ -423,6 +429,7 @@ test('Decision Lab has twenty P2 and two P1 cases with stable legacy IDs, feedba
  assert.equal(data.p2,20);assert.equal(data.p1,2);assert.equal(new Set(data.ids).size,22);assert.ok(data.valid);assert.deepEqual(data.ids.slice(0,10),['neuro1','neuro2','neuro3','reuma2','onco','hema','gastro','reuma1','p1dm','p1has']);
  await p.evaluate(()=>navigate('banca'));assert.equal(await p.locator('.banca-case-tab').count(),20);
  await p.evaluate(()=>BANCA.chooseCase('dl-status'));assert.equal(await p.locator('.banca-explain').count(),0);await p.locator('.banca-answer').nth(1).click();await visible(p,'.banca-explain');assert.match(await p.locator('.banca-explain').innerText(),/ABC/);await p.getByRole('button',{name:'O paciente mudou →'}).click();assert.match(await p.locator('.banca-case-stage').innerText(),/Etapa 2/);
+ await p.waitForFunction(()=>fixture.remote.some(row=>row.storage_key==='master_clinica_banca_v7'&&row.payload.current==='dl-status'&&row.payload.stage===1));
  await p.reload();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);await p.evaluate(()=>navigate('banca'));assert.match(await p.locator('.banca-case-stage').innerText(),/Etapa 2/);
  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('master_clinica_banca_v7')));assert.equal(saved.answers['neuro1:0'].correct,true);assert.equal(saved.answers['dl-status:0'].correct,true);
  await p.evaluate(()=>BANCA.chooseFilter('P1'));assert.equal(await p.locator('.banca-case-tab').count(),2);await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{BANCA.chooseFilter('P2');closeMobileNav();document.activeElement?.blur();document.getElementById('banca-lab').scrollIntoView({block:'start'});});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'work/decision-lab-mobile.png',animations:'disabled'});await t.close();
@@ -528,6 +535,7 @@ test('Decision Lab preserves the answered version and saves revised results inde
  assert.equal(saved['case-qrs'],0);assert.equal(saved['case-qrs-v2'],0);
  await p.evaluate(()=>EVIDENCE.answerCase(2));
  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('MASTER_EVIDENCE_UI_v5'))),saved);
+ await p.waitForFunction(()=>fixture.remote.some(row=>row.storage_key==='MASTER_EVIDENCE_UI_v5'&&row.payload['case-qrs-v2']===0));
  await p.reload();await p.waitForFunction(()=>document.getElementById('master-auth').hidden);
  await text(p,'.decision-progress',/1\/24 respondidos · 0 acertos · 1 na versão anterior/);
  await p.getByRole('button',{name:'Refazer',exact:false}).click();

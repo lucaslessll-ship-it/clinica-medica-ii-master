@@ -5,7 +5,12 @@ const ids=['reuma2','reuma1','neuro1','neuro2','neuro3','gastro','onco','hema'],
 const titles=['LES, SAAF e vasculites','Miopatias, esclerose sistêmica e Sjögren','Síncope e crise convulsiva','Síndrome de Guillain-Barré','Esclerose múltipla e miastenia gravis','DII, doença celíaca e câncer colorretal','Emergências onco-hematológicas','Neoplasias hematológicas'];
 ids.forEach((id,i)=>getTopic(id).title=titles[i]);
 let order='checklist';
-function state(){return store.study||(store.study={version:1,since:new Date().toISOString(),reviews:{},steps:{},settings:{intervals:[1,3,7],dailyLimit:20}})}
+function state(){
+ const study=(store.study??={});
+ study.version??=1;study.since??=new Date().toISOString();
+ study.reviews??={};study.steps??={};study.settings??={intervals:[1,3,7],dailyLimit:20};
+ return study;
+}
 function settings(){return {...{intervals:[1,3,7],dailyLimit:20},...state().settings}}
 function today(now=new Date()){return now.toLocaleDateString('en-CA')}
 function due(now=new Date()){return Object.entries(state().reviews||{}).filter(([i,r])=>QUESTION_BANK[i]&&r.correct===false&&!!r.due&&store.results[i]?.correct!==true&&r.due<=today(now)).map(([i])=>Number(i)).slice(0,settings().dailyLimit)}
@@ -33,5 +38,5 @@ function p1Groups(){return section('Seis grupos do checklist',`<div class="grid-
 function pocus(){if(window.PocusCourse)return PocusCourse.page();return header('PROVA PRÁTICA','Prática / <em>POCUS</em>','Fundamentos e roteiro de descrição. O escopo específico exigido pela banca ainda precisa de confirmação docente.')+`<div class="info-notice">Treinamento educacional: leitura e resposta verbal não substituem prática supervisionada de aquisição e interpretação.</div>`+section('Do objetivo ao registro',`<div class="grid-2">${[['Pergunta clínica','Defina uma pergunta focada antes de iniciar. POCUS integra a avaliação clínica; não equivale automaticamente a exame completo.'],['Janela e orientação','Confirme transdutor, posição e convenção de orientação com o protocolo e o supervisor. Ajuste ganho, profundidade e foco; descreva se a janela é adequada. Não atribua uma convenção única a todas as aplicações.'],['Limitações','Uma imagem insuficiente é inconclusiva. Evite transformar ausência de visualização em exclusão de doença; considere avaliação complementar conforme o contexto.'],['Comunicação','Descreva indicação, técnica, achados, interpretação e limitações. Arquive imagens e busque revisão por profissional capacitado.']].map(([title,text])=>`<article class="card pad"><h2>${title}</h2><p>${text}</p></article>`).join('')}</div>`)+section('Fontes e curadoria',`<div class="card pad"><p><a href="https://psnet.ahrq.gov/web-mm/ultrasound-looked-fine-point-care-ultrasound-and-patient-safety" target="_blank" rel="noopener">AHRQ / PSNet · Lewiss, 2018: escopo, limitações e segurança</a> — fonte reaberta nesta entrega; não é atualização automática nem definição da banca.</p><p>Imagens de exames, vídeos, aplicações específicas (pulmão, cardíaco, FAST) e treino prático de janelas: curadoria pendente. Não foram inventados achados ou URLs de vídeos.</p><button class="btn" onclick="MediaViewer.pick()">Abrir imagem local para estudo e marcação</button><p class="subtle">A imagem fica somente nesta sessão; não é enviada ao servidor.</p></div>`)}
 function savePocus(text){state().pocusNote=text;stateSave()}
 function completePocus(value){state().pocusRead=value;stateSave()}
-return {oralIds,selectQuestions,record,due,trainingControls,configure,confidenceControls,feedbackLinks,dashboard,curriculum,curriculumControls,setOrder,mastery,mark,p1Groups,pocus,savePocus,completePocus,saveDates};
+return {state,oralIds,selectQuestions,record,due,trainingControls,configure,confidenceControls,feedbackLinks,dashboard,curriculum,curriculumControls,setOrder,mastery,mark,p1Groups,pocus,savePocus,completePocus,saveDates};
 })();

@@ -125,8 +125,37 @@ function microscopy(){return `${head('04','Microscopia real: reconheça antes de
  <div class="card mb"><h2>Treino de reconhecimento</h2><p>Compare com a estrutura habitual de uma hemácia: a área de palidez central costuma ocupar aproximadamente um terço do diâmetro. Na hipocromia pode ocupar uma área maior, sugerindo menor conteúdo de hemoglobina.</p><div class="btnrow"><button class="btn primary" data-action="toggleImageNotes">${microNotes?'Ocultar interpretação':'Revelar os achados'}</button><button class="btn" data-view="lab">Aplicar em um hemograma →</button></div><div class="callout orange"><b>Não confundir:</b> codócitos não diagnosticam talassemia por si só. Alterações morfológicas são pistas que devem ser relacionadas ao hemograma e aos exames adicionais.</div></div>${cite(['img1','img2','clas'])}${completionBar()}`}
 function fmt(n,places=1){return new Intl.NumberFormat('pt-BR',{maximumFractionDigits:places}).format(n)}
 function caseTable(v,requested){let rows=ANALYTES.filter(a=>['hb','rbc','mcv','mch','rdw','retic'].includes(a.k)||requested.includes(a.k));return `<div class="lab-table-wrap"><table><thead><tr><th>Exame</th><th>Resultado</th><th>Como interpretar</th></tr></thead><tbody>${rows.map(a=>`<tr><td><strong>${a.label}</strong></td><td><span class="value">${fmt(v[a.k])} ${a.unit}</span></td><td>${a.meaning}</td></tr>`).join('')}</tbody></table></div>`}
+function questionDots(items, index, selection, correct, jump, available) {
+  return window.QNav?.dots({
+    total: items.length, step: index, ir: jump, disponivel: available,
+    estado(i) {
+      const value = selection(items[i], i);
+      if (!Number.isInteger(value)) return '';
+      return value === correct(items[i]) ? 'certa' : 'errada';
+    }
+  }) || '';
+}
+function gotoQuestion(index) {
+  if (activeView === 'lab' && PROFILE_DATA[index]) activeProfile = index;
+  else if (activeView === 'quiz' && QUIZ[index]) quizIndex = index;
+  else if (activeView === 'cases') {
+    const step = document.getElementById('microcitose-etapa-' + index);
+    if (!step) return;
+    const nav = main.querySelector('.qnav-dots');
+    nav?.querySelectorAll('.qnav-dot').forEach((dot, i) => {
+      dot.classList.toggle('atual', i === index);
+      if (i === index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    step.focus({preventScroll: true});
+    step.scrollIntoView({block: 'start'});
+    return;
+  } else return;
+  render();
+  main.querySelector('.qnav-dot[aria-current]')?.focus({preventScroll: true});
+}
 function lab(){const x=PROFILE_DATA[activeProfile],p=state.profiles[x.id]||{requested:[],answer:null};return `${head('05','O laboratório de laudos','Escolha um perfil, veja o hemograma inicial e solicite exames adicionais. Sua hipótese fica registrada antes da explicação.')}
- <div class="segments mb">${PROFILE_DATA.map((a,i)=>`<button class="segment ${activeProfile===i?'active':''}" data-profile="${i}">${a.label}</button>`).join('')}</div>
+ ${questionDots(PROFILE_DATA,activeProfile,x=>state.profiles[x.id]?.answer,x=>x.dx,'LabMasterCourse.gotoQuestion')}<div class="segments mb">${PROFILE_DATA.map((a,i)=>`<button class="segment ${activeProfile===i?'active':''}" data-profile="${i}">${a.label}</button>`).join('')}</div>
  <div class="grid2 mb"><div class="card"><span class="smallcaps">Paciente fictício · ${x.id.toUpperCase()}</span><h2>${x.title}</h2><p>${x.patient}</p><div class="callout"><strong>Etapa inicial:</strong> descreva a síndrome hematológica antes de nomear a doença. Depois escolha o próximo exame que melhor reduz a incerteza.</div></div><div class="card"><span class="smallcaps">O que já sabemos</span><h2>Hemograma e investigação</h2><p>Os resultados são fictícios e coerentes com um padrão clínico didático. Não devem ser aplicados a pacientes reais sem referência do laboratório.</p><div class="btnrow"><span class="chip">Hb ${fmt(x.v.hb)} g/dL</span><span class="chip">VCM ${fmt(x.v.mcv)} fL</span><span class="chip">RDW ${fmt(x.v.rdw)}%</span></div></div></div>
  <div class="card mb"><h2>Laudo atual</h2>${caseTable(x.v,p.requested)}<h3 style="margin-top:23px">Solicitar exames adicionais</h3><p>Os resultados permanecem ocultos até a sua solicitação.</p><div class="btnrow">${['ferritin','iron','tibc','tsat','crp'].map(k=>`<button class="btn ${p.requested.includes(k)?'primary':''}" data-request="${k}" ${p.requested.includes(k)?'disabled':''}>${p.requested.includes(k)?'✓ ': '+ '} ${ANALYTES.find(a=>a.k===k).label}</button>`).join('')}</div></div>
  <div class="card mb"><h2>Qual hipótese explica melhor o padrão?</h2><p>Selecione somente depois de avaliar os resultados disponíveis. O feedback aparece após sua resposta.</p>${DX_OPTIONS.map((t,i)=>`<button class="choice ${p.answer!==null?(i===x.dx?'correct':i===p.answer?'wrong':''):''}" data-lab-answer="${i}" ${p.answer!==null?'disabled':''}><span class="letter">${'ABCD'[i]}</span><span>${t}</span></button>`).join('')}
@@ -135,12 +164,14 @@ function lab(){const x=PROFILE_DATA[activeProfile],p=state.profiles[x.id]||{requ
  <div class="card mb"><span class="smallcaps">Explorador numérico · NÃO DIAGNÓSTICO</span><h2>O que acontece se os índices mudarem?</h2><p>Altere os valores para verificar as fórmulas. O sistema calcula a saturação e o índice de Mentzer, mas <b>não fornece diagnóstico automático</b>.</p><div class="inputgrid"><label>Ferro sérico (µg/dL)<input id="simIron" type="number" min="0" max="500" value="${x.v.iron}"></label><label>CTLF / TIBC (µg/dL)<input id="simTibc" type="number" min="1" max="900" value="${x.v.tibc}"></label><label>VCM (fL)<input id="simMcv" type="number" min="1" max="200" value="${x.v.mcv}"></label><label>Hemácias (milhões/µL)<input id="simRbc" type="number" min="0.1" max="10" step="0.1" value="${x.v.rbc}"></label></div><div class="results mt"><div class="resultbox"><strong id="calcTsat">—</strong><small>TSAT (%)</small></div><div class="resultbox"><strong id="calcMentzer">—</strong><small>Índice de Mentzer</small></div><div class="resultbox"><strong id="calcIntegrity">—</strong><small>Conferência</small></div></div><p class="micro-foot">TSAT = ferro ÷ CTLF ×100; Mentzer = VCM ÷ hemácias. Os índices são auxiliares e insuficientes para diagnóstico individual.</p></div>${cite(['eltme','ash','bsg','thal'])}${completionBar()}`}
 function cases(){const c=CASES[activeCase];let n=0;while(n<c.steps.length&&state.caseAnswers[c.id+'-'+n]!==undefined)n++;const total=CASES.reduce((a,c)=>a+c.steps.length,0),answered=Object.keys(state.caseAnswers).length;return `${head('06','Casos: decida antes do gabarito','Três pacientes fictícios, nove decisões clínicas e correção de cada alternativa. Cada etapa desbloqueia a seguinte somente após resposta.')}
  <div class="segments mb">${CASES.map((x,i)=>`<button class="segment ${i===activeCase?'active':''}" data-case="${i}">${String(i+1).padStart(2,'0')} · ${x.title}</button>`).join('')}</div><div class="grid2 mb"><div class="card"><span class="smallcaps">CASO ${activeCase+1} / 3</span><h2>${c.title}</h2><p>${c.context}</p><div class="callout">Você está tomando decisões em um contexto fictício de ensino. Exames só fazem sentido se mudarem uma hipótese ou conduta.</div></div><div class="card"><span class="smallcaps">TREINO DE RACIOCÍNIO</span><h2>${answered} / ${total} decisões respondidas</h2><p>Não há um gabarito global exibido antes da tentativa. Cada decisão recebe feedback e libera a seguinte.</p><div class="progress-track"><div class="progress-fill" style="width:${Math.round(answered/total*100)}%"></div></div></div></div>
- ${c.steps.map((s,i)=>{const given=state.caseAnswers[c.id+'-'+i];if(i>n)return '';return `<div class="case-step"><div class="question-top"><span class="smallcaps">DECISÃO ${i+1} · ${i===0?'RECONHECER':i===1?'INTERPRETAR':'AGIR'}</span>${given!==undefined?'<span class="chip">Respondida</span>':''}</div><h3>${s.q}</h3>${s.o.map((op,k)=>`<button class="choice ${given!==undefined?(k===s.a?'correct':k===given?'wrong':''):''}" data-case-answer="${i}:${k}" ${given!==undefined?'disabled':''}><span class="letter">${'ABCD'[k]}</span><span>${op}</span></button>`).join('')}${given!==undefined?`<div class="feedback ${given===s.a?'':'wrong'}"><h4>${given===s.a?'Raciocínio adequado':'Revise a decisão'}</h4><p>${s.exp}</p></div>`:''}</div>`}).join('')}
+ ${questionDots(c.steps,Math.min(n,c.steps.length-1),(_,i)=>state.caseAnswers[c.id+'-'+i],s=>s.a,'LabMasterCourse.gotoQuestion',i=>i<=n)}
+ ${c.steps.map((s,i)=>{const given=state.caseAnswers[c.id+'-'+i];if(i>n)return '';return `<div class="case-step" id="microcitose-etapa-${i}" tabindex="-1"><div class="question-top"><span class="smallcaps">DECISÃO ${i+1} · ${i===0?'RECONHECER':i===1?'INTERPRETAR':'AGIR'}</span>${given!==undefined?'<span class="chip">Respondida</span>':''}</div><h3>${s.q}</h3>${s.o.map((op,k)=>`<button class="choice ${given!==undefined?(k===s.a?'correct':k===given?'wrong':''):''}" data-case-answer="${i}:${k}" ${given!==undefined?'disabled':''}><span class="letter">${'ABCD'[k]}</span><span>${op}</span></button>`).join('')}${given!==undefined?`<div class="feedback ${given===s.a?'':'wrong'}"><h4>${given===s.a?'Raciocínio adequado':'Revise a decisão'}</h4><p>${s.exp}</p></div>`:''}</div>`}).join('')}
  ${n===3?'<div class="callout"><b>Caso concluído.</b> Você completou as três decisões. Compare com os outros cenários para treinar a transferência de raciocínio.</div>':''}
  <div class="btnrow"><button class="btn" data-case="${(activeCase+1)%3}">Outro caso →</button><button class="btn" data-action="clearCases">Reiniciar as nove decisões</button></div>${cite(['aga','bsg','ash'])}${completionBar()}`}
 function choiceOrder(i){const perms=[[2,0,3,1],[1,3,0,2],[3,1,2,0],[0,2,1,3]];return perms[i%4]}
 function quiz(){const q=QUIZ[quizIndex],answer=state.quizAnswers[q.id],order=choiceOrder(quizIndex),num=Object.keys(state.quizAnswers).length,correct=QUIZ.filter((q,i)=>{const a=state.quizAnswers[q.id];return a!==undefined&&a===q.a}).length;const flash=FLASH[state.flash%FLASH.length];return `${head('07','Prova de domínio + evocação','Doze questões autorais organizadas por complexidade, comentários clínicos e sete flashcards. O gabarito só aparece depois de responder.')}
  <div class="grid3 mb"><div class="card metric"><strong>${num}/12</strong><small>Questões respondidas</small></div><div class="card metric"><strong>${correct}</strong><small>Acertos registrados</small></div><div class="card metric"><strong>${Math.round(correct/Math.max(1,num)*100)}%</strong><small>Precisão das respostas</small></div></div>
+ ${questionDots(QUIZ,quizIndex,q=>state.quizAnswers[q.id],q=>q.a,'LabMasterCourse.gotoQuestion')}
  <div class="card mb"><div class="question-top"><div class="question-meta"><span class="chip">QUESTÃO ${quizIndex+1} / 12</span><span class="chip">N${q.n} · ${q.topic}</span></div><span class="smallcaps">${num===12?'SESSÃO FINALIZADA':'RECUPERAÇÃO ATIVA'}</span></div><h2 style="margin-top:16px">${q.q}</h2>${order.map((orig,display)=>`<button class="choice ${answer!==undefined?(orig===q.a?'correct':orig===answer?'wrong':''):''}" data-answer="${orig}" ${answer!==undefined?'disabled':''}><span class="letter">${'ABCD'[display]}</span><span>${q.o[orig]}</span></button>`).join('')}
  ${answer!==undefined?`<div class="feedback ${answer===q.a?'':'wrong'}"><h4>${answer===q.a?'Resposta correta':'Resposta incorreta'} · Comentário clínico</h4><p>${q.why}</p><div class="accordion"><details><summary>Por que as demais alternativas não são as melhores?</summary><div class="inside"><ul class="bullet">${q.o.map((t,i)=>i===q.a?'':`<li><strong>${t}:</strong> ${q.wrong[i]}</li>`).join('')}</ul></div></details></div><p>Referência: <a href="${source(q.ref).url}" target="_blank" rel="noopener noreferrer">${source(q.ref).title}</a></p></div>`:'<p class="statebar">Responda antes de abrir a análise. As alternativas aparecem embaralhadas em cada questão, sem alterar o gabarito.</p>'}
  <div class="btnrow"><button class="btn" data-quiz-nav="${Math.max(0,quizIndex-1)}" ${quizIndex===0?'disabled':''}>← Anterior</button><button class="btn primary" data-quiz-nav="${Math.min(11,quizIndex+1)}" ${quizIndex===11?'disabled':''}>Próxima →</button><button class="btn" data-action="resetQuiz">Reiniciar questões</button></div></div>
@@ -157,7 +188,7 @@ if(b.dataset.view){change(b.dataset.view);return}
 if(b.dataset.action){handleAction(b.dataset.action);return}
 if(b.dataset.profile!==undefined){activeProfile=Number(b.dataset.profile);render();return}
 if(b.dataset.request){const id=PROFILE_DATA[activeProfile].id;let p=state.profiles[id]||{requested:[],answer:null};if(!p.requested.includes(b.dataset.request))p.requested.push(b.dataset.request);state.profiles[id]=p;touch('profiles',id);persist();render();return}
-if(b.dataset.labAnswer!==undefined){const id=PROFILE_DATA[activeProfile].id;let p=state.profiles[id]||{requested:[],answer:null};if(p.answer===null||p.answer===undefined){p.answer=Number(b.dataset.labAnswer);state.profiles[id]=p;persist();render()}return}
+if(b.dataset.labAnswer!==undefined){const id=PROFILE_DATA[activeProfile].id;let p=state.profiles[id]||{requested:[],answer:null};if(p.answer===null||p.answer===undefined){p.answer=Number(b.dataset.labAnswer);state.profiles[id]=p;touch('profiles',id);activity('question_answer',id,p.answer===PROFILE_DATA[activeProfile].dx);persist();render()}return}
 if(b.dataset.case!==undefined){activeCase=Number(b.dataset.case);render();return}
 if(b.dataset.caseAnswer){const [step,option]=b.dataset.caseAnswer.split(':').map(Number);const id=CASES[activeCase].id+'-'+step;if(state.caseAnswers[id]===undefined){state.caseAnswers[id]=option;activity('question_answer',id,option===CASES[activeCase].steps[step].a);touch('cases',id);persist();render()}return}
 if(b.dataset.answer!==undefined){const q=QUIZ[quizIndex];if(state.quizAnswers[q.id]===undefined){state.quizAnswers[q.id]=Number(b.dataset.answer);activity('question_answer',q.id,Number(b.dataset.answer)===q.a);touch('quiz',q.id);persist();render()}return}
@@ -171,5 +202,27 @@ document.getElementById('imgDialog').addEventListener('click',e=>{if(e.target.id
 document.getElementById('themeToggle').addEventListener('click',()=>{state.theme=state.theme==='light'?'dark':'light';document.body.classList.toggle('dark',state.theme==='dark');document.getElementById('themeToggle').textContent=state.theme==='light'?'☾':'☀';persist()});
 document.getElementById('exportBtn').addEventListener('click',exportStudy);
 if(state.theme==='dark'){document.body.classList.add('dark');document.getElementById('themeToggle').textContent='☀'}
-window.LabMasterCourse={getSnapshot:()=>JSON.parse(JSON.stringify(state)),adopt(snapshot,localKey){STORE_KEY=localKey;const d=snapshot&&typeof snapshot==='object'?snapshot:{};state={done:[],quizAnswers:{},caseAnswers:{},profiles:{},theme:'light',flash:0,flipped:false,...d,done:Array.isArray(d.done)?d.done.filter(v=>VIEWS.includes(v)):[],quizAnswers:d.quizAnswers&&typeof d.quizAnswers==='object'?d.quizAnswers:{},caseAnswers:d.caseAnswers&&typeof d.caseAnswers==='object'?d.caseAnswers:{},profiles:d.profiles&&typeof d.profiles==='object'?d.profiles:{}};try{localStorage.setItem(STORE_KEY,JSON.stringify(state))}catch{};document.body.classList.toggle('dark',state.theme==='dark');document.getElementById('themeToggle').textContent=state.theme==='dark'?'☀':'☾';render()},status(message){const n=document.getElementById('syncStatus');if(n)n.textContent=message}};
+function adopt(snapshot,localKey) {
+  const sameAccount = STORE_KEY === localKey;
+  const d = snapshot && typeof snapshot === 'object' ? snapshot : {};
+  if (sameAccount && JSON.stringify(d) === JSON.stringify(state)) return;
+  const fields = sameAccount && activeView === 'lab' ? [...main.querySelectorAll('.inputgrid input[id]')].map(el => [el.id, el.value]) : [];
+  const focused = sameAccount && main.contains(document.activeElement) ? document.activeElement.id : '';
+  STORE_KEY = localKey;
+  state = {
+    theme:'light',flash:0,flipped:false,...d,
+    done:Array.isArray(d.done)?d.done.filter(v=>VIEWS.includes(v)):[],
+    quizAnswers:d.quizAnswers && typeof d.quizAnswers==='object'?d.quizAnswers:{},
+    caseAnswers:d.caseAnswers && typeof d.caseAnswers==='object'?d.caseAnswers:{},
+    profiles:d.profiles && typeof d.profiles==='object'?d.profiles:{}
+  };
+  try { localStorage.setItem(STORE_KEY,JSON.stringify(state)); } catch {}
+  document.body.classList.toggle('dark',state.theme==='dark');
+  document.getElementById('themeToggle').textContent=state.theme==='dark'?'☀':'☾';
+  render();
+  for(const [id,value] of fields){const input=document.getElementById(id);if(input)input.value=value;}
+  if(fields.length)calc();
+  if(focused)document.getElementById(focused)?.focus({preventScroll:true});
+}
+window.LabMasterCourse={gotoQuestion,getSnapshot:()=>JSON.parse(JSON.stringify(state)),adopt,status(message){const n=document.getElementById('syncStatus');if(n)n.textContent=message}};
 render();

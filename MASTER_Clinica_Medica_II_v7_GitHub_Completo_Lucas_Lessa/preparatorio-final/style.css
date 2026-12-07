@@ -593,3 +593,27 @@ body[data-section] .pagehead p { color: #f4dfe9; }
 .hac-filters select, .catalog-filters select { min-width:0; width:100%; max-width:100%; }
 .next-station-summary { display:flex; align-items:center; gap:14px; flex:1 1 230px; min-width:0; }
 .next-station-summary .topic-thumb { width:clamp(72px,11vw,112px); aspect-ratio:1.5; border-radius:10px; flex:none; }
+
+.session-dots {
+ display:flex; flex-wrap:wrap; align-content:flex-start; gap:7px;
+ position:relative; padding:5px 5px 9px; margin:8px 0 14px;
+ max-height:126px; overflow:auto; overscroll-behavior:contain;
+}
+.session-dots button {
+ flex:0 0 auto; min-width:44px; height:44px; padding:0 5px;
+ border:1px solid var(--surface-border); border-radius:50%;
+ background:var(--white); color:var(--strong-text); font:700 .83rem/1 var(--font-ui,system-ui);
+}
+.session-dots button[aria-current] { outline:2px solid var(--focus); outline-offset:1px; }
+.session-dots button[data-state="marked"], .session-dots button[data-state="partial"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark); }
+.session-dots button[data-state="correct"] { background:var(--success-bg); color:var(--success-ink); border:2px solid var(--success-border); }
+.session-dots button[data-state="wrong"] { background:var(--error-bg); color:var(--error-ink); border:2px solid var(--error-border); }
+.session-stages { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+.session-stages [aria-pressed="true"] { border-color:var(--focus); }
+.session-dots button { position:relative; }
+.session-dots button[data-state="correct"]::after, .session-dots button[data-state="wrong"]::after {
+ position:absolute; right:-2px; bottom:-2px; display:grid; place-items:center;
+ width:13px; height:13px; border-radius:50%; font:800 10px/1 system-ui;
+}
+.session-dots button[data-state="correct"]::after { content:'✓'; background:var(--success-ink); color:var(--success-bg); }
+.session-dots button[data-state="wrong"]::after { content:'×'; background:var(--error-ink); color:var(--error-bg); }

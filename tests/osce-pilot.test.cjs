@@ -104,3 +104,17 @@ test('rota prepara a revisão de uma estação sem gravar uma tentativa',()=>{
  assert.equal(P.routeStation('inexistente'),null);
  assert.match(P.page(),/data-osce-view="home"/);
 });
+
+test('mapa preserva rascunho e critérios, revisita a correção e retorna aos itens pendentes',()=>{
+ const {P,localStorage,FA}=make(),read=()=>JSON.parse(localStorage.getItem('master_osce_pilot_v1'));
+ P.start('rapida',null,52);P.answer('Minha hipótese inicial');P.conf(2);
+ P.goQuestion(3);P.answer('Não sei');P.conf(1);P.reveal();P.finish();
+ assert.equal(read().current.pos,0);assert.equal(read().current.results.length,1);
+ assert.match(P.page(),/Minha hipótese inicial/);assert.match(P.page(),/qnav-dot errada/);
+ P.reveal();P.criterion(0,true);P.goQuestion(3);
+ assert.match(P.page(),/0% dos critérios na autoavaliação/);P.finish();
+ assert.equal(read().current.results.length,1);
+ P.goQuestion(0);assert.match(P.page(),/type="checkbox" checked/);
+ for(const [i] of FA.questions.find(q=>q.id===FA.tiers.rapida.ids[0]).criteria.entries())P.criterion(i,true);
+ P.finish();assert.match(P.page(),/qnav-dot certa/);
+});

@@ -14,3 +14,5 @@ html.embed .side-nav button.active{background:var(--tint);border-color:var(--tea
 html.embed .side-nav button small{display:none}
 html.embed .workspace main{max-width:none;min-height:0;padding:14px 0 24px;margin:0}
 html.embed .image-dialog{position:absolute;inset:auto;left:50%;top:calc(var(--vp-top,0px) + 12px);transform:translateX(-50%);margin:0;max-height:calc(var(--vp-h,100vh) - 24px);overflow:auto}
+
+.qnav-dots{--white:var(--surface);--soft:var(--surface2);--primary:var(--tealDark)}

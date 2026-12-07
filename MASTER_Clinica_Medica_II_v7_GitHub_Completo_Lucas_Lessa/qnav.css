@@ -1,8 +1,11 @@
 .qnav-dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0}
-.qnav-dot{width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--white);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;display:grid;place-items:center}
+.qnav-dot{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--white);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;display:grid;place-items:center}
 .qnav-dot:hover{background:var(--soft)}
-.qnav-dot.certa{background:#1f9d62;border-color:#1f9d62;color:#fff}
-.qnav-dot.errada{background:#d64545;border-color:#d64545;color:#fff}
+.qnav-dot.certa{background:#187143;border-color:#187143;color:#fff}
+.qnav-dot.errada{background:#ae3435;border-color:#ae3435;color:#fff}
+.qnav-dot.respondida,.exam-steps .exam-step.done,.p1-exam-steps button.done{background:#315d7b;border-color:#315d7b;color:white}
+.qnav-dot:disabled{opacity:.56;cursor:default}
+.exam-steps .exam-step,.p1-exam-steps button{border-radius:50%;width:44px;height:44px;padding:0}
 .qnav-dot.atual{box-shadow:0 0 0 3px rgba(11,95,87,.28);border-color:var(--primary,#0b5f57)}
 .qnav-dot:focus-visible{outline:2px solid var(--focus,#0b5f57);outline-offset:2px}
 .qnav-resumo h3,.qnav-painel h3{margin:18px 0 8px}

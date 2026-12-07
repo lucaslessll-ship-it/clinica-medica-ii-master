@@ -43,3 +43,43 @@ test('todos os cursos reaproveitados abrem a aula original e a navegação mant�
  await page.locator('.search-trigger').click();await page.locator('#global-search').fill('eletroforese');assert.ok(await page.locator('#search-results button').count()>0);
  assert.deepEqual(errors,[]);await context.close();
 });
+
+test('bolinhas de fixação levam à questão e refletem a resposta salva após recarga',async()=>{
+ const {page,context,errors}=await open(820);
+ const id='fundamentos-fundamentos';
+ await page.evaluate(id=>LabAcademy.go('aula/'+id),id);
+ const dots=page.locator('#la-pratica .qnav-dot');
+ await dots.nth(1).click();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'la-q-1');
+ const right=await page.evaluate(id=>LabAcademy.lessons.find(l=>l.id===id).pack.quiz[1].a,id);
+ await page.locator('#la-q-1 .la-options button').nth(right).click();
+ assert.match(await dots.nth(1).getAttribute('class'),/certa/);
+ const first=await page.evaluate(id=>LabAcademy.lessons.find(l=>l.id===id).pack.quiz[0].a,id);
+ await dots.nth(0).click();
+ await page.locator('#la-q-0 .la-options button').nth((first+1)%4).click();
+ assert.match(await dots.nth(0).getAttribute('class'),/errada/);
+ await page.reload();
+ await page.waitForFunction(()=>document.getElementById('master-auth')?.hidden);
+ assert.match(await dots.nth(0).getAttribute('class'),/errada/);
+ assert.match(await dots.nth(1).getAttribute('class'),/certa/);
+ assert.deepEqual(errors,[]);await context.close();
+});
+
+test('questão corrigida do curso conta uma tentativa e a central de revisão permite um reteste',async()=>{
+ const {page,context,errors}=await open(820);
+ await page.evaluate(()=>LabAcademy.go('trilha/hemograma'));
+ await page.locator('.la-module').first().click();
+ const field=page.locator('fieldset.pocus-q').first();
+ const buttons=field.locator('.pocus-q-opt');
+ await buttons.first().click();
+ const q=await page.evaluate(()=>QNav.catalogos().hemo.items()[0]);
+ const history=()=>page.evaluate(id=>Object.keys(store.study.hemo.clicks[id]).length,q.id);
+ assert.equal(await history(),1);
+ assert.equal(await buttons.first().isDisabled(),true);
+ await page.evaluate(()=>HemoCourse.answer(0,0,1));
+ assert.equal(await history(),1);
+ await page.evaluate(({id,a})=>QNav.catalogos().hemo.answer(id,a),{id:q.id,a:q.a});
+ assert.equal(await history(),2);
+ assert.match(await page.locator('.pocus-module .qnav-dot').first().getAttribute('class'),/certa/);
+ assert.deepEqual(errors,[]);await context.close();
+});

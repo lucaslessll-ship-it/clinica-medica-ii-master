@@ -121,6 +121,7 @@ function addOn(m){
  return '<div class="ue-master-actions"><button class="btn primary" onclick="UEQuestions.openQuestions(\''+m.id+'\')">Treinar este tema</button><button class="btn secondary" onclick="Emergency.openCards(\''+m.id+'\')">Flashcards deste tema</button></div><section class="pocus-sec ue-flow-block"><h3>Fluxograma de raciocínio e conduta</h3><p>Reconhecimento → decisão → ação → reavaliação. Se a primeira resposta falhar, reinicie o ciclo de avaliação.</p><div class="ue-flow">'+flows+'</div></section>'+scheme(m)+'<section id="ue-lesson-flashcards" class="pocus-sec"><h3>Evocação ativa — pódio da memória</h3><p class="subtle">Tente responder sem consultar a aula antes de expandir cada cartão.</p><div class="ue-flashes">'+cards+'</div></section>'+depthCards;
 }
 const base={
+ allowAnswerChanges:true,
  label:"Urgência e Emergência",
  images:false,
  refNote:"As doses são educativas e precisam ser conferidas com prescrição, protocolo institucional e supervisão; não substituem atendimento real.",
@@ -190,9 +191,32 @@ function startExam(restoreOnly=false){
  if(!s.active||s.active.submitted&&!restoreOnly){s.active={startedAt:Date.now(),deadline:Date.now()+90*60000,items:sampleExam(),answers:{},submitted:false,score:null};stateSave();}
  examOpen=true;navigate('emergency-p2');
 }
+function examDots(exam,items){
+ return window.QNav?.dots?.({
+  total:items.length, step:exam.cursor||0, ir:'Emergency.examJump',
+  estado:i=>Number.isInteger(exam.answers[i])?(exam.submitted?(exam.answers[i]===items[i].a?'certa':'errada'):'respondida'):''
+ })||'';
+}
+function updateExamDots(exam,items){
+ const nav=document.getElementById('ue-exam-navigation');
+ if(nav)nav.innerHTML=examDots(exam,items);
+}
+function examJump(i){
+ const exam=eState().active,items=currentExamItems();
+ if(!exam||!Number.isInteger(i)||!items[i])return;
+ exam.cursor=i;
+ updateExamDots(exam,items);
+ const card=document.getElementById('ue-exam-q-'+i);
+ card?.focus?.({preventScroll:true});
+ card?.scrollIntoView?.({block:'start'});
+}
 function examAnswer(i,choice){
  const s=eState().active;if(!s||s.submitted||Date.now()>=s.deadline)return;
- s.answers[i]=choice;stateSave();
+ const items=currentExamItems();
+ if(!Number.isInteger(i)||!items[i]||!Number.isInteger(choice)||choice<0||choice>=items[i].o.length)return;
+ window.QuestionHistory.recordChoice(s,i,choice);
+ s.cursor=i;s.answers[i]=choice;stateSave();
+ updateExamDots(s,items);
  const card=document.getElementById('ue-exam-q-'+i);
  if(card){card.querySelectorAll('button[data-option]').forEach(btn=>{btn.classList.toggle('picked',Number(btn.dataset.option)===choice);btn.setAttribute('aria-pressed',String(Number(btn.dataset.option)===choice));});}
  const p=document.getElementById('ue-exam-count');if(p)p.textContent=Object.keys(s.answers).length+' de '+currentExamItems().length+' respondidas';
@@ -200,7 +224,7 @@ function examAnswer(i,choice){
 function finishExam(){
  const s=eState(),e=s.active;if(!e||e.submitted)return;
  const examItems=currentExamItems();e.submitted=true;e.finishedAt=Date.now();e.score=examItems.reduce((n,q,i)=>n+(e.answers[i]===q.a?1:0),0);
- s.history.unshift({startedAt:e.startedAt,finishedAt:e.finishedAt,score:e.score,total:examItems.length,answers:{...e.answers},items:e.items?e.items.slice():null});
+ s.history.unshift({startedAt:e.startedAt,finishedAt:e.finishedAt,score:e.score,total:examItems.length,answers:{...e.answers},clicks:e.clicks||{},items:e.items?e.items.slice():null});
  stateSave();render();
 }
 function exitExam(){examOpen=false;render();}
@@ -214,7 +238,8 @@ function examPage(){
  return '<section class="emergency-page ue-exam"><button class="btn secondary" type="button" onclick="Emergency.exitExam()">← Voltar ao curso P2</button>'+
  '<header class="ue-exam-head"><span class="kicker">AVALIAÇÃO FORMATIVA AUTORAL</span><h1>Simulado de Urgência e Emergência</h1><p>20 questões · 4 opções · 90 minutos · P2 cumulativa (8 questões P1 + 12 questões P2 desta versão)</p>'+
  '<div class="ue-exam-metrics"><strong id="ue-exam-count">'+count+' de '+examItems.length+' respondidas</strong><strong id="ue-timer">'+(submitted?'Concluído':displayTime(remaining))+'</strong>'+(submitted?'<strong>'+e.score+'/'+examItems.length+' acertos</strong>':'')+'</div></header>'+
- examItems.map((q,i)=>'<fieldset id="ue-exam-q-'+i+'" class="pocus-q ue-exam-question"><legend><span>Questão '+(i+1)+' · '+esc(q.module)+'</span>'+esc(q.q)+'</legend><div class="pocus-q-options">'+q.o.map((o,j)=>'<button type="button" data-option="'+j+'" '+(submitted?'disabled':'onclick="Emergency.examAnswer('+i+','+j+')"')+' aria-pressed="'+(e.answers[i]===j)+'" class="pocus-q-opt '+(e.answers[i]===j?'picked ':'')+(submitted&&j===q.a?'right ':'')+(submitted&&e.answers[i]===j&&j!==q.a?'wrong':'')+'"><b>'+'ABCD'[j]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div>'+(submitted?'<p class="pocus-q-why"><strong>Gabarito: '+'ABCD'[q.a]+'.</strong> '+esc(q.why)+'</p>':'')+'</fieldset>').join('')+
+ '<div id="ue-exam-navigation">'+examDots(e,examItems)+'</div>'+
+ examItems.map((q,i)=>'<fieldset tabindex="-1" id="ue-exam-q-'+i+'" class="pocus-q ue-exam-question"><legend><span>Questão '+(i+1)+' · '+esc(q.module)+'</span>'+esc(q.q)+'</legend><div class="pocus-q-options">'+q.o.map((o,j)=>'<button type="button" data-option="'+j+'" '+(submitted?'disabled':'onclick="Emergency.examAnswer('+i+','+j+')"')+' aria-pressed="'+(e.answers[i]===j)+'" class="pocus-q-opt '+(e.answers[i]===j?'picked ':'')+(submitted&&j===q.a?'right ':'')+(submitted&&e.answers[i]===j&&j!==q.a?'wrong':'')+'"><b>'+'ABCD'[j]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div>'+(submitted?'<p class="pocus-q-why"><strong>Gabarito: '+'ABCD'[q.a]+'.</strong> '+esc(q.why)+'</p>':'')+'</fieldset>').join('')+
  (submitted?'<div class="ue-exam-card"><h2>Resultado: '+e.score+' de '+examItems.length+'</h2><p>Erros e acertos permanecem registrados nesta sessão. Use os módulos e casos para revisá-los.</p><button class="btn primary" type="button" onclick="Emergency.startExam()">Nova sessão de 20 questões</button></div>':
  '<div class="ue-exam-card"><p>Revise suas respostas. Ao finalizar, as explicações serão reveladas.</p><button type="button" class="btn primary" onclick="Emergency.finishExam()">Finalizar e corrigir prova</button></div>')+
  '<section class="pocus-sec"><h3>Últimas sessões</h3><ol class="ue-exam-history">'+eState().history.slice(0,20).map(h=>'<li>'+new Date(h.startedAt).toLocaleString('pt-BR')+' — '+h.score+'/'+h.total+' acertos</li>').join('')+'</ol></section></section>';
@@ -249,5 +274,5 @@ function card(){
  const total=window.UEQuestions?.totalQuestions()??all.reduce((sum,module)=>sum+module.quiz.length,0);
  return '<section class="emergency-preview"><div class="emergency-preview-symbol">'+(window.StudyIcons?StudyIcons.emergency():'✚')+'</div><div><span class="kicker">CURSO COMPLETO · 8º PERÍODO</span><h3>Urgência e Emergência</h3><p>'+all.length+' aulas, '+total+' questões e '+all.length+' casos clínicos. P1 + P2 cumulativa.</p></div><button class="btn secondary" type="button" onclick="navigate(\'emergency\')">Abrir curso ↗</button></section>';
 }
-window.Emergency={page,card,p1,p2,startExam,examAnswer,finishExam,exitExam,refs:REFS,all,priorities,ordered,titleFor,moduleFor,priorityFor,routeTopic,openLesson,openCourse,openCards,markStudied,sidebar,toggleSidebarOrder};
+window.Emergency={page,card,p1,p2,startExam,examJump,examAnswer,finishExam,exitExam,refs:REFS,all,priorities,ordered,titleFor,moduleFor,priorityFor,routeTopic,openLesson,openCourse,openCards,markStudied,sidebar,toggleSidebarOrder};
 })();

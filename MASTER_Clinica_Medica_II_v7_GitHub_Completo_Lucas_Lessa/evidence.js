@@ -54,6 +54,22 @@ function filterCases(value) {
   showingPrevious = false;
   refreshLab('#decision-period');
 }
+function jumpVisibleCase(index) {
+  const entry = visibleCases()[index];
+  if (entry) chooseCase(entry.i);
+}
+function caseDots() {
+  const visible = visibleCases();
+  return window.QNav?.dots?.({
+    total: visible.length, step: visible.findIndex(({i}) => i === picked), ir: 'EVIDENCE.jumpVisibleCase',
+    estado: index => {
+      const {c, i} = visible[index];
+      const version = showingPrevious && i === picked ? legacyCases[i] : c;
+      const selected = savedChoice(version);
+      return selected === undefined ? '' : selected === version.correct ? 'certa' : 'errada';
+    }
+  }) || '';
+}
 function labPage() {
   window.MasterActivity?.setContext('microdecisao:' + cases[picked].id, 'case_open');
   return header('MICRODECISÕES', 'Da pista à <em>decisão.</em>',
@@ -96,6 +112,7 @@ function lab() {
       <label for="decision-case">Selecionar caso<select id="decision-case" onchange="EVIDENCE.chooseCase(Number(this.value))">${visibleCases().map(({c, i}) => `<option value="${i}" ${picked === i ? 'selected' : ''}>${i + 1}. ${esc(c.label)} · ${esc(c.title)}</option>`).join('')}</select></label>
       <p class="decision-progress" role="status">${progress}/${cases.length} respondidos · ${correct} acertos${previousSummary}</p>
     </div>
+    ${caseDots()}
     <div class="ev-lab-main">
       <div class="ev-lab-case"><span class="ev-overline">${esc(c.kicker)}${showingPrevious ? ' · VERSÃO ANTERIOR' : ''}</span>
         <h3 tabindex="-1">${esc(c.title)}</h3><p>${esc(c.clinical)}</p>
@@ -130,6 +147,9 @@ function answerCase(i) {
   const c = cases[picked];
   if (showingPrevious || !Number.isInteger(i) || i < 0 || i >= c.options.length || savedChoice(c) !== undefined) return;
   window.MasterActivity?.track('question_answer', 'microdecisao:' + c.id, {correct: i === c.correct});
+  const at = Date.now();
+  const attemptKey = window.crypto?.randomUUID?.() || at + '-' + Math.random().toString(36).slice(2);
+  (flags.attempts ||= {})[attemptKey] = {id:c.id, chosen:i, correct:i===c.correct, at};
   flags['case-' + c.id] = i;
   save();
   refreshLab('.ev-feedback b');
@@ -155,6 +175,10 @@ function libraryItems(q){const needle=q.toLocaleLowerCase('pt-BR');let list=Obje
 function filterLibrary(q){const node=document.getElementById('ev-search-results');if(node)node.innerHTML=libraryItems(q)}
 function openGuide(){navigate('sources');setTimeout(()=>{document.getElementById('evidence-library')?.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('ev-search')?.focus({preventScroll:true})},30)}
 function quick(tid,period='P2'){const keys=Object.keys(DB.map).filter(key=>key.startsWith(period+':'+tid+':'));if(!keys.length)return '';const unique=[...new Set(keys.flatMap(k=>DB.map[k].guidelines))].slice(0,4);return `<div class="ev-inline"><b>Diretrizes relacionadas ao módulo:</b> ${unique.map(x=>`<a href="${esc(src[x].url)}" target="_blank" rel="noopener noreferrer">${esc(src[x].label.split(' · ')[0])} (${esc(src[x].year)}) ↗</a>`).join(' · ')}<span>Links temáticos para aprofundar; não constituem conferência individual de cada alternativa ou dose. Veja fontes específicas na aula.</span></div>`;}
-function reload(){flags={};try{flags=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}picked=0;showingPrevious=false;labPeriod='all';}
-return {caseItems:cases,filterCases,togglePrevious,labPage,reload,lesson,dashboard,library,chooseCase,nextCase,answerCase,resetCase,filterLibrary,openGuide,quick,sourceCount:Object.keys(src).length,lessonCount:Object.keys(DB.map).length};
+function reload(keepSelection=false){
+ flags={};try{flags=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+ if(!keepSelection){picked=0;showingPrevious=false;labPeriod='all';}
+ else if(showingPrevious&&savedChoice(legacyCases[picked])===undefined)showingPrevious=false;
+}
+return {caseItems:cases,filterCases,togglePrevious,labPage,reload,lesson,dashboard,library,chooseCase,jumpVisibleCase,nextCase,answerCase,resetCase,filterLibrary,openGuide,quick,sourceCount:Object.keys(src).length,lessonCount:Object.keys(DB.map).length};
 })();

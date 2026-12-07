@@ -34,7 +34,7 @@
 .ue-bank-clock>span{font-size:.72rem;color:var(--muted)}
 .ue-bank-clock strong{font-size:1.6rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .ue-bank-dots{display:flex;flex-wrap:wrap;gap:7px;padding:14px;margin:13px 0 18px;background:var(--white);border:1px solid var(--line);border-radius:13px}
-.ue-bank-dot{appearance:none;border:1px solid #d5ded9;color:#65736c;background:#fff;border-radius:8px;width:35px;height:35px;font-size:.76rem;font-weight:700;cursor:pointer;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.ue-bank-dot{appearance:none;border:1px solid #d5ded9;color:#65736c;background:#fff;border-radius:50%;width:35px;height:35px;font-size:.76rem;font-weight:700;cursor:pointer;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .ue-bank-dot.answered{background:#ecf0ff;border-color:#a9b9ff;color:#293f9f}
 .ue-bank-dot.right{background:#dcf4e7;border-color:#83caa5;color:#0d7248}
 .ue-bank-dot.wrong{background:#fde8e8;border-color:#efb2ae;color:#b32929}

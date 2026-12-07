@@ -30,22 +30,41 @@ fixture[0].material.HAC={
    quiz:{stem:'Qual decisão segue o achado?',level:'N2',answer:1,options:['Primeira','Segunda','Terceira'],reasons:['Incompatível.','Sustentada pelo achado.','Prematura.']}},
   {id:'arritmias',base:'Arritmias e ECG',name:'Arritmias e ECG',syndrome:'Palpitação',priority:'media',origin:'Conexão com o 8º período',reason:'Treino integrado.',images:[],related:[]}
  ]};
-function mock(catalog,student=false){
- const user={id:student?'student-test':'design-test',email:'design@example.test',user_metadata:{full_name:'Lucas',master_welcome_tour_v1:true}};
+function mock(catalog,student=false,shared=false){
+ let user={id:student?'student-test':'design-test',email:'design@example.test',user_metadata:{full_name:'Lucas',master_welcome_tour_v1:true}};
  localStorage.setItem('master_auth_local_owner',user.id);
  const report={title:'Análise da final',intro:'Análise de estudo',exams:[],frequency:[],ranking:[],sections:[],pattern:[],simulation:[],schedule:[],checklist:['Arritmias'],sources:[],limits:''};
  let state=JSON.parse(localStorage.getItem('design-state')||'{"revision":1,"estado":{}}');
  const image={mime:'image/png',data:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6i8AAAAASUVORK5CYII=',caption:'Imagem de teste',credit:'Fixture'};
+ const peers=new Map();
+ let authListener;
+ if(shared){
+  window.testPrepNotify=(owner,revision)=>{
+   for(const callback of peers.values())if(callback.owner===owner)callback.receive({new:{revision}});
+  };
+  window.testAuthEvent=(event,id)=>{
+   if(id)user={...user,id};
+   authListener(event,id?{user,access_token:'fixture'}:null);
+  };
+ }
  window.supabase={createClient:()=>({
-  auth:{getSession:async()=>({data:{session:{user,access_token:'fixture'}}}),getUser:async()=>({data:{user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),updateUser:async()=>({data:{user}})},
+  ...(shared?{channel(name){
+   const channel={on(_type,filter,receive){
+    if(filter.table==='master_preparatorio_estado')peers.set(name,{owner:filter.filter.slice('owner_id=eq.'.length),receive});
+    return this;
+   },subscribe(ready){ready('SUBSCRIBED');return this;},name};
+   return channel;
+  },removeChannel(channel){peers.delete(channel.name);}}:{}),
+  auth:{getSession:async()=>({data:{session:{user,access_token:'fixture'}}}),getUser:async()=>({data:{user}}),onAuthStateChange:listener=>{authListener=listener;return {data:{subscription:{unsubscribe(){}}}}},updateUser:async()=>({data:{user}})},
   rpc:async(name)=>{if(name!=='master_reivindicar_aviso_final')return {data:null,error:null};const fresh=!localStorage.getItem('fixture-final-seen');localStorage.setItem('fixture-final-seen','1');return {data:fresh,error:null}},
   from(table){
-   let update;
-   const q={select(){return q},eq(){return q},order(){return q},contains(){return q},
+   let update,owner,revision;
+   const q={select(){return q},eq(key,val){if(key==='owner_id')owner=val;if(key==='revision')revision=val;return q},order(){return q},contains(){return q},
     update(value){update=value;return q},upsert:async()=>({error:null}),
-    single:async()=>({data:table==='lesson_images'?image:state}),
+    single:async()=>shared&&table==='master_preparatorio_estado'?window.testPrepRequest({user:user.id,owner}):({data:table==='lesson_images'?image:state}),
     maybeSingle:async()=>{
      if(table==='master_private_final')return {data:student?null:{owner_id:user.id,report,progress:{}}};
+     if(table==='master_preparatorio_estado'&&update&&shared)return window.testPrepRequest({user:user.id,owner,revision,update});
      if(table==='master_preparatorio_estado'&&update){state=update;localStorage.setItem('design-state',JSON.stringify(state));return {data:{revision:state.revision}}}
      return {data:{policy_version:'2026-11-08'}};
     },
@@ -292,4 +311,134 @@ test('quadros identificam cada tema nos dois percursos e os atalhos preservam a 
  await frame.getByText('Conferir resposta comentada',{exact:true}).click();
  assert.equal(await frame.locator('#dlg .topic-art:visible').count(),1);
  assert.deepEqual(errors,[]);
+});
+
+test('numbered exercise navigator resumes choices and records each click once before confirmation',async t=>{
+ const {page,frame,context,errors}=await open(390);t.after(()=>context.close());
+ await frame.evaluate(()=>start(['design-q1','hac-ic-decisao-v1']));
+ await frame.locator('#dlg .option').nth(1).click();
+ await frame.locator('#dlg .option').first().click();
+ await page.waitForFunction(()=>{
+  const rows=JSON.parse(localStorage.getItem('design-state')||'{}').estado?.attempts;
+  return rows?.length===1&&rows[0].choice===0&&rows[0].ok===true&&Object.keys(rows[0].clicks).length===2;
+ });
+ await frame.locator('[data-session-index="1"]').click();
+ await frame.locator('#dlg .option').first().click();
+ await frame.getByRole('button',{name:'Conferir resposta'}).click();
+ assert.equal(await frame.locator('[data-session-index="1"]').getAttribute('data-state'),'wrong');
+ await frame.locator('[data-session-index="0"]').click();
+ assert.equal(await frame.locator('#dlg .option').first().getAttribute('aria-pressed'),'true');
+ await frame.getByRole('button',{name:'Fechar',exact:true}).click();
+ await page.reload();
+ const restored=await (await page.locator('#final-owner-window iframe').elementHandle()).contentFrame();
+ await restored.getByRole('button',{name:'Retomar sessão',exact:true}).click();
+ await restored.locator('[data-session-index="0"]').click();
+ await restored.getByRole('button',{name:'Conferir resposta'}).click();
+ assert.equal(await restored.locator('[data-session-index="0"]').getAttribute('data-state'),'correct');
+ await restored.getByRole('button',{name:'Continuar',exact:true}).click();
+ await restored.getByRole('button',{name:'Continuar',exact:true}).click();
+ await restored.getByRole('heading',{name:'Resultado da sessão'}).waitFor();
+ await restored.locator('[data-session-index="1"]').click();
+ assert.equal(await restored.locator('[data-session-index="1"]').getAttribute('aria-current'),'step');
+ assert.deepEqual(await restored.evaluate(()=>[db.attempts.length,db.sessions.length,db.sessions[0].right]),[2,1,1]);
+ assert.deepEqual(errors,[]);
+});
+
+test('exam marks stay neutral until submission and progressive stages unlock in order',async t=>{
+ const {frame,context}=await open();t.after(()=>context.close());
+ await frame.evaluate(()=>{
+  const q=bank().find(q=>q.id==='design-q1');
+  db.custom=[{...q,id:'nav-case',type:'Caso progressivo',stages:[{...q,stem:'Etapa adicional de teste'}]}];
+  start(['nav-case','design-q1'],true);
+ });
+ assert.equal(await frame.getByRole('button',{name:'Etapa 2',exact:true}).isDisabled(),true);
+ await frame.locator('#dlg .option').first().click();
+ await frame.getByRole('button',{name:'Registrar resposta'}).click();
+ await frame.locator('[data-session-index="1"]').click();
+ await frame.locator('#dlg .option').nth(1).click();
+ assert.equal(await frame.locator('#dlg [data-state="correct"],#dlg [data-state="wrong"]').count(),0);
+ await frame.getByRole('button',{name:'Registrar resposta'}).click();
+ assert.equal(await frame.getByRole('button',{name:'Etapa 2',exact:true}).getAttribute('aria-pressed'),'true');
+ await frame.locator('[data-session-index="1"]').click();
+ await frame.locator('#dlg .option').first().click();
+ await frame.locator('[data-session-index="0"]').click();
+ assert.equal(await frame.evaluate(()=>attempts().length),0);
+ await frame.locator('#dlg .option').nth(1).click();
+ await frame.getByRole('button',{name:'Registrar resposta'}).click();
+ await frame.getByRole('heading',{name:'Resultado da sessão'}).waitFor();
+ assert.equal(await frame.locator('#dlg [data-state="correct"]').count(),1);
+ assert.equal(await frame.locator('#dlg [data-state="wrong"]').count(),1);
+ assert.deepEqual(await frame.evaluate(()=>[db.sessions[0].total,db.sessions[0].right,attempts().length]),[3,2,3]);
+});
+
+test('dois dispositivos acompanham as respostas em tempo real e a troca de aluno isola o diário offline',async t=>{
+ const rows=new Map(),pages=[],errors=[],denied=[];
+ const initial=()=>({revision:1,estado:{}});
+ async function device(){
+  const ctx=await browser.newContext();t.after(()=>ctx.close());
+  const page=await ctx.newPage();pages.push(page);
+  page.on('pageerror',e=>errors.push(e.message));
+  let offline=false;
+  await page.exposeFunction('testPrepRequest',({user,owner,revision,update})=>{
+   if(user!==owner){denied.push([user,owner]);return {error:'Conta incorreta'};}
+   if(offline&&owner==='student-test')return {error:'Sem rede'};
+   const row=rows.get(owner)||initial();
+   if(!update)return {data:row};
+   if(row.revision!==revision)return {data:null};
+   rows.set(owner,update);
+   for(const p of pages)p.evaluate(([id,rev])=>window.testPrepNotify?.(id,rev),[owner,update.revision]).catch(()=>{});
+   return {data:{revision:update.revision}};
+  });
+  await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',r=>r.fulfill({
+   contentType:'text/javascript',body:'('+mock.toString()+')('+JSON.stringify(fixture)+',true,true)'}));
+  await page.goto(base+'/'+APP+'/index.html?janela=preparatorio-final');
+  async function frame(id='student-test'){
+   const iframe=page.frameLocator('#final-owner-window iframe');
+   await iframe.getByRole('heading',{name:'Painel de estudos',exact:true}).waitFor();
+   const state=await (await page.locator('#final-owner-window iframe').elementHandle()).contentFrame();
+   await state.waitForFunction(id=>window.preparatorio?.key==='master.preparatorio.'+id,id);
+   return state;
+  }
+  async function account(id){
+   await page.evaluate(()=>window.testAuthEvent('SIGNED_OUT'));
+   await page.locator('#final-owner-window iframe').waitFor({state:'detached'});
+   await page.evaluate(id=>window.testAuthEvent('SIGNED_IN',id),id);
+   return frame(id);
+  }
+  return {ui:await frame(),account,page,setOffline(v){offline=v;}};
+ }
+ const a=await device(),b=await device();
+ await a.ui.evaluate(()=>start(['design-q1','hac-ic-decisao-v1']));
+ await b.ui.getByRole('button',{name:'Retomar sessão',exact:true}).click();
+ await a.ui.locator('#dlg .option').nth(1).click();
+ await b.ui.waitForFunction(()=>document.querySelectorAll('#dlg .option')[1]?.getAttribute('aria-pressed')==='true');
+ await b.ui.getByRole('button',{name:'Conferir resposta'}).click();
+ await a.ui.waitForFunction(()=>document.querySelector('[data-session-index="0"]')?.dataset.state==='wrong');
+ await a.ui.locator('[data-session-index="1"]').click();
+ await b.ui.waitForFunction(()=>session.index===1);
+ a.setOffline(true);
+ await a.ui.locator('#dlg .option').nth(1).click();
+ const originalSid=await a.ui.evaluate(()=>session.sid);
+ await a.page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('master.preparatorio.student-test.pendente.')));
+ // The other account can connect while the first student's offline journal stays on this device.
+ const different=await a.account('second-student');
+ assert.deepEqual(await different.evaluate(()=>[db.activeSessionId,db.attempts.length]),[null,0]);
+ await different.evaluate(()=>start(['design-q1']));
+ await different.locator('#dlg .option').first().click();
+ await different.getByRole('button',{name:'Conferir resposta'}).click();
+ await different.getByRole('button',{name:'Continuar',exact:true}).click();
+ await different.getByRole('heading',{name:'Resultado da sessão'}).waitFor();
+ await different.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('master.preparatorio.second-student.pendente.')));
+ assert.equal(rows.get('second-student').estado.sessions.length,1);
+ assert.ok(rows.get('second-student').estado.attempts.every(row=>row.sid!==originalSid));
+ assert.equal(rows.get('student-test').estado.attempts.length,1);
+ a.setOffline(false);
+ const restored=await a.account('student-test');
+ await restored.getByRole('button',{name:'Retomar sessão',exact:true}).click();
+ await restored.waitForFunction(()=>db.attempts.find(row=>row.index===1)?.choice===1);
+ await b.ui.waitForFunction(()=>document.querySelectorAll('#dlg .option')[1]?.getAttribute('aria-pressed')==='true');
+ assert.equal(rows.get('student-test').estado.attempts.length,2);
+ assert.ok(rows.get('student-test').estado.attempts.every(row=>row.sid===originalSid));
+ assert.equal(Object.keys(rows.get('student-test').estado.attempts[1].clicks).length,1);
+ assert.deepEqual(denied,[]);assert.deepEqual(errors,[]);
 });

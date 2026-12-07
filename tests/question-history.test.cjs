@@ -110,3 +110,48 @@ test('uma entrega concorrente de simulado permanece coerente e uma limpeza não 
  assert.deepEqual(plain(after.ueQuestions.questionSessions),[]);
  assert.deepEqual(plain(after.ueMastery),{pcr:{quick:true},arritmias:{read:true}});
 });
+
+test('respostas simultâneas de cursos e laboratórios preservam o clique mais recente, as demais questões e o total de tentativas',()=>{
+ const a={stageId:'a',at:'2026-12-07T10:00:00Z',correct:true},b={stageId:'b',at:'2026-12-07T10:01:00Z',correct:false};
+ const local={study:{ecg:{quiz:{a:2,b:0},quizUpdatedAt:{a:200,b:200}},labFerro:{decisions:{a},counts:{attempts:1,correct:1},attempts:[a]}}};
+ const remote={study:{ecg:{quiz:{a:1,c:3},quizUpdatedAt:{a:100,c:250}},labFerro:{decisions:{b},counts:{attempts:1,correct:0},attempts:[b]}}};
+ for(const [x,y] of [[local,remote],[remote,local]]){
+  const merged=H.mergeProgressState({},x,y);
+  assert.deepEqual(plain(merged.study.ecg.quiz),{a:2,b:0,c:3});
+  assert.deepEqual(plain(merged.study.labFerro.counts),{attempts:2,correct:1});
+  assert.deepEqual(plain(merged.study.labFerro.attempts),[a,b]);
+  assert.equal(Object.keys(merged.study.labFerro.decisions).length,2);
+  const echo=H.mergeProgressState(x,merged,y);
+  assert.deepEqual(plain(echo.study.labFerro.counts),{attempts:2,correct:1});
+ }
+});
+
+test('trocas de alternativa preservam cliques sem aumentar o número de respondidas',()=>{
+ const base={results:{}},run={ids:[1,2],step:0,answers:{},done:false};
+ H.begin(base,'p2','exam',run,'Prova');
+ const left=plain(base),right=plain(base);
+ const l=H.restore(left,'exam'),r=H.restore(right,'exam');
+ H.recordChoice(l,1,0);H.recordChoice(l,1,2);l.answers[1]=2;
+ H.recordChoice(r,2,1);r.answers[2]=1;
+ H.touch(left,'exam',l);H.touch(right,'exam',r);
+ const merged=H.mergeProgressState(base,left,right),saved=H.restore(merged,'exam');
+ assert.deepEqual(plain(saved.answers),{1:2,2:1});
+ assert.deepEqual(Object.values(saved.clicks[1]).map(v=>v.choice),[0,2]);
+ assert.equal(Object.keys(saved.clicks[1]).length,2);
+ assert.equal(Object.keys(saved.clicks[2]).length,1);
+ assert.equal(H.summary(merged.questionSessions[0]).answered,2);
+ assert.deepEqual(plain(H.restore(H.mergeProgressState(base,merged,left),'exam').clicks),plain(saved.clicks));
+});
+
+test('banco privado une os UUIDs de cliques de duas sessões e conserva a alternativa vigente',()=>{
+ const first={id:'run-1',startedAt:1,updatedAt:1,marks:{}};
+ const base={study:{bankClickLog:{},questionDrafts:{bank:first}}},l=plain(base),r=plain(base);
+ l.study.bankClickLog.left={qid:'q1',choice:'A',at:2,submission:'s1'};
+ r.study.bankClickLog.right={qid:'q1',choice:'B',at:3,submission:'s2'};
+ l.study.questionDrafts.bank={...first,updatedAt:2,marks:{q1:l.study.bankClickLog.left}};
+ r.study.questionDrafts.bank={id:'run-2',startedAt:3,updatedAt:3,marks:{q1:r.study.bankClickLog.right}};
+ const result=H.mergeProgressState(base,l,r).study;
+ assert.deepEqual(Object.keys(result.bankClickLog).sort(),['left','right']);
+ assert.equal(result.questionDrafts.bank.id,'run-2');
+ assert.equal(result.questionDrafts.bank.marks.q1.choice,'B');
+});

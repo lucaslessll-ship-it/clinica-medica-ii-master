@@ -32,6 +32,26 @@ function begin(state,bank,kind,run,label){
  state[kind==='exam'?'activeQuestionExamId':'activeQuestionPracticeId']=id;
  return run;
 }
+function recordChoice(run,question,choice){
+ const byQuestion=run.clicks??={};
+ const events=byQuestion[question]??={};
+ const id=globalThis.crypto?.randomUUID?.()||newId('clique');
+ const lastAt=Object.values(events).reduce((at,event)=>Math.max(at,event.at),0);
+ events[id]={choice,at:Math.max(Date.now(),lastAt+1)};
+}
+function mergeClicks(left,right){
+ const merged={...left};
+ for(const [qid,events] of Object.entries(right||{}))merged[qid]={...merged[qid],...events};
+ return merged;
+}
+function applyLatestClicks(answers,clicks){
+ if(!answers)return answers;
+ for(const [id,events] of Object.entries(clicks||{})){
+  const last=Object.entries(events).sort(([a,x],[b,y])=>x.at-y.at||a.localeCompare(b)).at(-1);
+  if(last)answers[id]=last[1].choice;
+ }
+ return answers;
+}
 function touch(state,kind,run,finished=false){
  if(!run)return;
  let found=state.questionSessions?.find(s=>s.id===run.sessionId);
@@ -122,10 +142,18 @@ function mergeSessions(base,local,remote){
   const older=newer===s?prev:s;
   const combined=clone(newer);
   combined.run=clone(newer.run||{});
+  if(newer.run?.clicks||older.run?.clicks)combined.run.clicks=mergeClicks(newer.run?.clicks,older.run?.clicks);
   if(newer.kind==='practice'){
    combined.run.done=mapMerge('results',previous.get(s.id)?.done,newer.run?.done,older.run?.done);
+   if(newer.run?.drafts||older.run?.drafts){
+    const run=combined.run;
+    run.drafts=mapMerge('results',previous.get(s.id)?.drafts,newer.run?.drafts,older.run?.drafts);
+    const id=run.ids?.[run.step],graded=run.done?.[id],draft=run.drafts[id];
+    if(graded||draft){run.chosen=graded?.chosen??draft?.chosen??null;run.revealed=!!graded;run.historical=false;}
+   }
   }else if(newer.kind==='exam'&&!finalizedExam(newer)){
    for(const field of ['ans','answers','flags'])if(older.run?.[field]||newer.run?.[field])combined.run[field]=mapMerge(field,previous.get(s.id)?.[field],newer.run?.[field],older.run?.[field]);
+   applyLatestClicks(combined.run.ans||combined.run.answers,combined.run.clicks);
   }
   out.set(s.id,combined);
  }
@@ -151,13 +179,68 @@ function mergeExamRecords(local,remote,identify){
  }
  return [...records.values()].sort((a,b)=>when(b.at||b.startedAt)-when(a.at||a.startedAt));
 }
+function mergeQuestionDrafts(left,right){
+ const merged={...right,...left};
+ for(const key of Object.keys(merged)){
+  const l=left?.[key],r=right?.[key];
+  if(!l||!r)continue;
+  if(l.id!==r.id){
+   merged[key]=l.startedAt===r.startedAt?(l.id>r.id?l:r):l.startedAt>r.startedAt?l:r;
+   continue;
+  }
+  if(l.closed||r.closed){merged[key]=l.closed?l:r;continue;}
+  const latest=l.updatedAt>=r.updatedAt?l:r;
+  const marks={...r.marks,...l.marks};
+  for(const [id,m] of Object.entries(r.marks||{})){
+   const other=l.marks?.[id];
+   if(other&&(m.at>other.at||(m.at===other.at&&m.submission>other.submission)))marks[id]=m;
+  }
+  merged[key]={...latest,expired:!!(l.expired||r.expired),marks};
+ }
+ return merged;
+}
+function mergeCourseProgress(base,local,remote){
+ const out=mapMerge('course',base,local,remote);
+ if(local.clicks||remote.clicks)out.clicks=mergeClicks(local.clicks,remote.clicks);
+ for(const field of ['done','seen','quiz','quizUpdatedAt','answers','decisions','drafts','seenSolution','helpSeen','help','settings']){
+  if(!isRecord(local[field])||!isRecord(remote[field]))continue;
+  const dated=field==='answers'||field==='decisions';
+  out[field]=mapMerge(dated?'results':field,base?.[field],local[field],remote[field]);
+ }
+ for(const id of Object.keys(out.quiz||{})){
+  const l=Number(local.quizUpdatedAt?.[id])||0,r=Number(remote.quizUpdatedAt?.[id])||0;
+  if(!l&&!r)continue;
+  if(!Number.isInteger(local.quiz?.[id])||!Number.isInteger(remote.quiz?.[id]))continue;
+  out.quiz[id]=l===r?Math.max(local.quiz[id],remote.quiz[id]):l>r?local.quiz[id]:remote.quiz[id];
+  (out.quizUpdatedAt||={})[id]=Math.max(l,r);
+ }
+ const history=Array.isArray(local.attempts)?'attempts':'history';
+ if(Array.isArray(local[history])&&Array.isArray(remote[history])){
+  const totals=history==='attempts'?'counts':'totals';
+  const all=mergeExamRecords(local[history],remote[history],canonical).reverse();
+  out[history]=all.slice(-100);
+  // Count attempts missing on each device, allowing for the 100-entry history limit.
+  function count(side,correctOnly){
+   const known=side[history],keys=new Set(known.map(canonical));
+   const earliest=known.length<100?0:Math.min(...known.map(a=>when(a.at)));
+   const extra=all.filter(a=>(!correctOnly||a.correct)&&when(a.at)>=earliest&&!keys.has(canonical(a))).length;
+   return Number(side[totals]?.[correctOnly?'correct':'attempts']||0)+extra;
+  }
+  out[totals]={attempts:Math.max(count(local,false),count(remote,false)),correct:Math.max(count(local,true),count(remote,true))};
+ }
+ return out;
+}
 function mergeStudy(base,local,remote){
  const out=mapMerge('study',base,local,remote);
+ if(local.bankClickLog&&remote.bankClickLog)out.bankClickLog={...remote.bankClickLog,...local.bankClickLog};
+ if(local.questionDrafts&&remote.questionDrafts)out.questionDrafts=mergeQuestionDrafts(local.questionDrafts,remote.questionDrafts);
  for(const course of ['uep1','uep2']){
   const b=base?.[course],l=local[course],r=remote[course];
   if(!isRecord(l)||!isRecord(r))continue;
-  out[course]=mapMerge(course,b,l,r);
-  for(const field of ['done','quiz','seen'])if(l[field]&&r[field])out[course][field]=mapMerge(field,b?.[field],l[field],r[field]);
+  out[course]=mergeCourseProgress(b,l,r);
+  if(course==='uep1')for(const field of ['pcrPilot','pcrAdaptive']){
+   if(l[field]&&r[field]&&window.PCRAdaptive?.mergeProgress)out[course][field]=window.PCRAdaptive.mergeProgress(field,b?.[field],l[field],r[field]);
+  }
  }
  if(local.ueMastery&&remote.ueMastery)out.ueMastery=mergeMastery(base?.ueMastery,local.ueMastery,remote.ueMastery);
  if(local.ueQuestions&&remote.ueQuestions){
@@ -169,12 +252,25 @@ function mergeStudy(base,local,remote){
  if(local.ueExam&&remote.ueExam){
   const b=base?.ueExam,l=local.ueExam,r=remote.ueExam;
   const exam=mapMerge('ueExam',b,l,r),a=l.active,z=r.active;
-  exam.history=mergeExamRecords(l.history,r.history,entry=>entry.startedAt||canonical(entry));
+  const clicksBySession=new Map();
+  for(const record of [...(l.history||[]),...(r.history||[]),a,z]){
+   if(record?.clicks)clicksBySession.set(record.startedAt,mergeClicks(clicksBySession.get(record.startedAt),record.clicks));
+  }
+  exam.history=mergeExamRecords(l.history,r.history,entry=>entry.startedAt||canonical(entry))
+   .map(row=>clicksBySession.has(row.startedAt)?{...row,clicks:clicksBySession.get(row.startedAt)}:row);
   if(a&&z&&a.startedAt===z.startedAt&&equals(a.items,z.items)){
-   if(a.submitted||z.submitted)exam.active=a.submitted&&(!z.submitted||when(a.finishedAt)>=when(z.finishedAt))?a:z;
+   if(a.submitted||z.submitted)exam.active={...(a.submitted&&(!z.submitted||when(a.finishedAt)>=when(z.finishedAt))?a:z)};
    else exam.active={...exam.active,answers:mapMerge('answers',b?.active?.answers,a.answers,z.answers)};
+   const clicks=clicksBySession.get(a.startedAt);
+   if(clicks){
+    exam.active.clicks=clicks;
+    if(!exam.active.submitted)applyLatestClicks(exam.active.answers,clicks);
+   }
   }
   out.ueExam=exam;
+ }
+ for(const course of ['ecg','pocus','hemo','atb','rad','labFerro','labRenal','labMicro','labAcademy']){
+  if(isRecord(local[course])&&isRecord(remote[course]))out[course]=mergeCourseProgress(base?.[course],local[course],remote[course]);
  }
  return out;
 }
@@ -206,5 +302,5 @@ function mergeProgressState(base,local,remote){
  result.questionLegacyImported=!!(l.questionLegacyImported||r.questionLegacyImported);
  return result;
 }
-return {BANK_KEYS,ensure,begin,touch,restore,summary,panel,clear,mergeProgressState};
+return {BANK_KEYS,ensure,begin,touch,recordChoice,mergeClicks,restore,summary,panel,clear,mergeProgressState};
 })();

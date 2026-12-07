@@ -132,7 +132,7 @@ function mountFinal(){
   masterTitle=document.title;
   wrap=el('section',null);wrap.id='final-owner-window';wrap.setAttribute('aria-label','Preparatório Final do Clínica Master');
   const area=new URLSearchParams(location.search).get('area');
-  const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/?v=quadros-1'+(['hac','prioridades'].includes(area)?'#'+area:'');frame.title='PREPARATÓRIO FINAL · Clínica Master';
+  const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/?v=questoes-2'+(['hac','prioridades'].includes(area)?'#'+area:'');frame.title='PREPARATÓRIO FINAL · Clínica Master';
   document.body.append(wrap);
  }
  wrap.hidden=false;if(!document.body.classList.contains('final-window-open'))document.body.classList.add('final-window-open');document.querySelector('.app-shell')?.setAttribute('inert','');

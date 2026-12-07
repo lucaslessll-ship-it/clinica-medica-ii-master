@@ -571,6 +571,26 @@ window.OSCEPilot=(()=>{
    +(lastStep?fullTopicDepth(st):'')+'</div>';
  }
  function currentQ(st){const r=state.current;const id=r?.mode==='daily'?r.queue?.[r.pos]?.id:r?.ids?.[r.pos];return st?.questions.find(q=>q.id===id);}
+ function runResult(r,i){
+  const station=r.mode==='daily'?r.queue[i].station:r.station;
+  return r.results?.find(x=>x.station===station&&x.question===r.ids[i]);
+ }
+ function moveTo(r,pos){
+  r.pos=pos;r.view=r.views?.[pos]||{};r.itemStartedAt=Date.now();resetView();restoreView();
+ }
+ function goQuestion(pos){
+  const r=state.current;
+  if(!r||!Number.isInteger(pos)||pos<0||pos>=r.ids.length||pos===r.pos)return;
+  (r.views||={})[r.pos]=r.view||{};moveTo(r,pos);save();renderAgain('question');
+ }
+ function questionMap(r){
+  const buttons=r.ids.map((id,i)=>{
+   const result=runResult(r,i),grade=result?(result.score>=80?'certa':'errada'):'';
+   const label=result?result.score+'% dos critérios':'pendente';
+   return '<button type="button" class="qnav-dot '+grade+(i===r.pos?' atual':'')+'" '+(i===r.pos?'aria-current="step" ':'')+'aria-label="Pergunta '+(i+1)+', '+label+'" onclick="OSCEPilot.goQuestion('+i+')">'+(i+1)+'</button>';
+  });
+  return '<nav class="qnav-dots" aria-label="Perguntas da estação">'+buttons.join('')+'</nav>';
+ }
  function activePage(){
   const st=study(),r=state.current;
   if(!r||!st)return homePage();
@@ -578,8 +598,15 @@ window.OSCEPilot=(()=>{
   const attemptedEntry=entry(st,q),prev=last(st,q),dailyMode=r.mode==='daily',elapsed=Math.max(0,Math.floor((Date.now()-new Date(r.startedAt))/60000));
   let out=sectionTitle(esc(st.title))+(dailyMode?'<p class="osce-session-timing"><b>Sessão mista:</b> '+(r.pos+1)+'/'+r.queue.length+' questões · meta '+r.targetMinutes+' min · '+elapsed+' min decorridos. O tempo-alvo interrompe apenas após concluir uma questão.</p>':'')+'<button class="btn ghost" onclick="OSCEPilot.home()">← Voltar e salvar</button>'+toolBar(st)
    +'<section class="osce-case"><div class="osce-stepbar"><span>'+displayLabel(st)+'</span><span class="osce-priority osce-priority-'+esc(st.priority)+'">● PRIORIDADE '+priorityLabel(st)+'</span><span>'+esc(st.tiers[r.tier].label)+' · '+(r.pos+1)+'/'+r.ids.length+'</span></div><p>'+esc(st.caseText)+'</p>'+media(st)+'</section>'
-   +'<section class="osce-step"><div class="osce-track"><span style="width:'+(r.pos/r.ids.length*100)+'%"></span></div><div class="osce-stepbar"><b>PERGUNTA '+(r.pos+1)+' DE '+r.ids.length+'</b><span>'+esc(q.competence)+'</span></div><h2>'+esc(q.prompt)+'</h2>'
-   +(prev?'<p class="osce-note">Última tentativa: '+prev.score+'% de critérios · próxima revisão '+formatDate(prev.due)+'.</p>':'')
+   +'<section class="osce-step"><div class="osce-track"><span style="width:'+(r.pos/r.ids.length*100)+'%"></span></div><div class="osce-stepbar"><b>PERGUNTA '+(r.pos+1)+' DE '+r.ids.length+'</b><span>'+esc(q.competence)+'</span></div>'+questionMap(r)+'<h2>'+esc(q.prompt)+'</h2>';
+  const recorded=runResult(r,r.pos);
+  if(recorded){
+   const attempt=attemptedEntry.attempts?.find(a=>a.at===recorded.at);
+   return out+'<p><b>'+recorded.score+'% dos critérios na autoavaliação</b></p>'
+    +(attempt?.answer?'<p>Sua resposta · '+esc(attempt.answer)+'</p>':'')
+    +'<div class="osce-feedback"><h3>Resposta-modelo Master</h3><p>'+mark(st,q.answer)+'</p></div></section>';
+  }
+  out+=(prev?'<p class="osce-note">Última tentativa: '+prev.score+'% de critérios · próxima revisão '+formatDate(prev.due)+'.</p>':'')
    +'<p class="osce-note"><strong>Origem:</strong> '+(q.origin==='original'?'Pergunta do banco original, com correção didática.':'Questão didática do Master; revisar conteúdo clínico crítico com as fontes.')+' Não é gabarito institucional.</p>'
    +'<p class="osce-note"><strong>Após a tentativa você verá:</strong> resposta-modelo, checklist dos pontos essenciais, aprofundamentos, referências e memorização. Se preferir, pode <button class="osce-inline-action" onclick="OSCEPilot.preview('+st.number+')">revisar as respostas agora</button> antes de simular.</p>'+'<label class="osce-answer-label" for="osce-answer">Sua resposta (como na arguição oral)</label><textarea id="osce-answer" rows="6" placeholder="Digite seu raciocínio; pode escrever não sei para aprender pelo erro." oninput="OSCEPilot.answer(this.value)" onkeydown="OSCEPilot.answerKey(event)" '+(shown?'readonly':'')+'>'+esc(attemptedEntry.draft||'')+'</textarea>';
   if(!shown){
@@ -741,7 +768,7 @@ window.OSCEPilot=(()=>{
  function criterion(i,on){const q=currentQ(study());if(!q)return;checked=on?[...new Set([...checked,i])]:checked.filter(x=>x!==i);storeView();if(typeof document!=='undefined'){const el=document.getElementById('osce-criteria-count');if(el)el.textContent=checked.length+'/'+q.criteria.length;}}
  function retry(){shown=false;checked=[];storeView();renderAgain('question');}
  function finish(){
-  if(!shown)return;const r=state.current,st=study(),q=currentQ(st);if(!r||!q)return;
+  if(!shown)return;const r=state.current,st=study(),q=currentQ(st);if(!r||!q||runResult(r,r.pos))return;
   const x=entry(st,q),last0=last(st,q),emptyResponse=isBlankAttempt(x.draft),validCriteria=emptyResponse?[]:checked.filter(i=>i>=0&&i<q.criteria.length),score=q.criteria.length?Math.round(100*validCriteria.length/q.criteria.length):0,high=confidence===3&&score<80;
   const interval=score<50||high||hints>=2?1:score<80?3:score===100&&hints===0&&(last0?.score||0)>=80?21:7;
   const attempt={at:now(),answer:x.draft||'',score,criteria:validCriteria,confidence,hintsUsed:hints,overconfident:high,due:shift(interval),depth:r.tier,prepared:!!r.prepared,durationMs:Math.max(0,Date.now()-(r.itemStartedAt||Date.now())),source:'autoauditoria',scoring:'manual-checklist-v2',blankAnswer:emptyResponse};
@@ -749,7 +776,8 @@ window.OSCEPilot=(()=>{
   if(window.MasterActivity?.track)window.MasterActivity.track('question_answer','osce:'+st.number+':'+q.id,{correct:score>=80});
   resetView();
   const timeout=r.mode==='daily'&&Date.now()-new Date(r.startedAt).getTime()>=r.targetMinutes*60000;
-  if(r.pos<r.ids.length-1&&!timeout){r.pos++;r.itemStartedAt=Date.now();r.view={shown:false,confidence:0,hints:0,checked:[]};}
+  const next=r.ids.map((_,i)=>(r.pos+i+1)%r.ids.length).find(i=>!runResult(r,i));
+  if(next!==undefined&&!timeout){delete r.views?.[r.pos];moveTo(r,next);}
   else{if(r.mode!=='daily')state.covered[st.number]={...(state.covered[st.number]||{}),[r.tier]:true};state.runs.push({...r,completedAt:now()});state.runs=state.runs.slice(-120);state.current=null;screen='done';reviewStation=st.number;}
   save();renderAgain(state.current?'question':'top');
  }
@@ -833,10 +861,18 @@ window.OSCEPilot=(()=>{
   openOSCEDialog(overlay,img);
  }
  async function copyPrompt(){const x=document.getElementById('osce-prompt');if(!x)return;try{await navigator.clipboard.writeText(x.value);notify('Roteiro copiado.');}catch{x.focus();x.select();notify('Selecione e copie o roteiro.');}}
+ function refreshProgress(){
+  const previous=state.current;state=load();
+  if(screen==='study'){
+   if(!state.current){screen=state.runs.some(run=>run.startedAt===previous?.startedAt)?'done':'home';}
+   else restoreView();
+  }
+  renderAgain();
+ }
  function reload(){state=load();screen='home';resetView();if(!personalIsOwner()&&catalogPriority==='minhas')catalogPriority='alta';welcomeOpen=!state.settings.hideWelcome&&!welcomeDismissedThisLoad;welcomeSkipNext=!!state.settings.hideWelcome;if(typeof ui!=='undefined'&&ui.route==='osce'&&ui.osceStation)routeStation(ui.osceStation);renderAgain();}
  window.addEventListener('master-auth-ready',reload);
  window.addEventListener('master-auth-ended',()=>{state=empty();screen='home';shown=false;glossary='';if(catalogPriority==='minhas')catalogPriority='alta';welcomeDismissedThisLoad=false;welcomeOpen=true;welcomeSkipNext=false;});
- window.addEventListener('master-remote-merge',e=>{if(e.detail?.key===KEY)reload()});
- window.addEventListener('storage',e=>{if(e.key===KEY)reload()});
- return {bank,weakItems,page,start,daily,resume,home,markStudied,readingDueItems,personalIsOwner,personalDone,personalOpen,routeStation,previewQuestion,previewStepSet,previewLayoutSet,toggleClinicalHighlights,answerKey,jumpSection,welcomePreference,showWelcome,closeWelcome,preview,previewTierSet,previewPage,filterCatalog,setCatalogPriority,moreCatalog,ecgToggle,jumpToIndex,setDate,setMinutes,answer,conf,hint,reveal,criterion,retry,finish,showReview,showPrompt,reviewDue,term,showSources,showTerms,openLesson,showFullLesson,expandImage,focusVisualNote,toggleVisualMarks,expandVisual,copyPrompt,reload};
+ window.addEventListener('master-remote-merge',e=>{if(e.detail?.key===KEY)refreshProgress()});
+ window.addEventListener('storage',e=>{if(e.key===KEY)refreshProgress()});
+ return {bank,weakItems,page,start,daily,resume,goQuestion,home,markStudied,readingDueItems,personalIsOwner,personalDone,personalOpen,routeStation,previewQuestion,previewStepSet,previewLayoutSet,toggleClinicalHighlights,answerKey,jumpSection,welcomePreference,showWelcome,closeWelcome,preview,previewTierSet,previewPage,filterCatalog,setCatalogPriority,moreCatalog,ecgToggle,jumpToIndex,setDate,setMinutes,answer,conf,hint,reveal,criterion,retry,finish,showReview,showPrompt,reviewDue,term,showSources,showTerms,openLesson,showFullLesson,expandImage,focusVisualNote,toggleVisualMarks,expandVisual,copyPrompt,reload};
 })();

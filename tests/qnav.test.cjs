@@ -238,3 +238,23 @@ test('questões respondidas em outra sessão mantêm cores e mostram a resposta 
  assert.equal(await page.getByRole('button',{name:'Responder novamente'}).count(),1);
  await close();
 });
+
+test('primeiro clique no banco privado preserva a inicialização do treino P2 e suas escolhas antes de conferir',async()=>{
+ const {page,close}=await abrir();
+ const saved=await page.evaluate(()=>{
+  delete store.study;
+  const owner=MASTER_AUTH.user().id;
+  MasterQuestionDrafts.put(owner,'qb-p2',{id:'run',startedAt:1,updatedAt:1},
+   {id:'first',qid:'private',choice:'A',at:1,submission:'a'});
+  startPractice('neuro1');
+  const id=ui.practice.ids[0],q=QUESTION_BANK[id];
+  choosePractice((q.a+1)%q.o.length);choosePractice(q.a);
+  jumpPractice(1);jumpPractice(0);
+  const before={chosen:ui.practice.chosen,expected:q.a,revealed:ui.practice.revealed,count:Object.keys(ui.practice.clicks[id]).length};
+  submitPractice();
+  return {before,correct:store.study.reviews[id].correct,steps:store.study.steps,daily:store.study.settings.dailyLimit,previous:store.study.bankClickLog.first.choice};
+ });
+ assert.deepEqual(saved.before,{chosen:saved.before.expected,expected:saved.before.expected,revealed:false,count:2});
+ assert.ok(saved.correct&&saved.steps&&saved.daily===20&&saved.previous==='A');
+ await close();
+});

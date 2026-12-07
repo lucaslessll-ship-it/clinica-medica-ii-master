@@ -53,13 +53,18 @@ test('treino salva cada resposta, pinta bolinhas e mantém histórico/restauraç
 });
 test('simulado persiste respostas antes da entrega e revela gabarito apenas depois',()=>{
  const a=setup();a.q.create('exam');const b=a.store.study.ueQuestions,s=b.questionSessions[0],id=s.run.ids[0],correct=a.q.pool().find(x=>x.id===id).a;
+ const first=(correct+1)%4;
+ a.q.answer(first);
  a.q.answer(correct);
+ assert.deepEqual(Object.values(b.questionSessions[0].run.clicks[id]).map(e=>e.choice),[first,correct]);
+ assert.equal(Object.keys(b.questionSessions[0].run.ans).length,1);
  assert.equal(b.questionSessions[0].run.ans[id],correct);
  assert.doesNotMatch(a.q.page(),/ue-bank-feedback/);
  assert.match(a.q.page(),/ue-bank-timer/);
  a.q.finish(false);
  assert.equal(b.questionSessions[0].run.done,true);
  assert.equal(b.questionSessions[0].run.score,1);
+ assert.equal(b.results[id].attempts,1);
  assert.match(a.q.page(),/ue-bank-feedback/);
  assert.match(a.q.page(),/ue-bank-dot right/);
  assert.equal(b.exams.length,1);
