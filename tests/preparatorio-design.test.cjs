@@ -260,3 +260,36 @@ test('registered student receives the illustrated announcement once and can ente
  await page.goto(home+'?janela=preparatorio-final&area=prioridades');
  await frame.getByRole('heading',{name:'Temas prioritários',exact:true}).waitFor();
 });
+
+test('quadros identificam cada tema nos dois percursos e os atalhos preservam a estação',async t=>{
+ const {frame,context,errors}=await open(1024,'hac');t.after(()=>context.close());
+ const station=frame.locator('.hac-row[href="#hac/ic"]');
+ assert.match(await station.locator('img').getAttribute('src'),/mini\/ic\.webp$/);
+ await frame.getByRole('button',{name:'Lista',exact:true}).click();
+ assert.equal(await frame.locator('body').getAttribute('data-catalog-view'),'lista');
+ await station.click();
+ await frame.getByRole('button',{name:'Ampliar ilustração do tema',exact:true}).first().click();
+ const cover=frame.locator('.station-cover .art-expanded img');
+ await cover.evaluate(img=>img.decode());
+ assert.match(await cover.getAttribute('src'),/quadros\/ic\.webp$/);
+ await frame.getByRole('link',{name:'Exames',exact:true}).click();
+ assert.equal(await frame.evaluate(()=>document.activeElement.id),'bedside-tests');
+ assert.equal(await frame.evaluate(()=>location.hash),'#hac/ic');
+
+ await frame.getByRole('link',{name:'Prioridades',exact:true}).click();
+ await frame.getByLabel('Especialidade',{exact:true}).selectOption('Cardiologia');
+ assert.equal(await frame.getByRole('heading',{name:'Cardiologia',exact:true}).count(),1);
+ const card=frame.locator('.priorityRow').filter({hasText:'Arritmias e ECG'}).first();
+ assert.match(await card.locator('img').getAttribute('src'),/mini\/arritmias\.webp$/);
+ await card.click();
+ await frame.locator('#dlg .topic-art-view img').evaluate(img=>img.decode());
+ await frame.getByRole('button',{name:'Fechar',exact:true}).click();
+ await frame.getByRole('link',{name:'Prática HAC',exact:true}).click();
+ await frame.getByRole('button',{name:'Sortear estação oral',exact:true}).click();
+ assert.equal(await frame.locator('#dlg .topic-art:visible').count(),0);
+ await frame.getByText('Revelar dados do caso',{exact:true}).click();
+ assert.equal(await frame.locator('#dlg .topic-art:visible').count(),0);
+ await frame.getByText('Conferir resposta comentada',{exact:true}).click();
+ assert.equal(await frame.locator('#dlg .topic-art:visible').count(),1);
+ assert.deepEqual(errors,[]);
+});

@@ -79,18 +79,50 @@ function guideMasterLink(t) {
 }
 
 function guideJumps(links) {
-  return '<nav class="guide-jumps" aria-label="Seções da leitura">'+links.map(([id,label])=>
-    '<a href="#'+id+'" onclick="event.preventDefault();document.getElementById('+arg(id)+').scrollIntoView({block:\'start\',behavior:document.body.classList.contains(\'reduce-motion\')?\'instant\':\'auto\'})">'+esc(label)+'</a>').join('')+'</nav>';
+  return '<nav class="guide-jumps" aria-label="Seções da leitura">'+links.map(([id,label,icon])=>
+    '<a href="#'+id+'" data-guide-jump="'+id+'">'+I(icon)+esc(label)+'</a>').join('')+'</nav>';
+}
+
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-guide-jump]');
+  if(!link)return;
+  const target=link.closest('.guide')?.querySelector('#'+link.dataset.guideJump);
+  if(!target)return;
+  event.preventDefault();
+  target.setAttribute('tabindex','-1');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+});
+
+function guideBedsideJumps(withCases) {
+  const steps=[
+    ['bedside-history','Anamnese','chat'],['bedside-exam','Exame físico','stethoscope'],
+    ['bedside-hypotheses','Hipóteses','target'],['bedside-tests','Exames','flask'],
+    ['bedside-plan','Conduta','plan'],['bedside-follow','Reavaliação','loop']
+  ];
+  if(withCases)steps.push(['bedside-stations','Estações','play']);
+  return guideJumps(steps);
+}
+
+function guideBedsideBlocks(g) {
+  return '<div class="guide-grid">'+
+    guideBlock('Anamnese · como perguntar',g.history,'detail','chat','bedside-history')+
+    guideBlock('Exame físico · como executar',g.exam,'detail','stethoscope','bedside-exam')+'</div>'+
+    guideMethod()+'<div class="guide-grid">'+
+    guideBlock('Hipóteses e achados discriminadores',g.differential,'detail','target','bedside-hypotheses')+
+    guideBlock('Exames e achados esperados',g.tests,'detail','flask','bedside-tests')+'</div>'+
+    guideBlock('Conduta inicial',g.treat,'action','plan','bedside-plan')+
+    guideBlock('Reavaliação e seguimento',g.follow,'watch','loop','bedside-follow');
 }
 
 function guideTheory(t) {
   const g=t.guia;
   if(!g)return '<div class="guide">'+guidePoints(t.theory)+guideMasterLink(t)+'</div>';
-  return '<div class="guide">'+guideJumps([['theory-essential','Essencial'],['theory-decisions','Decisões'],['theory-depth','Aprofundar']])+
-    '<section id="theory-essential"><h2>O essencial para a final</h2><p class="guide-lead">'+guideRich(g.essential)+'</p><div class="guide-intro">'+guidePoints(t.theory)+'</div></section>'+
+  return '<div class="guide">'+guideJumps([['theory-essential','Essencial','book'],['theory-decisions','Hipóteses','target'],['theory-tests','Exames','flask'],['theory-plan','Conduta','plan'],['theory-depth','Aprofundar','layers']])+
+    '<section id="theory-essential"><h2>O essencial para a final</h2><p class="guide-lead">'+guideRich(g.essential)+'</p><div class="guide-intro">'+guidePoints(t.theory)+'</div></section>'+quadrosComparativos(t.name)+
     '<div class="guide-grid" id="theory-decisions">'+guideBlock('O que diferencia as hipóteses',g.differential,'detail','target')+
-    guideBlock('Exames e achados esperados',g.tests,'detail','flask')+'</div>'+
-    guideBlock('Conduta inicial',g.treat,'action','bolt')+guideBlock('Reavaliação e seguimento',g.follow,'watch','loop')+
+    guideBlock('Exames e achados esperados',g.tests,'detail','flask','theory-tests')+'</div>'+
+    guideBlock('Conduta inicial',g.treat,'action','plan','theory-plan')+guideBlock('Reavaliação e seguimento',g.follow,'watch','loop')+
     '<section id="theory-depth"><h3 class="sectiontitle">Aprofundar o tema</h3>'+g.sections.map(guideSection).join('')+'</section>'+
     guideMasterLink(t)+guideSources(t)+'</div>';
 }
@@ -113,11 +145,7 @@ function guidePractical(t) {
     '<details class="guide-key"><summary>Conferir o raciocínio</summary>'+guideBlock('Síntese',c.cl,'detail','clip')+guideBlock('Diferenciais',c.diff,'detail','target')+
     guideBlock('Investigação',c.dx,'detail','flask')+guideBlock('Conduta',c.plan,'action','bolt')+guideBlock('O que vigiar',c.risk,'watch','alert')+'</details></details>').join('');
   return '<section class="panel guide"><h2>À beira do leito</h2><p>Apresente-se, confirme a identificação, explique a avaliação e peça consentimento. Em instabilidade, priorize suporte e ajuda.</p>'+
-    guideJumps([['bedside-history','Anamnese'],['bedside-exam','Exame físico'],['bedside-plan','Conduta'],['bedside-stations','Estações']])+
-    '<div class="guide-grid">'+guideBlock('Anamnese · como perguntar',g.history,'detail','clip','bedside-history')+
-    guideBlock('Exame físico · como executar',g.exam,'detail','heart','bedside-exam')+'</div>'+
-    guideMethod()+'<div class="guide-grid">'+guideBlock('Hipóteses neste tema',g.differential,'detail','target')+guideBlock('Exames e resultados esperados',g.tests,'detail','flask')+'</div>'+
-    guideBlock('Conduta e tratamento',g.treat,'action','bolt','bedside-plan')+guideBlock('Reavaliação',g.follow,'watch','loop')+
+    guideBedsideJumps(true)+quadrosComparativos(t.name)+guideBedsideBlocks(g)+
     '<section id="bedside-stations"><h3 class="sectiontitle">Treino oral da estação</h3>'+stations+'</section>'+guideMasterLink(t)+guideSources(t)+'</section>';
 }
 

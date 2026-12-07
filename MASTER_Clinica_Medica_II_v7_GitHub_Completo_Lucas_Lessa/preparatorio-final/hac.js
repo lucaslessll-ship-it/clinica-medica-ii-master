@@ -68,9 +68,11 @@ function hacCriteria() {
 }
 function hacRow(s) {
   const count=hacCount(s);
-  return '<a class="hac-row" href="'+esc(hacHref(s))+'"><span class="hac-row-main"><small>'+esc(s.syndrome)+'</small><strong>'+
-    esc(s.name)+'</strong><span>'+esc(s.reason)+'</span></span><span class="hac-tags">'+hacBadge(s.priority)+
-    (count?'<small>Checklist '+count+'/5</small>':'')+'</span></a>';
+  const art=quadroDoTema(s.base||s.name,s.id);
+  return '<a class="hac-row clinical-card" href="'+esc(hacHref(s))+'">'+miniaturaDoTema(art)+
+    '<span class="card-body"><span class="card-meta">'+hacBadge(s.priority)+
+    (count?'<small>Checklist '+count+'/5</small>':'')+'</span><strong>'+esc(s.name)+'</strong>'+
+    '<small>'+esc(s.syndrome)+'</small><span class="hac-reason">'+esc(s.reason)+'</span></span></a>';
 }
 function hacIndex() {
   const stations=hacList();
@@ -81,15 +83,17 @@ function hacIndex() {
   const select=(label,key,opts)=>'<label>'+label+'<select aria-label="'+esc(label)+'" id="hac-'+key+'" onchange="hacSelect('+arg(key)+',this.value)">'+hacOptions(opts,hacFilter[key])+'</select></label>';
   const list=groups.map(([key,title])=>{
     const group=selected.filter(s=>(byPriority?s.priority:s.syndrome)===key);
-    return group.length?'<section class="panel hac-group"><div class="secHead"><h2>'+esc(title)+'</h2><span class="secondary">'+group.length+' '+(group.length===1?'estação':'estações')+'</span></div>'+group.map(hacRow).join('')+'</section>':'';
+    return group.length?'<section class="panel hac-group"><div class="secHead"><h2>'+esc(title)+'</h2><span class="secondary">'+group.length+' '+(group.length===1?'estação':'estações')+'</span></div><div class="clinical-grid">'+group.map(hacRow).join('')+'</div></section>':'';
   }).join('');
   const next=selected.find(s=>hacCount(s)<5)||selected[0];
   return head('Prática HAC','Hospital Alcides Carneiro · preparação para a prova à beira do leito')+
     '<div class="panel hac-intro"><div class="hac-legend">'+Object.keys(hacLevels).map(hacBadge).join('')+'</div>'+
-    (next?'<div class="hac-next"><div><small>'+esc(hacCount(next)===5?'Revisitar estação':'Próxima estação da seleção')+'</small><h2>'+esc(next.name)+'</h2></div><a class="ghost" href="'+esc(hacHref(next))+'">Abrir roteiro</a></div>':'')+
+    (next?'<div class="hac-next"><div class="next-station-summary">'+miniaturaDoTema(quadroDoTema(next.base||next.name,next.id))+
+      '<div><small>'+esc(hacCount(next)===5?'Revisitar estação':'Próxima estação da seleção')+'</small><h2>'+esc(next.name)+'</h2></div></div>'+
+      '<a class="ghost" href="'+esc(hacHref(next))+'">'+I('play')+'Abrir roteiro</a></div>':'')+
     hacCriteria()+'</div><section class="panel"><div class="hac-filters">'+select('Prioridade','priority',[['','Todas as prioridades'],...Object.entries(hacLevels)])+
     select('Síndrome','syndrome',[['','Todas as síndromes'],...syndromes.map(v=>[v,v])])+select('Organizar por','group',[['priority','Prioridade'],['syndrome','Síndrome']])+'</div>'+
-    '<div class="hac-controls"><p role="status">'+selected.length+' de '+stations.length+' estações</p>'+
+    '<div class="hac-controls"><p role="status">'+selected.length+' de '+stations.length+' estações</p>'+controleVisualDoCatalogo()+
     (selected.length?btn('Sortear estação oral','hacDraw()',false,'play'):'')+'</div></section>'+
     (list||'<div class="panel"><p>Nenhuma estação nessa combinação.</p>'+btn('Limpar filtros','hacReset()')+'</div>')+
     (window.HAC.aids.length?'<details class="guide-fold"><summary>Consultas de apoio do 7º período</summary><div class="actions">'+
@@ -115,7 +119,7 @@ function hacOral(id,index=0) {
     '<p>Apresente o sintoma-guia, duas perguntas discriminadoras e a manobra que faria primeiro.</p>'+
     '<details class="guide-fold"><summary>Revelar dados do caso</summary>'+guidePoints(c.findings)+
     '<p>Defenda a hipótese, diga o que pesa contra ela e peça os exames com o resultado esperado. Qual é a primeira conduta?</p>'+
-    '<details class="guide-key"><summary>Conferir resposta comentada</summary><h3>'+esc(s.name)+'</h3>'+guidePoints(c.decision)+
+    '<details class="guide-key"><summary>Conferir resposta comentada</summary><h3>'+esc(s.name)+'</h3>'+figuraDoTema(quadroDoTema(s.base||s.name,s.id),s.syndrome)+guidePoints(c.decision)+
     btn('Abrir roteiro e checklist','closeDialog();location.hash='+arg(hacHref(s)))+'</details></details></div>');
 }
 function hacFigures(s) {
@@ -139,11 +143,13 @@ function hacStation(s) {
   const refs=(s.refs||[]).map(k=>window.HAC.sources[k]).filter(Boolean);
   const sources=[...(s.source?[hacExternal(s.source,'Abrir ficha de origem no Notion')]:[]),...refs.map(([t,u])=>hacExternal(u,t))];
   const guide=original?guidePractical(original):'<section class="panel guide"><h2>Roteiro à beira do leito</h2><p>Apresente-se, confirme a identificação e peça consentimento. Na instabilidade, chame ajuda e priorize suporte.</p>'+
-    '<div class="guide-grid">'+guideBlock('Anamnese · como perguntar',g.history,'detail','clip')+guideBlock('Exame físico · como executar',g.exam,'detail','heart')+'</div>'+
-    guideMethod()+'<div class="guide-grid">'+guideBlock('Hipóteses e achados discriminadores',g.differential,'detail','target')+
-    guideBlock('Exames e achados esperados',g.tests,'detail','flask')+'</div>'+guideBlock('Conduta inicial',g.treat,'action','bolt')+
-    guideBlock('Reavaliação e seguimento',g.follow,'watch','loop')+'</section>';
-  return entry+head(s.name,s.syndrome)+'<div class="panel guide"><div class="hac-legend">'+hacBadge(s.priority)+'<span class="secondary">'+esc(s.origin)+'</span></div>'+
+    guideBedsideJumps(false)+quadrosComparativos(s.name)+guideBedsideBlocks(g)+'</section>';
+  const quadro=quadroDoTema(s.base||s.name,s.id);
+  const cover=quadro
+    ? '<header class="station-cover"><div class="station-heading"><span>'+esc(s.syndrome)+'</span><h1>'+esc(s.name)+'</h1></div>'+
+      figuraDoTema(quadro)+'</header>'
+    : head(s.name,s.syndrome);
+  return entry+cover+'<div class="panel guide"><div class="hac-legend">'+hacBadge(s.priority)+'<span class="secondary">'+esc(s.origin)+'</span></div>'+
     '<p>'+esc(s.reason)+'</p><h2>Resumo da doença</h2><p class="guide-lead">'+guideRich(g.essential)+'</p>'+
     btn('Treinar estação oral','hacOral('+arg(s.id)+')',true,'play')+'</div>'+guide+hacExercisePanel(s)+
     '<div class="panel">'+hacChecklist(s,g)+atlas+'</div>'+links+

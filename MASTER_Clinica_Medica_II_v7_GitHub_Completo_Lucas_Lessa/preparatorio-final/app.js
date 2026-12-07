@@ -1,6 +1,14 @@
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), arg=v=>esc(JSON.stringify(v)), uid=()=>crypto.randomUUID();
 const paths={pulse:'M2 12h5l3-8 4 16 3-8h5',home:'M3 9l9-7 9 7v12h-6v-8H9v8H3z',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',layers:'M2 7l10-5 10 5-10 5z M3 12l9 5 9-5 M3 17l9 5 9-5',chart:'M3 3v18h18 M7 16v-5 M12 16V6 M17 16v-8',book:'M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1z M12 5v15',clock:'M12 2a10 10 0 1 0 .1 0 M12 6v6l4 2',target:'M12 2a10 10 0 1 0 .1 0 M12 6a6 6 0 1 0 .1 0 M12 10a2 2 0 1 0 .1 0',cal:'M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18',bolt:'M13 2L4 14h7l-1 8 10-13h-8z',heart:'M20 4c-3-2-6-1-8 2-2-3-6-4-9-1-5 5 3 11 9 16 6-5 14-12 8-17z',log:'M5 3h14v18H5z M8 8h8 M8 12h6 M8 16h5',play:'M7 4l13 8-13 8z',flask:'M9 2h6 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2l-6-10V3 M7 15h10',alert:'M12 3l10 18H2z M12 9v5 M12 17v.5',check:'M4 12l5 5L20 6',folder:'M2 5h7l3 3h10v12H2z',clip:'M5 5h4V3h6v2h4v16H5z M9 11h6 M9 15h5',loop:'M20 10a8 8 0 1 0-1 8 M20 3v7h-7',plus:'M12 4v16 M4 12h16',cap:'M2 8l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6'};
+Object.assign(paths,{
+ list:'M8 5h13 M8 12h13 M8 19h13 M3 5h.1 M3 12h.1 M3 19h.1',
+ image:'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M15 8h.1',
+ zoom:'M10 3a7 7 0 1 0 .1 0 M15 15l6 6 M7 10h6 M10 7v6',
+ chat:'M3 4h15v11H8l-5 4z M18 8h3v13l-4-3h-5',
+ stethoscope:'M3 3v4a5 5 0 0 0 10 0V3 M3 3h2 M11 3h2 M8 12v3a6 6 0 0 0 12 0v-2 M20 9a2 2 0 1 0 .1 0',
+ plan:'M5 3h14v18H5z M8 8l1 1 2-2 M13 8h3 M8 14l1 1 2-2 M13 14h3'
+});
 const I=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
 const pages={inicio:['Visão geral','grid'],prioridades:['Prioridades','target'],analise:['Análise das provas','chart'],plano:['Plano de revisão','cal'],banco:['Banco de questões','layers'],sessoes:['Treino e prova','clock'],pratica:['Prática do 8º período','clip'],hac:['Prática HAC','flask'],erros:['Caderno de erros','log'],dominio:['Matriz de domínio','pulse'],materiais:['Meus materiais','folder']};
 let db={custom:[],notes:[],exams:[],attempts:[],reviews:[],checks:{},sessions:[]}, key=window.preparatorio.key;
@@ -37,11 +45,12 @@ function ranked(){
  const block=category(n)?.block||'Outros';
  return {n,i,score:recurrence+difficulty+risk,f,block,total:ex.length,questionCount:pool.length,caseCount:pool.filter(q=>q.type==='Caso progressivo').length,extra:['Complementar','Prática'].includes(block)}
  }).sort((a,b)=>Number(a.extra)-Number(b.extra)||b.score-a.score||b.f-a.f||a.i-b.i)}
+iniciarVisualDoCatalogo();
 let selectedDay=today(), filters={},session=null,timerHandle=null,page='inicio',selectedPractical='';
 const link=(text,to)=>'<button class="link" onclick="go('+arg(to)+')">'+esc(text)+'</button>',btn=(txt,fn,primary=false,ico='')=>'<button class="'+(primary?'primary':'ghost')+'" onclick="'+fn+'">'+(ico?I(ico):'')+esc(txt)+'</button>',pill=(txt,c='var(--mint)')=>'<span class="pill" style="--tint:'+c+'">'+esc(txt)+'</span>';
 function go(p){document.querySelector('.mobile')?.setAttribute('aria-expanded','false');if(!pages[p])p='inicio';location.hash=p;document.body.classList.remove('menu');render();window.scrollTo(0,0)}
 function head(h,sub,extra=''){return '<div class="pagehead"><div><h1>'+esc(h)+'</h1><p>'+esc(sub)+'</p></div>'+extra+'</div>'}
-function modal(title,html){$('dt').textContent=title;$('dc').innerHTML=html;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function modal(title,html,topicView=false){$('dlg').classList.toggle('topic-dialog',topicView);$('dt').textContent=title;$('dc').innerHTML=html;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 function closeDialog(){ $('dlg').close() }
 function nav(){
  const keys=Object.keys(pages);
@@ -50,35 +59,75 @@ function nav(){
  '<a href="#'+k+'" aria-label="'+esc(pages[k][0])+'"'+(k===page?' aria-current="page"':'')+' onclick="document.body.classList.remove(\'menu\');document.querySelector(\'.mobile\')?.setAttribute(\'aria-expanded\',\'false\')" class="'+(k===page?'active':'')+'">'+I(pages[k][1])+'<span class="nav-label">'+pages[k][0]+'</span></a>').join('')+'</nav>'+
  '<a class="master-back" aria-label="Voltar ao Clínica Master" href="../index.html" target="_top" onclick="backToMaster(event)">'+I('book')+'<span class="nav-label">Voltar ao Clínica Master</span></a><div class="signature">'+I('cap')+' Medicina · 8º período</div>';
 }
-function trace(){return '<svg class="trace" viewBox="0 0 440 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="g" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#78bdae" opacity=".16"/></pattern><linearGradient id="fade"><stop stop-color="#000"/><stop offset=".28" stop-color="#fff"/></linearGradient><mask id="fadegrid"><rect width="440" height="210" fill="url(#fade)"/></mask><filter id="glow"><feGaussianBlur stdDeviation="4"/></filter><path id="ec" d="M0 124h52q7 0 12-7t11 0 10 7h25l7 11 12-60 9 84 10-35h20q6 0 13-11t15 0 13 11h31l8 10 15-92 11 130 13-48h25q7 0 15-14t18 0 16 14h70"/></defs><g mask="url(#fadegrid)"><rect width="440" height="210" fill="url(#g)"/><use href="#ec" fill="none" stroke="#64efcb" stroke-width="6" opacity=".32" filter="url(#glow)"/><use href="#ec" fill="none" stroke="#71dbbb" stroke-width="2.4" stroke-linejoin="round"/><circle cx="263" cy="42" r="3" fill="#a3ffe2"/></g></svg>'}
-let priorityView='ranking',scope='Todos';
-function pRows(all=false){
- let rankedTopics=ranked().map((r,i)=>({...r,position:i+1}));
- if(all&&scope!=='Todos')rankedTopics=rankedTopics.filter(r=>r.block===scope);
- return rankedTopics.slice(0,all?Infinity:3).map(({n,score,f,block,total,position,questionCount,caseCount})=>'<button class="priorityRow" onclick="detail('+arg(n)+')"><span class="num">'+String(position).padStart(2,'0')+'</span><span class="grow"><b>'+esc(n)+'</b><small>'+esc(block)+' · '+esc(topic(n).specialty)+(f?' · '+f+'/'+total+' provas':' · sem registro na amostra')+(all?' · '+questionCount+' questões · '+caseCount+(caseCount===1?' caso':' casos'):'')+'</small></span>'+pill(all?score.toFixed(1).replace('.',',')+' pts':position<=3?'Alta':'Revisar',position<=3?'var(--orange)':'var(--purple)')+'</button>').join('')||'<p class="empty">Consulte a aba Cobertura curricular para ver as atividades deste bloco e suas fontes.</p>';
+let priorityView='ranking',scope='Todos',priorityArea='';
+function pRows(all=false) {
+ const ordered=ranked().map((r,i)=>({...r,position:i+1}));
+ const rows=all ? ordered.filter(r=>(scope==='Todos'||r.block===scope)&&(!priorityArea||topic(r.n).specialty===priorityArea)) : ordered.slice(0,3);
+ if(!rows.length)return '<p class="empty">Nenhum tema nessa seleção. Consulte também a cobertura curricular.</p>';
+ const cards=rows.map(({n,score,f,block,total,position,questionCount,caseCount})=>{
+  const meta=[block,topic(n).specialty,f?f+'/'+total+' provas':'Sem registro na amostra'];
+  if(all)meta.push(questionCount+' questões',caseCount+(caseCount===1?' caso':' casos'));
+  const scoreLabel=all?score.toFixed(1).replace('.',',')+' pts':position<=3?'Alta':'Revisar';
+  return '<button type="button" class="priorityRow clinical-card" onclick="detail('+arg(n)+')">'+
+   miniaturaDoTema(quadroDoTema(n))+'<span class="card-body"><span class="card-meta"><span class="num" aria-label="Posição '+position+'">'+
+   String(position).padStart(2,'0')+'</span>'+pill(scoreLabel,position<=3?'var(--orange)':'var(--purple)')+'</span>'+
+   '<strong>'+esc(n)+'</strong><small>'+esc(meta.join(' · '))+'</small></span></button>';
+ }).join('');
+ return '<div class="'+(all?'clinical-grid':'clinical-list')+'">'+cards+'</div>';
 }
 function curriculumRows(){
  return curriculum.filter(c=>scope==='Todos'||scope===c.block).map(c=>{
  const labels=names().filter(n=>category(n)?.name===c.name||topic(n).guia?.tracks?.includes(c.name));
- return '<details class="curriculum"><summary><span>'+esc(c.name)+'</span>'+pill(c.block)+'</summary><p>'+esc(c.evidence)+'</p><div class="actions">'+labels.map(n=>btn(n,'detail('+arg(n)+')')).join('')+(c.block==='Prática'?btn('Área prática',"go('pratica')"):'')+'</div>'+
+ const figuraCurricular=!window.TOPICS.some(t=>t.name===c.name)?figuraDoTema(quadroDoTema(c.name),c.block):'';
+ return '<details class="curriculum"><summary>'+quadrosDaDisciplina(c.name,labels)+'<span>'+esc(c.name)+'</span>'+pill(c.block)+'</summary><p>'+esc(c.evidence)+'</p>'+figuraCurricular+'<div class="actions">'+labels.map(n=>btn(n,'detail('+arg(n)+')')).join('')+(c.block==='Prática'?btn('Área prática',"go('pratica')"):'')+'</div>'+
  (c.source?'<a href="'+esc(c.source)+'" rel="noopener" target="_blank">'+esc(c.sourceLabel)+'</a>':'')+'</details>';
  }).join('');
 }
-function priorities(){return head('Temas prioritários','Ordem de estudo e cobertura do plano de ensino de Clínica Médica II.')+'<div class="panel"><div class="actions">'+btn('Ordem de revisão',"priorityView='ranking';render()",priorityView==='ranking')+btn('Cobertura curricular',"priorityView='coverage';render()",priorityView==='coverage')+'</div><label>Bloco<select onchange="scope=this.value;render()">'+options(['Todos','P1','P2','Prática','Complementar'],scope)+'</select></label>'+(priorityView==='ranking'?'<h2>Ordem de revisão</h2><p class="empty">Recorrência entre as provas da amostra vale até 40 pontos, dificuldade das questões até 20 e seus erros até 40. O risco inicial vale 20 até sua primeira resposta. Prática e complementos aparecem depois da teoria. A pontuação orienta a revisão e não estima a chance de cair.</p>'+pRows(true):'<h2>O que entra na final?</h2><p class="empty">'+esc(window.COVERAGE_NOTE)+'</p>'+curriculumRows())+'</div>'}
+function filtrarBloco(bloco){
+ scope=bloco;
+ priorityArea='';
+ render();
+ $('priority-block')?.focus({preventScroll:true});
+}
+function filtrarEspecialidade(area){
+ priorityArea=area;
+ render();
+ $('priority-area')?.focus({preventScroll:true});
+}
+function priorities(){
+ const byRank=priorityView==='ranking';
+ const areas=uniq(ranked().filter(r=>scope==='Todos'||r.block===scope).map(r=>topic(r.n).specialty)).sort();
+ const blockFilter='<label>Bloco<select id="priority-block" aria-label="Bloco" onchange="filtrarBloco(this.value)">'+options(['Todos','P1','P2','Prática','Complementar'],scope)+'</select></label>';
+ const areaFilter='<label>Especialidade<select id="priority-area" aria-label="Especialidade" onchange="filtrarEspecialidade(this.value)"><option value="">Todas</option>'+options(areas,priorityArea)+'</select></label>';
+ const body=byRank ? '<div class="catalog-heading"><h2>Ordem de revisão</h2>'+controleVisualDoCatalogo()+'</div>'+
+  '<p class="empty">Recorrência entre as provas da amostra vale até 40 pontos, dificuldade das questões até 20 e seus erros até 40. O risco inicial vale 20 até sua primeira resposta. Prática e complementos aparecem depois da teoria. A pontuação orienta a revisão e não estima a chance de cair.</p>'+pRows(true) :
+  '<h2>O que entra na final?</h2><p class="empty">'+esc(window.COVERAGE_NOTE)+'</p>'+curriculumRows();
+ const cabecalho=byRank&&priorityArea ? cabecalhoDaEspecialidade(priorityArea,ranked().filter(r=>(scope==='Todos'||r.block===scope)&&topic(r.n).specialty===priorityArea).map(r=>r.n)) :
+  head('Temas prioritários','Ordem de estudo e cobertura do plano de ensino de Clínica Médica II.');
+ return cabecalho+
+  '<section class="panel"><div class="actions">'+btn('Ordem de revisão',"priorityView='ranking';render()",byRank,'target')+
+  btn('Cobertura curricular',"priorityView='coverage';render()",!byRank,'book')+'</div><div class="catalog-filters">'+blockFilter+(byRank?areaFilter:'')+'</div>'+body+'</section>';
+}
 function dueRows(list){return list.map(r=>'<div class="reviewrow"><div class="grow"><b>'+esc(r.topic)+'</b><small>'+esc(r.kind)+' · '+fmt(r.due+'T12:00:00')+'</small></div>'+btn('Revisar','start(['+arg(r.id)+'],false,'+arg(r.key)+')')+'</div>').join('')}
 function agenda(){let start=plus(today(),-((new Date().getDay()+6)%7)),d=db.reviews.filter(r=>!r.done&&r.due===selectedDay);return '<div class="secHead"><h2>Agenda de revisão</h2>'+I('cal')+'</div><span class="secondary">'+esc(fmt(selectedDay+'T12:00:00',{month:'long',year:'numeric'}))+'</span><div class="week">'+Array.from({length:7},(_,i)=>{let s=plus(start,i);return '<button class="day '+(s===selectedDay?'sel ':'')+(db.reviews.some(r=>!r.done&&r.due===s)?'has':'')+'" onclick="selectedDay='+arg(s)+';render()">'+['SEG','TER','QUA','QUI','SEX','SÁB','DOM'][i]+'<b>'+Number(s.slice(-2))+'</b></button>'}).join('')+'</div>'+(d.length?dueRows(d):'<div class="reviewrow"><span class="iconbox" style="--tint:var(--purple)">'+I('loop')+'</span><div class="grow"><b>Sem revisões para este dia</b><small>Os treinos agendam D+1 e D+7.</small></div></div>')+link('Ver plano completo','plano')}
 function metrics(){let a=attempts(),m=names().length?Math.round(names().reduce((s,n)=>s+matrix(n).reduce((a,b)=>a+b,0),0)/names().length):0;return '<div class="metrics">'+[['target','Domínio geral',m+'<small> / 100</small>','Média entre os temas','var(--mint)'],['layers','Questões resolvidas',uniq(a.map(x=>x.id)).length,'Questões distintas','var(--purple)'],['chart','Taxa de acerto',a.length?pct(a)+'%':'—',a.length+' respostas registradas','var(--accent)'],['loop','Revisões pendentes',db.reviews.filter(r=>!r.done&&r.due<=today()).length,'Vencidas ou para hoje','var(--orange)']].map(([ic,l,v,s,c])=>'<div class="metric"><div class="metrichead"><span class="iconbox" style="--tint:'+c+'">'+I(ic)+'</span>'+l+'</div><strong>'+v+'</strong><small>'+s+'</small></div>').join('')+'</div>'}
-function home(){let r=db.reviews.filter(r=>!r.done&&r.due<=today()).sort((a,b)=>a.due.localeCompare(b.due))[0],n=r?.topic||ranked()[0]?.n||'Clínica Médica II';return head('Painel de estudos','Sua preparação para a prova final de Clínica Médica II.','<span class="date">'+I('cal')+fmt(Date.now(),{day:'numeric',month:'short'})+'</span>')+hacStudyPaths()+'<section class="hero">'+trace()+'<span class="eyebrow">'+I('bolt')+' Próximo conteúdo</span><h2>'+esc(n)+'</h2><p>'+(r?'Reteste em aberto no seu plano de revisão.':'Revise os pontos essenciais e teste seu raciocínio clínico.')+'</p>'+btn(r?'Iniciar reteste':'Estudar agora',r?'start(['+arg(r.id)+'],false,'+arg(r.key)+')':'detail('+arg(n)+')',true,'play')+'</section>'+metrics()+'<div class="columns"><section class="panel"><div class="secHead"><h2>Temas prioritários</h2>'+link('Ver todos','prioridades')+'</div>'+pRows()+'</section><section class="panel">'+agenda()+'</section></div><h2 class="sectiontitle">Acesso rápido</h2><div class="quickgrid">'+[['layers','Banco de questões','banco'],['clock','Simular prova','sessoes'],['clip','Prática clínica','pratica']].map(([i,t,p])=>'<button class="tile shortcut" onclick="go('+arg(p)+')">'+I(i)+'<b>'+t+'</b></button>').join('')+'</div>'}
+function home(){let r=db.reviews.filter(r=>!r.done&&r.due<=today()).sort((a,b)=>a.due.localeCompare(b.due))[0],n=r?.topic||ranked()[0]?.n||'Clínica Médica II';
+ const art=quadroDoTema(n);
+ return head('Painel de estudos','Sua preparação para a prova final de Clínica Médica II.','<span class="date">'+I('cal')+fmt(Date.now(),{day:'numeric',month:'short'})+'</span>')+hacStudyPaths()+'<section class="hero'+(art?' hero-illustrated':'')+'">'+(art?'<img class="hero-scene" src="quadros/'+art[0]+'.webp" alt="" width="750" height="500" decoding="async">':'')+'<span class="eyebrow">'+I('bolt')+' Próximo conteúdo</span><h2>'+esc(n)+'</h2><p>'+(r?'Reteste em aberto no seu plano de revisão.':'Revise os pontos essenciais e teste seu raciocínio clínico.')+'</p>'+btn(r?'Iniciar reteste':'Estudar agora',r?'start(['+arg(r.id)+'],false,'+arg(r.key)+')':'detail('+arg(n)+')',true,'play')+'</section>'+metrics()+'<div class="columns"><section class="panel"><div class="secHead"><h2>Temas prioritários</h2>'+link('Ver todos','prioridades')+'</div>'+pRows()+'</section><section class="panel">'+agenda()+'</section></div><h2 class="sectiontitle">Acesso rápido</h2><div class="quickgrid">'+[['layers','Banco de questões','banco'],['clock','Simular prova','sessoes'],['clip','Prática clínica','pratica']].map(([i,t,p])=>'<button class="tile shortcut" onclick="go('+arg(p)+')">'+I(i)+'<b>'+t+'</b></button>').join('')+'</div>'}
 function detail(n,tab='Teoria'){
  const t=topic(n),qs=bank().filter(q=>q.topic===n),notes=db.notes.filter(x=>x.topic===n);
  const tabs=['Teoria',...(t.guia?.figures?.length?['Atlas de imagens']:[]),'Exercícios','Simulação','Revisão rápida'];
- const actions=tabs.map(x=>btn(x,'detail('+arg(n)+','+arg(x)+')',x===tab)).join('')+btn('Prática','selectPractical('+arg(n)+')');
+ const icons={'Teoria':'book','Atlas de imagens':'image','Exercícios':'list','Simulação':'clock','Revisão rápida':'bolt'};
+ const actions=tabs.map(x=>'<button type="button" class="'+(x===tab?'primary':'ghost')+'" aria-pressed="'+(x===tab)+'" onclick="detail('+arg(n)+','+arg(x)+')">'+I(icons[x])+esc(x)+'</button>').join('')+
+  btn('Prática','selectPractical('+arg(n)+')',false,'stethoscope');
+ const art=quadroDoTema(n);
  let body;
  if(tab==='Teoria')body=guideTheory(t);
  else if(tab==='Atlas de imagens')body='<h2>Atlas de imagens</h2>'+guideAtlas(t);
  else if(tab==='Revisão rápida')body='<div class="guide"><h2>Para fixar</h2><div class="guide-lead">'+guidePoints(t.quick)+'</div>'+(t.guia?'<details class="guide-key"><summary>Qual achado muda a conduta?</summary><p>'+esc(t.guia.differential)+'</p><p>'+guideRich(t.guia.treat)+'</p></details>':'')+'</div>';
  else body='<p>'+qs.length+' questões disponíveis neste tema.</p>'+btn(tab==='Simulação'?'Iniciar prova':'Iniciar treino','start('+arg(qs.map(q=>q.id))+','+(tab==='Simulação')+')',true);
- modal(n,'<div class="actions">'+actions+'</div><div class="panel">'+body+'</div>'+(!t.guia&&/^https?:\/\//.test(t.source)?'<p class="source"><a rel="noopener" target="_blank" href="'+esc(t.source)+'">Referência clínica</a></p>':'')+notes.map(x=>'<p class="feedback">'+esc(x.text)+'</p>').join(''));
+ modal(n,'<div class="actions topic-tabs" role="group" aria-label="Estudar este tema">'+actions+'</div>'+
+  (tab==='Atlas de imagens'?'':figuraDoTema(art,t.specialty))+'<div class="panel">'+body+'</div>'+(!t.guia&&/^https?:\/\//.test(t.source)?'<p class="source"><a rel="noopener" target="_blank" href="'+esc(t.source)+'">Referência clínica</a></p>':'')+notes.map(x=>'<p class="feedback">'+esc(x.text)+'</p>').join(''),!!art);
  if(tab==='Atlas de imagens')drawGuideImage($('dc').querySelector('.guide-atlas'));
 }
 const fields={topic:'Tema',sub:'Subtema',exam:'Prova',prof:'Professor',type:'Tipo de cobrança',level:'Nível'};
@@ -109,7 +158,7 @@ function correction(v,choice,essay='',q=null){
  return '<section class="solution">'+(essay?'<p class="feedback"><b>'+(disc?'Sua resposta':'Sua justificativa')+'</b><br>'+esc(essay)+'</p>':'')+
  '<h3>'+(disc?'Critérios de correção':'Comentário da questão')+'</h3>'+(v.reasons?.[v.answer]===v.why?'':'<p>'+esc(v.why)+'</p>')+
  (disc?'':optionList(v,choice,true))+
- (q?guideAtlasFold(topic(q.topic)):'')+references+'</section>';
+ (q?quadroNaCorrecao(q.topic,q.hac)+guideAtlasFold(topic(q.topic)):'')+references+'</section>';
 }
 function showQuestion(){
  const s=session,q=qby(s.ids[s.index]),v=stageQ(),disc=!v.options.length;
@@ -141,7 +190,7 @@ function practical(){
  const catalog=ranked().map(r=>r.n);
  const checklist=t.check.map((v,i)=>'<label class="check"><input type="checkbox" '+(db.checks[n]?.[i]?'checked':'')+' onchange="checkItem('+arg(n)+','+i+',this.checked)"><span><b>'+['Anamnese','Exame físico','Hipótese diagnóstica','Exames esperados','Conduta'][i]+'</b><br>'+esc(v)+'</span></label>').join('');
  return head('Prática do 8º período','Escolha um tema ou sorteie um caso para treinar sem conhecer o diagnóstico.',btn('Caso surpresa','startCase()',false,'flask'))+hacStudyPaths()+
- '<div class="panel"><label>Tema da estação<select onchange="selectedPractical=this.value;render()">'+options(catalog,n)+'</select></label><h2 class="sectiontitle">'+esc(n)+'</h2><p>'+qs.length+' questões · '+cases.length+(cases.length===1?' caso progressivo':' casos progressivos')+'</p>'+
+ '<div class="panel"><label>Tema da estação<select onchange="selectedPractical=this.value;render()">'+options(catalog,n)+'</select></label><h2 class="sectiontitle">'+esc(n)+'</h2>'+figuraDoTema(quadroDoTema(n),t.specialty)+'<p>'+qs.length+' questões · '+cases.length+(cases.length===1?' caso progressivo':' casos progressivos')+'</p>'+
  '<div class="actions">'+(cases.length?btn('Iniciar caso clínico','startCase('+arg(n)+')',true,'play'):'')+btn('Treinar questões do tema','start('+arg(qs.map(q=>q.id))+')')+'</div></div>'+
  (t.guia?.figures?.length?'<div class="panel">'+guideAtlasFold(t,true)+'</div>':'')+guidePractical(t)+
  '<div class="panel"><details><summary>Checklist de anamnese, exame e conduta</summary>'+checklist+'</details></div>';
