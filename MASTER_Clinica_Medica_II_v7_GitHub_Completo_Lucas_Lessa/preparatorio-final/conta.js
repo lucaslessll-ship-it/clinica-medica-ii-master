@@ -37,6 +37,12 @@
   if(window.parent===window){location.replace('../index.html?janela=preparatorio-final');return;}
   const auth=parent.MASTER_AUTH,owner=auth?.user()?.id;
   if(!owner)throw Error('Entre no Estudo Master com sua conta.');
+  const name=auth.user()?.user_metadata?.full_name?.trim();
+  if(name){
+   const avatar=document.querySelector('.avatar'),parts=name.split(/\s+/);
+   avatar.textContent=[parts[0],...(parts.length>1?[parts.at(-1)]:[])].map(x=>x[0].toLocaleUpperCase('pt-BR')).join('');
+   avatar.setAttribute('aria-label',name);
+  }
   const client=auth.client(),table='master_preparatorio_estado',key='master.preparatorio.'+owner;
   const prefix=key+'.pendente.', journal=prefix+crypto.randomUUID();
   const current=()=>parent.MASTER_AUTH?.user()?.id===owner&&!parent.document.documentElement.classList.contains('master-auth-locked');
@@ -46,7 +52,14 @@
    if(error)throw Error('Não foi possível acessar seu progresso.');
    return {revision:data.revision,estado:{...clone(defaults),...data.estado}};
   }
-  const [catalog,initialState]=await Promise.all([client.from('master_preparatorio_catalogo').select('pos,material').order('pos'),state()]);
+  let catalog=await client.from('master_preparatorio_catalogo').select('pos,material').order('pos');
+  if(!catalog.error&&!catalog.data?.length && current()){
+   catalog=await client.from('master_preparatorio_estudo').select('pos,material').order('pos');
+   if(!current())throw Error('Sessão encerrada.');
+   const {error}=await client.from(table).upsert({owner_id:owner},{onConflict:'owner_id',ignoreDuplicates:true});
+   if(error)throw Error('Não foi possível iniciar seu progresso.');
+  }
+  const initialState=await state();
   if(!current()||catalog.error||!catalog.data?.length)throw Error('O preparatório não está disponível nesta conta.');
   const [meta,...topics]=catalog.data;
   if(meta.pos!==0||!topics.length)throw Error('O catálogo está incompleto. Recarregue a janela.');

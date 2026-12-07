@@ -92,8 +92,8 @@ function hacIndex() {
     '<div class="hac-controls"><p role="status">'+selected.length+' de '+stations.length+' estações</p>'+
     (selected.length?btn('Sortear estação oral','hacDraw()',false,'play'):'')+'</div></section>'+
     (list||'<div class="panel"><p>Nenhuma estação nessa combinação.</p>'+btn('Limpar filtros','hacReset()')+'</div>')+
-    '<details class="guide-fold"><summary>Consultas de apoio do 7º período</summary><div class="actions">'+
-    window.HAC.aids.map(a=>hacExternal(a.url,a.title)).join('')+'</div></details>';
+    (window.HAC.aids.length?'<details class="guide-fold"><summary>Consultas de apoio do 7º período</summary><div class="actions">'+
+    window.HAC.aids.map(a=>hacExternal(a.url,a.title)).join('')+'</div></details>':'');
 }
 function hacReset(){hacFilter.priority='';hacFilter.syndrome='';render();}
 function hacCase(s,index=0) {

@@ -1,0 +1,20 @@
+#final-announcement{width:min(860px,calc(100% - 32px));padding:0;margin:auto;max-height:90dvh;overflow:auto;border:1px solid var(--line,#cee0d6);border-radius:24px;color:var(--ink,#17332b);background:var(--white,#fffdf6);box-shadow:0 24px 100px #071f2060;animation:fa-enter .32s ease-out}
+#final-announcement::backdrop{background:#09241f99;backdrop-filter:blur(5px)}
+.fa-layout{display:grid;grid-template-columns:1fr 1fr}
+.fa-layout figure{margin:0;position:relative;overflow:hidden;min-height:100%}
+.fa-layout img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:44% center;animation:fa-photo 1s ease-out}
+.fa-layout section{padding:clamp(20px,3vw,38px);display:grid;gap:12px}
+.fa-layout small{font:650 .72rem/1.5 var(--font-ui,system-ui);letter-spacing:.09em;color:var(--accent,#246752)}
+.fa-layout h2{font:600 clamp(2rem,4vw,3.25rem)/1.03 var(--font-display,Georgia);letter-spacing:-.04em;margin:0;color:inherit}
+.fa-layout p{margin:0 0 4px;font:inherit}
+.fa-layout button{font:inherit;cursor:pointer;text-align:left;border:1px solid var(--line,#d2dfd6);background:var(--soft,#eff6ef);color:inherit;border-radius:14px;padding:13px 16px}
+.fa-layout button:hover,.fa-layout button:focus-visible{outline:2px solid var(--accent,#26825f);outline-offset:2px}
+.fa-layout strong,.fa-layout span{display:block}
+.fa-layout span{font-size:.9rem;line-height:1.45;margin-top:4px}
+.fa-layout .fa-dismiss{background:transparent;text-decoration:underline;border:none;font-size:.85rem;min-height:44px;text-align:center}
+#final-return{display:block;margin:0 0 14px;min-height:44px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:12px;padding:8px 16px}
+@keyframes fa-enter{from{opacity:0;transform:translateY(8px)}}
+@keyframes fa-photo{from{transform:scale(1.045)}}
+@media(max-width:640px){.fa-layout{grid-template-columns:1fr}.fa-layout figure{height:clamp(125px,23dvh,210px);min-height:0}.fa-layout img{object-position:50% 42%}}
+@media(prefers-reduced-motion:reduce){#final-announcement,.fa-layout img{animation:none}}
+body.reduce-motion #final-announcement,body.reduce-motion .fa-layout img{animation:none}

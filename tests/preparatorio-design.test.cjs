@@ -30,25 +30,26 @@ fixture[0].material.HAC={
    quiz:{stem:'Qual decisão segue o achado?',level:'N2',answer:1,options:['Primeira','Segunda','Terceira'],reasons:['Incompatível.','Sustentada pelo achado.','Prematura.']}},
   {id:'arritmias',base:'Arritmias e ECG',name:'Arritmias e ECG',syndrome:'Palpitação',priority:'media',origin:'Conexão com o 8º período',reason:'Treino integrado.',images:[],related:[]}
  ]};
-function mock(catalog){
- const user={id:'design-test',email:'design@example.test',user_metadata:{full_name:'Lucas',master_welcome_tour_v1:true}};
+function mock(catalog,student=false){
+ const user={id:student?'student-test':'design-test',email:'design@example.test',user_metadata:{full_name:'Lucas',master_welcome_tour_v1:true}};
  localStorage.setItem('master_auth_local_owner',user.id);
  const report={title:'Análise da final',intro:'Análise de estudo',exams:[],frequency:[],ranking:[],sections:[],pattern:[],simulation:[],schedule:[],checklist:['Arritmias'],sources:[],limits:''};
  let state=JSON.parse(localStorage.getItem('design-state')||'{"revision":1,"estado":{}}');
  const image={mime:'image/png',data:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6i8AAAAASUVORK5CYII=',caption:'Imagem de teste',credit:'Fixture'};
  window.supabase={createClient:()=>({
   auth:{getSession:async()=>({data:{session:{user,access_token:'fixture'}}}),getUser:async()=>({data:{user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),updateUser:async()=>({data:{user}})},
+  rpc:async(name)=>{if(name!=='master_reivindicar_aviso_final')return {data:null,error:null};const fresh=!localStorage.getItem('fixture-final-seen');localStorage.setItem('fixture-final-seen','1');return {data:fresh,error:null}},
   from(table){
    let update;
    const q={select(){return q},eq(){return q},order(){return q},contains(){return q},
     update(value){update=value;return q},upsert:async()=>({error:null}),
     single:async()=>({data:table==='lesson_images'?image:state}),
     maybeSingle:async()=>{
-     if(table==='master_private_final')return {data:{owner_id:user.id,report,progress:{}}};
+     if(table==='master_private_final')return {data:student?null:{owner_id:user.id,report,progress:{}}};
      if(table==='master_preparatorio_estado'&&update){state=update;localStorage.setItem('design-state',JSON.stringify(state));return {data:{revision:state.revision}}}
      return {data:{policy_version:'2026-11-08'}};
     },
-    then(resolve){resolve({data:table==='master_preparatorio_catalogo'?catalog:[],error:null})}
+    then(resolve){resolve({data:table===(student?'master_preparatorio_estudo':'master_preparatorio_catalogo')?catalog:[],error:null})}
    };return q;
   }
  })};
@@ -103,7 +104,7 @@ test('preparatório shares Master appearance and opens lessons without reloading
  await page.waitForFunction(()=>document.getElementById('final-owner-window').hidden&&location.hash.startsWith('#p1topic/p1arr'));
  assert.equal(await page.locator('.app-shell[inert]').count(),0);
  await frame.evaluate(()=>window.designDocument='preserved');
- await page.evaluate(()=>MasterFinal.open());
+ await page.locator('#final-return').click();
  await frame.getByRole('heading',{name:'O essencial para a final'}).waitFor();
  assert.equal(await frame.evaluate(()=>window.designDocument),'preserved');
  assert.equal(await frame.evaluate(id=>session.ids[0]===id&&session.choice===0,qid),true);
@@ -238,4 +239,24 @@ test('HAC stations show full clinical guides and keep exam corrections until sub
  assert.equal(await frame.locator('#dlg .reviewed.correct').count(),1);
  assert.equal(await frame.evaluate(()=>db.sessions.at(-1).mode),'Prova');
  assert.deepEqual(errors,[]);
+});
+
+test('registered student receives the illustrated announcement once and can enter both shared study paths',async t=>{
+ const context=await browser.newContext({viewport:{width:820,height:1080},reducedMotion:'reduce'});t.after(()=>context.close());
+ const page=await context.newPage();
+ await page.route('https://cdn.jsdelivr.net/**/supabase.min.js',r=>r.fulfill({contentType:'text/javascript',body:'('+mock.toString()+')('+JSON.stringify(fixture)+',true)'}));
+ const home=base+'/'+APP+'/index.html';
+ await page.goto(home);
+ const announcement=page.locator('#final-announcement');
+ await announcement.waitFor();
+ await page.waitForFunction(()=>document.querySelector('#final-announcement img')?.naturalWidth>0);
+ assert.equal(await page.locator('#master-private-panel').count(),0);
+ await announcement.getByRole('button',{name:/Treinar para a Prática HAC/}).click();
+ const frame=page.frameLocator('#final-owner-window iframe');
+ await frame.getByRole('heading',{name:'Prática HAC',exact:true}).waitFor();
+ await page.goto(home);await page.locator('#final-home-link').waitFor();
+ await page.waitForTimeout(1150);
+ assert.equal(await announcement.count(),0);
+ await page.goto(home+'?janela=preparatorio-final&area=prioridades');
+ await frame.getByRole('heading',{name:'Temas prioritários',exact:true}).waitFor();
 });

@@ -1,9 +1,9 @@
 /* Private report: all report content and progress are retrieved under database RLS. */
 (()=>{'use strict';
-let row=null,epoch=0,queue=Promise.resolve(),expanded=true;
+let account=null,row=null,epoch=0,queue=Promise.resolve(),expanded=true;
 const auth=()=>window.MASTER_AUTH, root=()=>document.getElementById('main-content');
 const el=(tag,txt,parent)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(parent)parent.append(n);return n;};
-const clear=()=>{document.querySelector('.app-shell')?.removeAttribute('inert');document.body.classList.remove('final-window-open');document.getElementById('final-owner-link')?.remove();document.getElementById('final-owner-window')?.remove();epoch++;row=null;expanded=true;document.getElementById('master-private-panel')?.remove();};
+const clear=()=>{account=null;readingFromFinal=false;window.FinalAnnouncement?.reset();for(const id of ['final-home-link','final-return'])document.getElementById(id)?.remove();document.querySelector('.app-shell')?.removeAttribute('inert');document.body.classList.remove('final-window-open');document.getElementById('final-owner-link')?.remove();document.getElementById('final-owner-window')?.remove();epoch++;row=null;expanded=true;document.getElementById('master-private-panel')?.remove();};
 const active=()=>row&&auth()?.user()?.id===row.owner_id&&!document.documentElement.classList.contains('master-auth-locked')&&(!location.hash||location.hash==='#dashboard');
 function table(parent,heads,rows){const wrap=el('div',null,parent);wrap.style.overflowX='auto';const t=el('table',null,wrap),h=el('tr',null,el('thead',null,t));heads.forEach(x=>el('th',x,h));const b=el('tbody',null,t);rows.forEach(r=>{const tr=el('tr',null,b);r.forEach(x=>el('td',String(x),tr));});}
 function link(parent,title,url){const a=el('a',title,parent);a.href=url;a.target='_blank';a.rel='noopener noreferrer';}
@@ -91,24 +91,39 @@ function finalLink(container,home=false){
  if(home){el('small','Clínica Médica II · Questões, casos clínicos e revisões',label);el('span','Abrir preparatório',a).className='final-open';}
  return a;
 }
-function finalOwner(){return row&&auth()?.user()?.id===row.owner_id&&!document.documentElement.classList.contains('master-auth-locked');}
-let finalFocus=null,masterTitle='';
-function openFinal(){
- if(!finalOwner())return;
- finalFocus=document.activeElement;
- const url=new URL(location.href);url.searchParams.set('janela','preparatorio-final');history.replaceState(null,'',url);
+function finalAvailable(){return account&&auth()?.user()?.id===account&&!document.documentElement.classList.contains('master-auth-locked');}
+let finalFocus=null,masterTitle='',readingFromFinal=false;
+function openFinal(area){
+ if(!finalAvailable())return;
+ readingFromFinal=false;finalFocus=document.activeElement;
+ const url=new URL(location.href);url.searchParams.set('janela','preparatorio-final');
+ if(area==='hac'||area==='prioridades'){
+  url.searchParams.set('area',area);
+  const existing=document.querySelector('#final-owner-window iframe');
+  if(existing){const win=existing.contentWindow;win.document.getElementById('dlg')?.close();win.location.hash=area;}
+ }
+ history.replaceState(null,'',url);
  mountFinal();
 }
 function closeFinal(){
  const wrap=document.getElementById('final-owner-window');if(!wrap)return;
  wrap.hidden=true;document.body.classList.remove('final-window-open');document.querySelector('.app-shell')?.removeAttribute('inert');
- const url=new URL(location.href);url.searchParams.delete('janela');if(url.searchParams.get('area')==='hac')url.searchParams.delete('area');history.replaceState(null,'',url);
+ const url=new URL(location.href);url.searchParams.delete('janela');url.searchParams.delete('area');history.replaceState(null,'',url);
  document.title=masterTitle||'Estudo Master';
  finalFocus?.isConnected&&finalFocus.focus();
 }
 function mountFinal(){
- if(!finalOwner())return;
+ if(!finalAvailable())return;
  styles();
+ const dashboard=!location.hash||location.hash==='#dashboard';
+ const dashboardLink=document.getElementById('final-home-link');
+ if(dashboard&&root()&&!dashboardLink)root().prepend(finalLink(null,true));
+ if(!dashboard)dashboardLink?.remove();
+ const lesson=/^#(?:topic|p1topic|superfoco|p2topic)(?:\/|$)/.test(location.hash);
+ const back=document.getElementById('final-return');
+ if((lesson||readingFromFinal)&&root()&&!back){
+  const button=btn(null,'← Voltar ao Preparatório Final',()=>openFinal());button.id='final-return';button.className='btn';root().prepend(button);
+ }else if(!lesson&&!readingFromFinal)back?.remove();
  const nav=document.querySelector('#sidebar-nav');
  if(nav&&!document.getElementById('final-owner-link')){nav.before(finalLink(null));}
  if(new URLSearchParams(location.search).get('janela')!=='preparatorio-final')return;
@@ -116,7 +131,8 @@ function mountFinal(){
  if(!wrap){
   masterTitle=document.title;
   wrap=el('section',null);wrap.id='final-owner-window';wrap.setAttribute('aria-label','Preparatório Final do Clínica Master');
-  const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/?v=hac-20261207'+(new URLSearchParams(location.search).get('area')==='hac'?'#hac':'');frame.title='PREPARATÓRIO FINAL · Clínica Master';
+  const area=new URLSearchParams(location.search).get('area');
+  const frame=el('iframe',null,wrap);frame.src='./preparatorio-final/?v=aviso-final-1'+(['hac','prioridades'].includes(area)?'#'+area:'');frame.title='PREPARATÓRIO FINAL · Clínica Master';
   document.body.append(wrap);
  }
  wrap.hidden=false;if(!document.body.classList.contains('final-window-open'))document.body.classList.add('final-window-open');document.querySelector('.app-shell')?.setAttribute('inert','');
@@ -126,12 +142,12 @@ window.MasterFinal={
  open:openFinal,
  back:closeFinal,
  async lesson(course,id,chapter=0){
-  if(!finalOwner())return;
+  if(!finalAvailable())return;
   const token=epoch;
   const route=course==='p1'?'p1topic':course==='p2'?'topic':course==='final'?'superfoco':course;
   await window.RouteAssets?.ensure(route);
-  if(token!==epoch||!finalOwner())return;
-  closeFinal();
+  if(token!==epoch||!finalAvailable())return;
+  readingFromFinal=true;closeFinal();
   if(course==='p1'||course==='p2')window.navigate?.(route,id,chapter);
   else if(course==='final')window.SuperFoco?.open('final',id);
   else window.navigate?.(route);
@@ -146,8 +162,8 @@ el('h3','5. Padrões de elaboração da FMP',body);table(body,['Tema','Uma prova
 el('h3','6. Simulação de 10 questões',body);bars(body,r.simulation,10);el('p','Modelo de treinamento, não distribuição oficial.',body);
 el('h3','7. Cronograma otimizado',body);const label=el('label','Horas líquidas: ',body),select=el('select',null,label);[4,6,8,12,16].forEach(h=>{const o=el('option',h+' h',select);o.value=h;});select.value=[4,6,8,12,16].includes(p.hours)?p.hours:8;const plan=el('div',null,body);const status=el('p','',body);status.setAttribute('role','status');function schedule(){plan.replaceChildren();r.schedule.forEach(([n,w],i)=>{const item=el('article',null,plan);item.className='mp-topic';el('small','BLOCO '+(i+1)+' • '+Math.round(Number(select.value)*60*w/100)+' MIN',item);el('h4',n,item);actions(item,n);});}schedule();select.onchange=()=>{p.hours=Number(select.value);schedule();save(status);};
 el('h3','8. Checklist de revisão',body);const count=el('p','',body),progress=el('progress',null,body);progress.max=r.checklist.length;progress.style.width='100%';p.checked=p.checked||{};function refresh(){const n=r.checklist.filter((_,i)=>p.checked[i]===true).length;count.textContent=n+'/'+r.checklist.length+' concluídos';progress.value=n;}r.checklist.forEach((t,i)=>{const l=el('label',null,body);l.style.cssText='display:flex;gap:10px;align-items:center;margin:8px 0';const cb=el('input',null,l);cb.type='checkbox';cb.checked=p.checked[i]===true;el('span',t,l);cb.onchange=()=>{p.checked[i]=cb.checked;refresh();save(status);};});refresh();
-el('h3','9. Fontes e limitações',body);r.sources.forEach(([name,id])=>link(el('p',null,body),name,'https://drive.google.com/drive/folders/'+id));el('p',r.limits,body);decorate(panel,body,r,p,toggle);panel.prepend(finalLink(null,true));
+el('h3','9. Fontes e limitações',body);r.sources.forEach(([name,id])=>link(el('p',null,body),name,'https://drive.google.com/drive/folders/'+id));el('p',r.limits,body);decorate(panel,body,r,p,toggle);
 }
-async function load(){clear();const token=epoch,id=auth()?.user()?.id;if(!id)return;try{const {data,error}=await auth().client().from('master_private_final').select('owner_id,report,progress').eq('owner_id',id).maybeSingle();if(!error&&data&&token===epoch&&auth()?.user()?.id===id){row=data;mount();}}catch{}}
-window.addEventListener('master-auth-ready',load);window.addEventListener('master-auth-ended',clear);window.addEventListener('hashchange',()=>{if(!active())document.getElementById('master-private-panel')?.remove();else mount();});const observer=new MutationObserver(()=>{if(active())mount();else document.getElementById('master-private-panel')?.remove();});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});if(auth()?.user()?.id)load();
+async function load(){clear();const token=epoch,id=auth()?.user()?.id;if(!id)return;account=id;mountFinal();window.FinalAnnouncement?.schedule();try{const {data,error}=await auth().client().from('master_private_final').select('owner_id,report,progress').eq('owner_id',id).maybeSingle();if(!error&&data&&token===epoch&&auth()?.user()?.id===id){row=data;mount();}}catch{}}
+window.addEventListener('master-auth-ready',load);window.addEventListener('master-auth-ended',clear);window.addEventListener('hashchange',()=>{mountFinal();window.FinalAnnouncement?.schedule();if(!active())document.getElementById('master-private-panel')?.remove();else mount();});const observer=new MutationObserver(()=>{mountFinal();window.FinalAnnouncement?.schedule();if(active())mount();else document.getElementById('master-private-panel')?.remove();});observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});if(auth()?.user()?.id)load();
 })();
